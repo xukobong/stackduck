@@ -27,6 +27,9 @@ export async function getPlans(): Promise<PlanCatalog> {
   return api<PlanCatalog>('/v1/billing/plans')
 }
 
+/** Intended prices, shown until the server publishes live ones. */
+export const FALLBACK_PRICES = { monthly: 9.99, yearly: 107.89 } as const
+
 /** Shown until the API answers (and if it can't); the API's copy wins. */
 export const DEFAULT_LIMITS: { free: PlanLimits; pro: PlanLimits } = {
   free: { pollMinutes: 30, historyDays: 90, chatDigest: false, publicMetrics: false, hideBadge: false },

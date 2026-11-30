@@ -712,27 +712,30 @@ html[data-theme="dark"] .landing-page {
   box-shadow: var(--glass-highlight), 0 4px 14px rgb(21 27 49 / 0.035);
 }
 
-.landing-page .landing-demo-glass {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.96), 0 16px 36px rgb(21 27 49 / 0.085);
+/* Landing: product window and sample email sit on the page like real objects. */
+.landing-page .landing-window {
+  box-shadow: 0 24px 60px rgb(21 27 49 / 0.10);
+}
+.landing-page .landing-email {
+  box-shadow: 0 12px 32px rgb(21 27 49 / 0.07);
+}
+html[data-theme="dark"] .landing-page .landing-window,
+html[data-theme="dark"] .landing-page .landing-email {
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
 }
 
-.landing-page #how-it-works {
-  background-color: var(--glass-fill);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+/* "Connects to" row: quiet greyscale marks that take their brand colour on hover.
+   Dark mode keeps them light and mono, since several brand marks are black. */
+.landing-logo img {
+  filter: grayscale(1) opacity(0.72);
+  transition: filter 0.15s;
 }
-
-.landing-page .landing-feature-glass {
-  background-color: color-mix(in srgb, var(--theme-feature) 92%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 10px 24px rgb(21 27 49 / 0.12);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-}
+.landing-logo:hover img { filter: none; }
+html[data-theme="dark"] .landing-logo img,
+html[data-theme="dark"] .landing-logo:hover img { filter: grayscale(1) invert(1) opacity(0.8); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .landing-page .btn-ghost,
-  .landing-page #how-it-works { background-color: var(--theme-surface); }
-  .landing-page .landing-feature-glass { background-color: var(--theme-feature); }
+  .landing-page .btn-ghost { background-color: var(--theme-surface); }
   .landing-page .btn-primary { background-image: none; }
 }
 
@@ -741,16 +744,6 @@ html[data-theme="dark"] .landing-page {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: var(--theme-surface);
-  }
-  .landing-page #how-it-works {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: var(--theme-surface);
-  }
-  .landing-page .landing-feature-glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: var(--theme-feature);
   }
   .landing-page .btn-primary { background-image: none; }
 }

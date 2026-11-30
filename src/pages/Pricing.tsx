@@ -6,10 +6,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
 import { useAuthUser } from '../lib/useAuthUser'
-import { DEFAULT_LIMITS, comparisonRows, getPlans, startCheckout, type PlanOffer } from '../lib/billing'
-
-/** Intended prices, shown until the server publishes live ones. */
-const FALLBACK_PRICES = { monthly: 9.99, yearly: 107.89 } as const
+import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, getPlans, startCheckout, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (

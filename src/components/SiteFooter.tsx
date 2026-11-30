@@ -14,12 +14,14 @@ function GitHubIcon({ size = 14 }: { size?: number }) {
 /** Source and developer contact links. */
 const SOCIALS: Array<{
   href: string
+  name: string
+  handle: string
   label: string
   Icon: (props: { size?: number }) => React.ReactElement
 }> = [
-  { href: 'https://github.com/xukobong/stackduck', label: 'GitHub', Icon: GitHubIcon },
-  { href: 'https://x.com/StackduckApp', label: 'X', Icon: XIcon },
-  { href: 'https://discord.gg/stackduck', label: 'Discord', Icon: DiscordIcon },
+  { href: 'https://github.com/xukobong/stackduck', name: 'GitHub', handle: 'GitHub', label: 'Stackduck source on GitHub', Icon: GitHubIcon },
+  { href: 'https://x.com/StackduckApp', name: 'X', handle: '@StackduckApp', label: '@StackduckApp on X', Icon: XIcon },
+  { href: 'https://discord.gg/stackduck', name: 'Discord', handle: 'Discord', label: 'Stackduck on Discord', Icon: DiscordIcon },
 ]
 
 const GROUPS: Array<{
@@ -64,34 +66,21 @@ export default function SiteFooter() {
             <div>
               <Logo />
               <p className="mt-4 max-w-xs font-inter text-sm text-ink-muted">
-                Give every project a home and a heartbeat — health, users, and
-                revenue in one place.
+                Made for people who ship more than one thing.
               </p>
-              {/* Source and developer contacts. */}
-              <div className="mt-6 flex items-center gap-1">
-                {SOCIALS.map(({ href, label, Icon }) => (
+              {/* Source and community links. */}
+              <div className="mt-5 flex items-center gap-2">
+                {SOCIALS.map(({ href, label, name, Icon }) => (
                   <a
-                    key={label}
+                    key={name}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={
-                      label === 'GitHub'
-                        ? 'Stackduck source'
-                        : label === 'X'
-                          ? '@StackduckApp on X'
-                          : `Stackduck on ${label}`
-                    }
-                    title={
-                      label === 'GitHub'
-                        ? 'Stackduck source'
-                        : label === 'X'
-                          ? '@StackduckApp on X'
-                          : `Stackduck on ${label}`
-                    }
-                    className="rounded-lg p-2 text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    aria-label={label}
+                    title={label}
+                    className="grid size-10 place-items-center rounded-full border border-line bg-surface text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <Icon size={16} />
+                    <Icon size={17} />
                   </a>
                 ))}
               </div>
@@ -129,12 +118,14 @@ export default function SiteFooter() {
           </div>
           <div className="mt-10 flex flex-col items-start gap-2 border-t border-line pt-5 sm:mt-12 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-6">
             <p className="font-inter text-xs text-ink-muted">© 2026 Stackduck</p>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-inter text-xs text-ink-muted">
-              <span>Open source under the MIT License</span>
-              <Link to="/license" className="text-link">License</Link>
-              <a href="https://github.com/xukobong/stackduck" target="_blank" rel="noreferrer" className="text-link">
-                Source on GitHub
-              </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-inter text-xs">
+              <Link to="/license" className="text-ink-muted hover:text-ink">Open source under the MIT License</Link>
+              {SOCIALS.map(({ href, name, handle, label, Icon }) => (
+                <a key={name} href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex items-center gap-1.5 text-ink-secondary transition-colors hover:text-ink">
+                  <Icon size={13} />
+                  {handle}
+                </a>
+              ))}
             </div>
           </div>
         </div>
