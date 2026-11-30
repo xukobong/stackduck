@@ -45,8 +45,10 @@ export class OAuthStateService {
 
   private secret(): string {
     const base =
-      this.config.get<string>('JWT_OAUTH_STATE_SECRET') ??
-      this.config.get<string>('JWT_ACCESS_SECRET') ??
+      // `||`, not `??`: .env.example ships these keys blank, and a blank
+      // override must fall through to the access secret, not disable OAuth.
+      this.config.get<string>('JWT_OAUTH_STATE_SECRET') ||
+      this.config.get<string>('JWT_ACCESS_SECRET') ||
       '';
     if (!base) throw new Error('JWT_ACCESS_SECRET (or JWT_OAUTH_STATE_SECRET) must be set.');
     return this.config.get<string>('JWT_OAUTH_STATE_SECRET') ? base : `${base}::oauth-state`;

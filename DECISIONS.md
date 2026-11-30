@@ -467,3 +467,24 @@ and pricing page read:
   owner-chosen metrics (counters as 7-day totals). No connector, alert, or owner
   details. The "Made with Stackduck" badge is on by default for everyone; hiding
   it is a Pro opt-in, so the growth loop works during early access too.
+
+## D41 — One-command self-hosting; repository cleanup (2026-11-30)
+
+- **`docker compose up -d`** at the repo root runs TimescaleDB, the API, and an
+  nginx-served web build. The API entrypoint generates `JWT_ACCESS_SECRET` and
+  `CREDENTIALS_ENCRYPTION_KEY` on first start (kept in the `api-data` volume,
+  values set in the environment always win), runs migrations, then starts.
+  Verified end to end on TimescaleDB: hypertable conversion, all migrations,
+  signed ingest, digest, and the browser app.
+- **Fixed: blank OAuth settings crashed the API.** Strategies used
+  `config.get(...) ?? 'unset'`, which doesn't catch the empty strings that
+  `backend/.env.example` ships, so following the README crashed on boot with
+  "OAuth2Strategy requires a clientID option"; a blank `JWT_OAUTH_STATE_SECRET`
+  also disabled OAuth sign-in. Fallbacks now use `||`.
+- **Removed two committed Chrome profiles** (`shots/cprofile1`, `shots/cprofile2`
+  — cookies, saved logins, history) and ignored them going forward. They remain
+  in git history; rewriting history is the owner's call, and any real session
+  used in those browsers should be signed out/rotated regardless.
+- Archived the Firebase-era `API_CONTRACT.md` under `docs/archive/`, removed
+  `pipeline.done`, renamed Proxibay → Stackduck in the specs, and corrected the
+  documented Node requirement (24.9+, as both package.json files already say).

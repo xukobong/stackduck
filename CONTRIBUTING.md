@@ -10,7 +10,7 @@ Thanks for helping improve Stackduck. Bug reports, thoughtful feature proposals,
 
 ## Local setup
 
-Stackduck uses Node.js 20 or newer. From the repository root:
+Stackduck uses Node.js 24.9 or newer. From the repository root:
 
 1. Install dependencies with `npm ci`.
 2. Copy `.env.example` to `.env` — it points at the local API (`http://localhost:3001`). Never commit `.env` or credentials.

@@ -273,7 +273,7 @@ npm run dev   # the whole UI against your local API`}</Code>
             a few notes that only matter once you're running it: scheduled polling and
             alert evaluation run as cron jobs inside the API in <code>backend/</code>
             (backed by Postgres/TimescaleDB — see <code>backend/RAILWAY.md</code> for
-            hosting). The API contract lives in <code>API_CONTRACT.md</code> (historical
+            hosting). The API contract lives in <code>docs/archive/API_CONTRACT.md</code> (historical
             Firebase notes plus the cutover deltas) and every
             open question gets logged in <code>DECISIONS.md</code>.
           </p>

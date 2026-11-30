@@ -124,7 +124,7 @@ Postgres template has no TimescaleDB. Set `REQUIRE_TIMESCALE=true` there so a
 wrong database fails fast instead of silently degrading to `date_trunc()`.
 
 
-## API surface (mirrors API_CONTRACT.md, JWT instead of Firebase ID tokens)
+## API surface (mirrors docs/archive/API_CONTRACT.md, JWT instead of Firebase ID tokens)
 
 - `POST /v1/auth/register|login|refresh|logout`, `GET /v1/auth/me`
 - `GET /v1/auth/google|github` → callbacks (update OAuth app configs in Phase 3)

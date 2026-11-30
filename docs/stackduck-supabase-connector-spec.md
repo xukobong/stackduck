@@ -1,14 +1,14 @@
-# Proxibay — Supabase Connector Spec
+# Stackduck — Supabase Connector Spec
 
 Follows on from the Stripe Connector Spec. Supabase was flagged in the Project Document as a "stretch goal for v1, safe to defer" — this fills that gap. Supabase is Postgres under the hood plus its own Auth/Storage/Realtime layers, so this connector is structurally similar to the Firebase connector but sourced from Supabase's APIs.
 
 ## 1. Why Supabase
 
-Not part of the founder's own current stack, but common enough among indie devs that it matters once Proxibay generalizes past dogfooding. Specifying it now (even if implementation is deferred) keeps the connector contract honest — if it only ever gets designed around Firebase's shape, the "generic" promise in the positioning is untested.
+Not part of the founder's own current stack, but common enough among indie devs that it matters once Stackduck generalizes past dogfooding. Specifying it now (even if implementation is deferred) keeps the connector contract honest — if it only ever gets designed around Firebase's shape, the "generic" promise in the positioning is untested.
 
 ## 2. Auth / Connection Setup
 
-- **authType:** `api_key` — Supabase projects expose a `service_role` key (full access, bypasses Row Level Security) and an `anon` key (RLS-respecting, limited). Proxibay requires the **service_role key** for reliable aggregate reads, since RLS policies could otherwise silently hide data from a monitoring connector without the dev realizing it.
+- **authType:** `api_key` — Supabase projects expose a `service_role` key (full access, bypasses Row Level Security) and an `anon` key (RLS-respecting, limited). Stackduck requires the **service_role key** for reliable aggregate reads, since RLS policies could otherwise silently hide data from a monitoring connector without the dev realizing it.
 - Dev pastes the Supabase project URL + service_role key.
 - **healthCheck:** a lightweight query, e.g. `select count(*) from auth.users limit 1`, to confirm the key is valid and has access.
 

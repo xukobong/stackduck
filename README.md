@@ -9,12 +9,12 @@ Stackduck is an open-source monitoring portfolio for developers who run more tha
 
 ## What you can do
 
-- Keep a catalog of projects with stack, repository, environment, and notes.
-- Connect supported data sources and ingest metrics from other backends with signed webhooks.
-- Monitor Sentry errors, GitHub Actions runs, PostHog usage, Better Stack uptime, and Vercel deployments.
-- Compare project health, activity, users, and revenue in a portfolio view.
-- Save threshold alert rules; evaluation, cooldown, and email/webhook delivery all run in the new backend.
-- Sign in with email/password, Google, or GitHub through the NestJS API.
+- **Know which project needs you today.** A daily or weekly “what changed” digest — by email, and on Pro in Slack, Discord, or Telegram — ranks firing alerts, failing sources, unusual drops or spikes, and big week-over-week moves. The same summary sits at the top of the portfolio.
+- **Spot trouble without picking thresholds.** Each metric is compared with its own recent history; a collapse in signups or a spike in errors is flagged automatically, and a source that goes quiet is called out.
+- **Read the portfolio at a glance.** Every card shows sparklines and week-over-week changes, and projects that need attention sort first.
+- **Get alerts where you read them.** Threshold rules deliver to email, Slack, Discord, Telegram, or a webhook, with a test button and a history of what fired, whether it arrived, and when it cleared.
+- **Connect sources quickly.** Firebase, Supabase (read-only via a small SQL function), Stripe, Sentry, GitHub Actions, PostHog, Better Stack, and Vercel — suggested from your repo — or send your own metrics with the one-file [`@stackduck/track`](packages/stackduck-node) helper.
+- **Share a public status page** for any project, with a 30-day uptime strip and (on Pro) metrics you choose to show.
 
 Connector availability depends on the integration; see the app's connector catalog for current status.
 
@@ -30,9 +30,19 @@ Connector availability depends on the integration; see the app's connector catal
 
 Firebase remains in this project only as a **connector** — an integration that lets users monitor *their own* Firebase projects. Stackduck itself is served entirely by the NestJS API; there is no Firebase SDK, config, or Cloud Functions dependency anywhere in the app.
 
-## Run locally
+## Self-host in one command
 
-Requirements: Node.js 20 or newer, npm.
+Requirements: Docker with Compose.
+
+```sh
+docker compose up -d
+```
+
+Open http://localhost:8080 and create an account. This starts TimescaleDB, the API, and the web app; secrets are generated on first start and kept in the `api-data` volume (back it up — losing the encryption key means reconnecting every data source). Email, Telegram, and Google/GitHub sign-in are optional: copy [`deploy/selfhost.env.example`](deploy/selfhost.env.example) to `.env` and fill in what you need. Self-hosted copies have no plan limits.
+
+## Run locally for development
+
+Requirements: Node.js 24.9 or newer (the backend test runner needs it), npm.
 
 ```sh
 npm ci
@@ -101,7 +111,7 @@ The steps for standing up the NestJS API are in [backend/RAILWAY.md](backend/RAI
 - [Step-by-step deployment walkthrough](docs/deployment-walkthrough.md): from an existing Railway TimescaleDB service to a working Vercel frontend, API, OAuth, email, and monitoring
 - [Backend API](backend/README.md): the NestJS + PostgreSQL/TimescaleDB service — setup, endpoints, smoke tests
 - [Railway deployment](backend/RAILWAY.md): TimescaleDB template, environment variables, OAuth callback setup
-- [API contract](API_CONTRACT.md): Cloud Functions endpoints and payloads (historical — predates the pivot)
+- [API contract](docs/archive/API_CONTRACT.md): Cloud Functions endpoints and payloads (historical — predates the pivot)
 - [Connector reference](CONNECTORS.md): supported integrations, permissions, and reported metrics
 - [Project detail specification](PROJECT_DETAIL_SPEC.md): active project experience
 - [Decision log](DECISIONS.md): product and implementation decisions, including the backend pivot

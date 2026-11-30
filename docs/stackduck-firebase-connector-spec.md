@@ -1,4 +1,4 @@
-# Proxibay — Firebase Connector Spec
+# Stackduck — Firebase Connector Spec
 
 Follows on from the Data Model & Schema Spec. This defines exactly what the first connector (Firebase) does: which Admin SDK calls it makes, how those map into `NormalizedEvent`s, and what it needs from the dev to get connected.
 
@@ -10,7 +10,7 @@ It's the founder's own stack across nearly all his live projects (Stridu, Swaptr
 
 - **authType:** `service_account`
 - Dev uploads a Firebase service account JSON (scoped, read-only where Firebase's IAM roles allow it — e.g. `Firebase Viewer` + specific read roles rather than full Editor/Owner).
-- Proxibay stores only a reference (`credentialsRef`) per the data model spec; the actual JSON goes into Secret Manager, never Firestore.
+- Stackduck stores only a reference (`credentialsRef`) per the data model spec; the actual JSON goes into Secret Manager, never Firestore.
 - **healthCheck:** a lightweight call (e.g. `admin.auth().listUsers(1)`) to confirm the service account still has valid access; distinct from a full metrics fetch.
 
 ## 3. Fetch Mode
@@ -74,7 +74,7 @@ This is illustrative, not final — pagination handling for `listUsers()` on lar
 
 ## 6. Known Limitations (v1)
 
-- **No native active-user tracking** unless the dev's own app already writes a `lastActiveAt` field somewhere Proxibay can query — Firebase Admin SDK has no built-in session/activity metric.
+- **No native active-user tracking** unless the dev's own app already writes a `lastActiveAt` field somewhere Stackduck can query — Firebase Admin SDK has no built-in session/activity metric.
 - **No native revenue data** — must pair with a Stripe connector for any project with payments.
 - **No native uptime** — requires a separate scheduled ping, which is really a tiny "synthetic monitoring" connector of its own, not part of the core Firebase connector.
 - **Signup counting via full `listUsers()` diffing** is fine at current portfolio scale but won't scale well to large user bases — worth revisiting (e.g. using Firebase Auth's `creationTime` filtering more efficiently, or listening via Cloud Functions triggers on user creation instead of polling) if any project's user base grows large.

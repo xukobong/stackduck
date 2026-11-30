@@ -1,4 +1,4 @@
-# Proxibay — Stripe Connector Spec
+# Stackduck — Stripe Connector Spec
 
 Follows on from the Alerting Model. The Firebase Connector Spec explicitly excluded `revenue_metrics` ("Not covered by the Firebase connector — revenue requires a Stripe or equivalent connector"). This document fills that gap for any of the founder's projects that take payments (Swaptrick, Loancue, potentially Way2Sign/Pharmsend later).
 
@@ -8,7 +8,7 @@ Revenue is one of the four core metric types from the original project doc, and 
 
 ## 2. Auth / Connection Setup
 
-- **authType:** `oauth` (Stripe Connect) or `api_key` (restricted API key) — restricted key is simpler to implement first and sufficient for read-only reporting; OAuth/Connect only matters if Proxibay ever needs to act on behalf of multiple *external* Stripe accounts (i.e., once this generalizes beyond the founder's own accounts)
+- **authType:** `oauth` (Stripe Connect) or `api_key` (restricted API key) — restricted key is simpler to implement first and sufficient for read-only reporting; OAuth/Connect only matters if Stackduck ever needs to act on behalf of multiple *external* Stripe accounts (i.e., once this generalizes beyond the founder's own accounts)
 - **v1 decision:** start with a **restricted API key** (read-only scopes: `charges:read`, `balance:read`, `payouts:read`) — dev generates this themselves in the Stripe dashboard and pastes it in, no OAuth flow to build yet
 - **healthCheck:** a lightweight call like `stripe.balance.retrieve()` to confirm the key is valid and scoped correctly
 
@@ -33,7 +33,7 @@ Revenue is one of the four core metric types from the original project doc, and 
 
 ## 5. Webhook Endpoint Handling
 
-- Proxibay exposes one ingest endpoint per connector instance (same pattern as the Generic Webhook connector), but this one specifically verifies Stripe's webhook signature (`Stripe-Signature` header) before accepting a payload — never trust an unverified POST claiming to be Stripe
+- Stackduck exposes one ingest endpoint per connector instance (same pattern as the Generic Webhook connector), but this one specifically verifies Stripe's webhook signature (`Stripe-Signature` header) before accepting a payload — never trust an unverified POST claiming to be Stripe
 - On signature failure: reject with 400, log for the dev to notice (surfaced as a connector health issue, not a silent drop)
 
 ## 6. Known Limitations (v1)
@@ -46,4 +46,4 @@ Revenue is one of the four core metric types from the original project doc, and 
 
 - [ ] Decide how Loancue's BNPL repayment model maps into `custom` metric events (what counts as "revenue" at charge time vs. at full repayment)
 - [ ] Add refund/dispute event handling (`charge.refunded`, `charge.dispute.created`) once basic charge tracking is validated
-- [ ] Decide whether OAuth/Stripe Connect is ever needed, or whether restricted API keys remain sufficient (only becomes relevant if Proxibay generalizes to external devs with their own Stripe accounts)
+- [ ] Decide whether OAuth/Stripe Connect is ever needed, or whether restricted API keys remain sufficient (only becomes relevant if Stackduck generalizes to external devs with their own Stripe accounts)

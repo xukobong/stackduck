@@ -13,9 +13,9 @@ import { Strategy } from 'passport-github2';
 export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   constructor(config: ConfigService) {
     super({
-      clientID: config.get<string>('GITHUB_CLIENT_ID') ?? 'unset',
-      clientSecret: config.get<string>('GITHUB_CLIENT_SECRET') ?? 'unset',
-      callbackURL: config.get<string>('GITHUB_CALLBACK_URL') ?? 'http://localhost:3001/v1/auth/github/callback',
+      clientID: config.get<string>('GITHUB_CLIENT_ID') || 'unset',
+      clientSecret: config.get<string>('GITHUB_CLIENT_SECRET') || 'unset',
+      callbackURL: config.get<string>('GITHUB_CALLBACK_URL') || 'http://localhost:3001/v1/auth/github/callback',
       scope: ['read:user', 'user:email'],
     });
   }
