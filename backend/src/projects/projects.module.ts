@@ -5,10 +5,15 @@ import { Connector } from '../entities/connector.entity';
 import { MetricPoint } from '../entities/metric-point.entity';
 import { Project } from '../entities/project.entity';
 import { MetricsModule } from '../metrics/metrics.module';
+import { InsightsModule } from '../insights/insights.module';
+import { AuthModule } from '../auth/auth.module';
+import { SuggestionsService } from './suggestions.service';
+import { PublicStatusController, SharingController } from './sharing.controller';
 import { ProjectsController } from './projects.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Project, Connector, MetricPoint, AlertRule]), MetricsModule],
-  controllers: [ProjectsController],
+  imports: [TypeOrmModule.forFeature([Project, Connector, MetricPoint, AlertRule]), MetricsModule, InsightsModule, AuthModule],
+  controllers: [ProjectsController, SharingController, PublicStatusController],
+  providers: [SuggestionsService],
 })
 export class ProjectsModule {}

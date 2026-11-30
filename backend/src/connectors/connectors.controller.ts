@@ -19,25 +19,20 @@ const EXTERNAL_SET = new Set<string>(EXTERNAL);
  * (HMAC-SHA256(secret, `${timestamp}.${rawBody}`) + X-Stackduck-Timestamp).
  */
 function webhookSnippet(ingestUrl: string): { node: string; curl: string } {
-  const node = `const crypto = require('crypto');
+  // Leads with the one-file helper (packages/stackduck-node); raw signing is in the docs.
+  const node = `// Copy packages/stackduck-node/index.mjs from the Stackduck repo as stackduck.mjs
+import { Stackduck } from './stackduck.mjs';
 
-const body = JSON.stringify({ metricType: 'user_metrics', key: 'signups', value: 1 });
-const timestamp = Math.floor(Date.now() / 1000).toString();
-const signature = crypto.createHmac('sha256', process.env.STACKDUCK_SIGNING_SECRET)
-  .update(timestamp + '.' + body).digest('hex');
+const stackduck = new Stackduck({
+  url: '${ingestUrl}',
+  secret: process.env.STACKDUCK_SIGNING_SECRET,
+});
 
-await fetch('${ingestUrl}', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Stackduck-Timestamp': timestamp,
-    'X-Stackduck-Signature': signature,
-  },
-  body,
-});`;
+stackduck.signup();               // or .revenue(49, 'usd'), .error(), .track('orders')
+await stackduck.flush();          // before a serverless handler returns`;
   const curl = `BODY='{"metricType":"user_metrics","key":"signups","value":1}'
 TS=$(date +%s)
-SIG=$(echo -n "$TS.$BODY" | openssl dgst -sha256 -hmac "$STACKDUCK_SIGNING_SECRET")
+SIG=$(printf '%s' "$TS.$BODY" | openssl dgst -sha256 -hmac "$STACKDUCK_SIGNING_SECRET" | awk '{print $NF}')
 curl -X POST "${ingestUrl}" -H 'Content-Type: application/json' -H "X-Stackduck-Timestamp: $TS" -H "X-Stackduck-Signature: $SIG" -d "$BODY"`;
   return { node, curl };
 }
@@ -91,7 +86,8 @@ export class ConnectorsController {
       status: healthCheck.ok ? 'connected' : type === 'generic-webhook' ? 'pending' : 'error',
       lastError: healthCheck.ok ? null : healthCheck.detail,
       lastHealthCheck: new Date(),
-      pollIntervalMinutes: pollInterval ?? 30,
+      // Null follows the owner's plan cadence; an explicit value can only slow polling down.
+      pollIntervalMinutes: pollInterval ?? null,
     }));
     // Connection event only — credentials are never part of the log line.
     this.audit.event('connector.created', {
@@ -123,8 +119,16 @@ export class ConnectorsController {
   async supabase(@Req() req: { user: { userId: string } }, @Param('projectId') projectId: string, @Body() body: SupabaseBody) {
     const url = SupabaseConnector.normalizeUrl(body.url ?? '');
     if (!url) return err(400, 'invalid_argument', 'That doesn’t look like a Supabase project URL.');
-    if (!body.serviceKey) return err(400, 'invalid_argument', 'Missing service-role key.');
-    const p = JSON.stringify({ url, serviceKey: body.serviceKey.trim() });
+    let p: string;
+    if (body.anonKey || body.statsToken) {
+      if (!body.anonKey?.trim() || !body.statsToken || !/^[A-Za-z0-9_-]{32,128}$/.test(body.statsToken)) {
+        return err(400, 'invalid_argument', 'Least-privilege mode needs the anon key and the generated token.');
+      }
+      p = JSON.stringify({ url, mode: 'stats_function', anonKey: body.anonKey.trim(), statsToken: body.statsToken });
+    } else {
+      if (!body.serviceKey) return err(400, 'invalid_argument', 'Missing service-role key.');
+      p = JSON.stringify({ url, serviceKey: body.serviceKey.trim() });
+    }
     const r = await this.create(req.user.userId, projectId, 'supabase', 'api_key', 'poll', p, body.pollIntervalMinutes);
     return r.body;
   }

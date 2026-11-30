@@ -9,7 +9,7 @@ Credential storage differs between the two backends while the migration complete
 | Connector | Setup fields | Metrics |
 | --- | --- | --- |
 | Firebase | Service-account JSON | User signups, total users, error count |
-| Supabase | Project URL and service-role key | User totals, signups, active users |
+| Supabase | Project URL + anon key + setup SQL (read-only, recommended), or the service-role key | User totals, signups, active users |
 | Stripe | Restricted API key; webhook secret is optional | Charges, payouts, failed payments, revenue |
 | Generic Webhook | Generated signed-ingest URL and secret | Any supported metric sent by your backend |
 | Sentry | Organization slug, project slug, auth token | Received error events in the last 24 hours |

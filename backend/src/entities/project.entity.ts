@@ -46,6 +46,18 @@ export class Project {
   @Column({ type: 'text', nullable: true })
   notes?: string | null;
 
+  /** Public status page address (/s/:slug). Null = not shared. */
+  @Column({ name: 'public_slug', type: 'text', nullable: true })
+  publicSlug?: string | null;
+
+  /** "metricType/key" entries shown on the public page (Pro). */
+  @Column({ name: 'public_metrics', type: 'text', array: true, default: '{}' })
+  publicMetrics!: string[];
+
+  /** Owner chose to hide the "Made with Stackduck" badge (honoured on Pro only). */
+  @Column({ name: 'public_hide_badge', type: 'boolean', default: false })
+  publicHideBadge!: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

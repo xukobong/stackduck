@@ -371,3 +371,120 @@ to keep them off the public surface.
 
 
 
+
+## D37 — "What changed" digest + trends computed from the metric's own history (2026-11-30)
+
+The product's habit loop is a digest that answers "which project needs me
+today?", not another dashboard to remember to open. `backend/src/insights/`
+holds pure functions (`trends.ts`, `digest.ts`, `schedule.ts`) plus thin
+services, so the card sparklines, the in-app "What changed" panel, and the
+email all read the same numbers. Choices:
+- **One value per UTC day.** Counters use the day's sum, snapshots (total
+  users, availability) the day's last reading — summing snapshots is meaningless.
+- **Unusual changes need no thresholds.** The last complete day (counters) or
+  latest reading (snapshots) is compared with the median of up to 21 prior
+  days using a MAD-based robust z-score (≥3.5), and must also move ≥30% and
+  ≥3 in absolute terms, and differ from the last three readings — so noise,
+  tiny numbers, and a level shift that already happened don't keep alerting.
+  A counter that reported ≥80% of days then went quiet for two days is "silent".
+- **Polarity is inferred** (errors/failures up = bad; users/revenue down = bad).
+- **Delivery:** hourly sweep sends at each user's local `digestHour` in their
+  `timeZone`; weekly on Mondays. Default stays weekly (it replaces the existing
+  "Weekly digest" toggle, whose opt-out is honoured as `off`). A 20h/6d guard
+  makes the sweep idempotent across DST. Unsent email is a failure, never
+  recorded as sent (D33 rule, now in a shared `MailerService`).
+
+## D38 — Alert history + Slack/Discord/Telegram delivery (2026-11-30)
+
+Supersedes the PRD non-goal "no native Slack/Discord alerts": for indie
+developers chat is where alerts actually get read, and making them stand up a
+relay behind the generic webhook was the user's problem, not ours.
+- **Slack and Discord** use incoming-webhook URLs, validated by host and path
+  shape and still posted through `postWebhook` (public-IP check + IP pinning).
+  Discord sends with `allowed_mentions: { parse: [] }` so alert text can never
+  ping @everyone. URLs are masked in the rule list.
+- **Telegram** goes through the deployment's own bot (`TELEGRAM_BOT_TOKEN`,
+  `TELEGRAM_BOT_USERNAME`); users give only a chat ID, so no user ever stores a
+  bot token with us. Without a token the channel is hidden and refused.
+- **`alert_firings`** records every notification attempt: value, channel,
+  delivered or the error, and `resolved_at` when the breach clears. Repeated
+  failures for one open breach update a single row (`attempts`), so a dead
+  hook doesn't add a row every five minutes. History writes are best-effort —
+  they can never stop an alert from being evaluated or sent.
+- **Send a test** before saving, so a mistyped destination is found now rather
+  than during an incident. Server validation messages now reach the form.
+
+## D39 — Faster first data: tracking helper, suggested sources, read-only Supabase (2026-11-30)
+
+- **`packages/stackduck-node` (`@stackduck/track`)**: one zero-dependency file
+  (fetch + Web Crypto) that batches, signs, retries 429/5xx twice, and never
+  throws into the host app. Not yet published to npm; docs say to copy the
+  file until it is. The in-app snippet now uses it.
+- **Fixed the documented curl recipe.** `openssl dgst` prints
+  `SHA2-256(stdin)= <hex>`, so the old command always sent a bad signature.
+- **Fixed: one bad request disabled a webhook connector for good.** The
+  guard flipped status to `error` on any signature mismatch and then refused
+  everything with `connector_disabled`; nothing ever reset it. The ingest URL
+  is not secret, so anyone who saw it could switch a project's monitoring off.
+  Now a bad signature is rejected, audited, and noted in `last_error`; only an
+  archived project disables ingest (D8), and a verified event marks the
+  connector healthy again.
+- **Suggested sources** come from repo root files, package.json dependencies,
+  workflows (GitHub API, user token when present, cached 1h), stack tags, and
+  the live URL. Suggestions are a convenience: any failure yields none.
+- **Supabase least privilege (recommended)**: the user runs a SECURITY DEFINER
+  `stackduck_user_stats(token, since)` that returns three counts and checks the
+  SHA-256 of a browser-generated token baked into its body. We store only the
+  public anon key and that token. Also removes the 50k-user paging cap of the
+  admin-API path. The service_role mode remains as an explicit choice.
+
+## D40 — Pro that's worth paying for; public status pages as the growth loop (2026-11-30)
+
+Free and Pro were identical apart from "priority support". `PLAN_LIMITS`
+(backend/src/billing/plan.service.ts) is now the single source the API, jobs,
+and pricing page read:
+
+| | Free | Pro |
+| --- | --- | --- |
+| Poll cadence | 30 min | 5 min |
+| History | 90 days | 1 year |
+| Digest in Slack/Discord/Telegram | — | ✓ |
+| Public page metrics, hide badge | — | ✓ |
+
+- **Nothing is taken away yet.** Pro applies to everyone until
+  `BILLING_ENFORCED=true` with Kelviq configured; self-hosted copies never have
+  limits. Entitlement comes from Kelviq's `entitlements.hasAccess` (cached by
+  the SDK) rather than parsing undocumented webhook payloads.
+- **History beyond raw retention.** Raw points still expire at 30 days (D30);
+  an hourly job folds them into `metric_daily` (sum/last/min/max/count per
+  UTC day), which charts read past 30 days. Previously the 90-day option asked
+  for data that retention had already dropped.
+- **Polling** runs every 5 minutes and polls each connector once its owner's
+  cadence has elapsed. The stored 30-minute default became null ("follow the
+  plan"); an explicit per-connector value can only slow polling down.
+- **Public status pages are free** (`/s/:slug`, random suffix, rotates when
+  turned off and on). They show state, a 30-day uptime strip, and — on Pro —
+  owner-chosen metrics (counters as 7-day totals). No connector, alert, or owner
+  details. The "Made with Stackduck" badge is on by default for everyone; hiding
+  it is a Pro opt-in, so the growth loop works during early access too.
+
+## D41 — One-command self-hosting; repository cleanup (2026-11-30)
+
+- **`docker compose up -d`** at the repo root runs TimescaleDB, the API, and an
+  nginx-served web build. The API entrypoint generates `JWT_ACCESS_SECRET` and
+  `CREDENTIALS_ENCRYPTION_KEY` on first start (kept in the `api-data` volume,
+  values set in the environment always win), runs migrations, then starts.
+  Verified end to end on TimescaleDB: hypertable conversion, all migrations,
+  signed ingest, digest, and the browser app.
+- **Fixed: blank OAuth settings crashed the API.** Strategies used
+  `config.get(...) ?? 'unset'`, which doesn't catch the empty strings that
+  `backend/.env.example` ships, so following the README crashed on boot with
+  "OAuth2Strategy requires a clientID option"; a blank `JWT_OAUTH_STATE_SECRET`
+  also disabled OAuth sign-in. Fallbacks now use `||`.
+- **Removed six committed Chrome profiles** (`shots/cprofile1`–`4`, `shots/profile1`, `shots/profiles/`
+  — cookies, saved logins, history) and ignored them going forward. They remain
+  in git history; rewriting history is the owner's call, and any real session
+  used in those browsers should be signed out/rotated regardless.
+- Archived the Firebase-era `API_CONTRACT.md` under `docs/archive/`, removed
+  `pipeline.done`, renamed Proxibay → Stackduck in the specs, and corrected the
+  documented Node requirement (24.9+, as both package.json files already say).

@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { ConfigService } from '@nestjs/config';
+import { MailerService } from '../src/common/mailer.service';
 import { AlertsService } from '../src/alerts/alerts.service';
 import { MetricsController } from '../src/metrics/metrics.controller';
 import { MetricsService } from '../src/metrics/metrics.service';
@@ -18,11 +19,13 @@ describe('monitoring regressions', () => {
   let metrics: any;
   let alerts: AlertsService;
   let delivery: jest.SpyInstance;
+  let firings: any;
 
   beforeEach(() => {
     repo = { update: jest.fn().mockResolvedValue({}), find: jest.fn().mockResolvedValue([]) };
     metrics = { windowAggregate: jest.fn().mockResolvedValue({ value: 5, sum: 10, last: 5, count: 2 }) };
-    alerts = new AlertsService(repo, metrics, new ConfigService({ RESEND_API_KEY: '' }));
+    firings = { insert: jest.fn().mockResolvedValue({}), update: jest.fn().mockResolvedValue({}), findOne: jest.fn().mockResolvedValue(null) };
+    alerts = new AlertsService(repo, metrics, new MailerService(new ConfigService({ RESEND_API_KEY: '' })), new ConfigService({ RESEND_API_KEY: '' }), firings, { findOne: jest.fn().mockResolvedValue({ name: 'Tabmeet' }) } as any);
     delivery = jest.spyOn(alerts as any, 'deliver').mockResolvedValue(undefined);
   });
 
@@ -72,6 +75,38 @@ describe('monitoring regressions', () => {
     expect(repo.update).not.toHaveBeenCalledWith({ id: 'rule' }, { lastTriggeredAt: now });
   });
 
+  it('records a delivered firing and resolves it when the breach clears', async () => {
+    metrics.windowAggregate.mockResolvedValue({ value: 9, count: 1 });
+    expect(await alerts.evaluateOne(rule(), now)).toBe(true);
+    expect(firings.insert).toHaveBeenCalledWith(expect.objectContaining({ ruleId: 'rule', value: 9, delivered: true, error: null, firedAt: now }));
+    const breached = rule();
+    breached.triggeredAt = now;
+    metrics.windowAggregate.mockResolvedValue({ value: 1, count: 1 });
+    await alerts.evaluateOne(breached, now);
+    expect(firings.update).toHaveBeenCalledWith(expect.objectContaining({ ruleId: 'rule' }), { resolvedAt: now });
+  });
+
+  it('collapses repeated delivery failures into one history row', async () => {
+    metrics.windowAggregate.mockResolvedValue({ value: 9, count: 1 });
+    delivery.mockRejectedValue(new Error('hook down'));
+    await expect(alerts.evaluateOne(rule(), now)).rejects.toThrow('hook down');
+    expect(firings.insert).toHaveBeenCalledWith(expect.objectContaining({ delivered: false, error: 'hook down' }));
+    firings.findOne.mockResolvedValue({ id: 'f1', attempts: 1 });
+    await expect(alerts.evaluateOne(rule(), now)).rejects.toThrow('hook down');
+    expect(firings.update).toHaveBeenCalledWith({ id: 'f1' }, { attempts: 2, error: 'hook down', value: 9 });
+    expect(firings.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps evaluating when the history table is unavailable', async () => {
+    metrics.windowAggregate.mockResolvedValue({ value: 9, count: 1 });
+    firings.insert.mockRejectedValue(new Error('no table'));
+    expect(await alerts.evaluateOne(rule(), now)).toBe(true);
+  });
+
+  it('writes alert text people can read at a glance', () => {
+    expect(alerts.alertText('Tabmeet', rule(), 12)).toBe('🔴 Tabmeet: Failed workflow runs, last 24 hours rose above 7 — now 12 (last 60 min).');
+  });
+
   it('keeps gauges and rolling totals separate from event increments', () => {
     expect(metricAggregation('error_metrics', 'failed_workflow_runs_24h')).toBe('last');
     expect(metricAggregation('custom', 'events_24h')).toBe('last');
@@ -105,6 +140,7 @@ describe('monitoring regressions', () => {
       { find: async () => [{ status: 'connected' }] } as any,
       {} as any, { latestPerKey: async () => [] } as any, {} as any,
       { find: async () => [{ projectId: 'project' }], exists: async () => true } as any,
+      { trendsForProjects: async () => new Map(), trendsForProject: async () => [] } as any,
     );
     expect((await controller.list({ user: { userId: 'owner' } })).projects[0].homeStatus).toBe('red');
     expect((await controller.getOne({ user: { userId: 'owner' } }, 'project')).homeStatus).toBe('red');

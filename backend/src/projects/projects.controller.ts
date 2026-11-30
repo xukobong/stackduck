@@ -11,6 +11,27 @@ import { Connector } from '../entities/connector.entity';
 import { MetricPoint } from '../entities/metric-point.entity';
 import { Project } from '../entities/project.entity';
 import { MetricsService } from '../metrics/metrics.service';
+import { InsightsService } from '../insights/insights.service';
+import { SuggestionsService } from './suggestions.service';
+import { suggestConnectors } from './suggestions';
+import type { KeyTrend } from '../insights/trends';
+
+/** Card-sized view of a trend: sparkline, weekly change, and any unusual move. */
+function cardTrend(t: KeyTrend) {
+  return {
+    metricType: t.metricType, key: t.key, spark: t.spark,
+    deltaPct: t.wow.deltaPct, polarity: t.polarity, anomaly: t.anomaly,
+  };
+}
+
+/** Trends for the card's metrics, plus every key with an unusual move worth surfacing. */
+function summarize(keyMetrics: Array<{ metricType: string; key: string }>, trends: KeyTrend[]) {
+  const find = (m: { metricType: string; key: string }) => trends.find((t) => t.metricType === m.metricType && t.key === m.key);
+  return {
+    trends: keyMetrics.map(find).filter((t): t is KeyTrend => !!t).map(cardTrend),
+    anomalies: trends.filter((t) => t.anomaly).map((t) => ({ metricType: t.metricType, key: t.key, ...t.anomaly! })),
+  };
+}
 
 const STATUSES = ['active', 'paused', 'archived'] as const;
 
@@ -45,6 +66,8 @@ export class ProjectsController {
     private readonly metrics: MetricsService,
     private readonly audit: AuditService,
     @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
+    private readonly insights: InsightsService,
+    private readonly suggestions?: SuggestionsService,
   ) {}
 
   @Post()
@@ -76,6 +99,7 @@ export class ProjectsController {
       select: ['projectId'],
     }) : [];
     const breachedIds = new Set(breached.map((r) => r.projectId));
+    const trends = await this.insights.trendsForProjects(projects.map((p) => p.id));
     return {
       projects: await Promise.all(projects.map(async (project) => {
         const conns = await this.connectors.find({ where: { projectId: project.id } });
@@ -85,7 +109,7 @@ export class ProjectsController {
           metricType: m.metricType, key: m.key, value: Number(m.value), currency: m.currency, at: m.at,
         }));
         const homeStatus = projectHomeStatus({ hasTriggeredUnresolvedAlert: breachedIds.has(project.id), connectorStatuses });
-        return { project, connectorStatuses, keyMetrics, homeStatus };
+        return { project, connectorStatuses, keyMetrics, homeStatus, ...summarize(keyMetrics, trends.get(project.id) ?? []) };
       })),
     };
   }
@@ -143,6 +167,24 @@ export class ProjectsController {
     };
   }
 
+  /** Connectors worth adding, inferred from the repo, stack tags, and live URL. */
+  @Get(':projectId/suggestions')
+  async suggest(@Req() req: { user: { userId: string } }, @Param('projectId') projectId: string) {
+    const p = await this.projects.findOne({ where: { id: projectId } });
+    if (!p || p.ownerId !== req.user.userId) return err(404, 'not_found', 'Project not found.');
+    const [conns, repo] = await Promise.all([
+      this.connectors.find({ where: { projectId } }),
+      this.suggestions?.repoSignals(req.user.userId, p.repoUrl) ?? Promise.resolve(null),
+    ]);
+    return {
+      suggestions: suggestConnectors({
+        repo, stackTags: p.stackTags, liveUrl: p.liveUrl,
+        connected: conns.filter((c) => c.status !== 'error').map((c) => c.type),
+      }),
+      repoChecked: repo !== null,
+    };
+  }
+
   @Get(':projectId')
   async getOne(@Req() req: { user: { userId: string } }, @Param('projectId') projectId: string) {
     const p = await this.projects.findOne({ where: { id: projectId } });
@@ -157,6 +199,7 @@ export class ProjectsController {
       where: { projectId, status: 'active', triggeredAt: Not(IsNull()) },
     });
     const homeStatus = projectHomeStatus({ hasTriggeredUnresolvedAlert, connectorStatuses });
-    return { project: p, connectorStatuses, keyMetrics, homeStatus };
+    const trends = await this.insights.trendsForProject(projectId);
+    return { project: p, connectorStatuses, keyMetrics, homeStatus, ...summarize(keyMetrics, trends) };
   }
 }

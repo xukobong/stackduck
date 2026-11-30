@@ -1,0 +1,74 @@
+# Run all of Stackduck — database, API, and web app — with one command:
+#
+#   docker compose up -d
+#
+# Then open http://localhost:8080. Secrets are generated on first start and
+# kept in the `api-data` volume. Everything below is optional; put overrides
+# in a .env file next to this one (see deploy/selfhost.env.example).
+name: stackduck
+
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stackduck
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stackduck}
+      POSTGRES_DB: stackduck
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stackduck -d stackduck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://stackduck:${POSTGRES_PASSWORD:-stackduck}@db:5432/stackduck
+      REQUIRE_TIMESCALE: "true"
+      PUBLIC_API_BASE: ${STACKDUCK_API_URL:-http://localhost:3001}
+      PUBLIC_APP_URL: ${STACKDUCK_APP_URL:-http://localhost:8080}
+      # Leave blank to use the generated values in the api-data volume.
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:-}
+      # Email (alerts + digests) — https://resend.com
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_FROM_EMAIL: ${ALERT_FROM_EMAIL:-Stackduck <onboarding@resend.dev>}
+      # Optional: Telegram alerts/digests, Google/GitHub sign-in
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_CALLBACK_URL: ${STACKDUCK_API_URL:-http://localhost:3001}/v1/auth/google/callback
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_CALLBACK_URL: ${STACKDUCK_API_URL:-http://localhost:3001}/v1/auth/github/callback
+      GOOGLE_IMPORT_CALLBACK_URL: ${STACKDUCK_API_URL:-http://localhost:3001}/v1/auth/google-import/callback
+      GITHUB_IMPORT_CALLBACK_URL: ${STACKDUCK_API_URL:-http://localhost:3001}/v1/auth/github-import/callback
+    volumes:
+      - api-data:/data
+    ports:
+      - "${STACKDUCK_API_PORT:-3001}:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+      args:
+        VITE_API_BASE: ${STACKDUCK_API_URL:-http://localhost:3001}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${STACKDUCK_WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:
+  api-data:

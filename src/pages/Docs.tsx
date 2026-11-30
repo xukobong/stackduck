@@ -213,12 +213,10 @@ npm run dev   # the whole UI against your local API`}</Code>
           <div className="glass rounded-xl border border-line p-5 sm:p-6">
             <h3 className="font-inter text-body font-semibold">Supabase</h3>
             <p className="mt-1 text-body-sm text-ink-muted">
-              Paste your project URL plus the service_role secret and Stackduck checks it
-              on the spot, then polls user totals, signups, and 30-day active users. The
-              anon key can't list users, so the health check tells you immediately if you
-              pasted the wrong one. Note: this key has broader access than we use — we only
-              read from it, but the key itself isn't restricted to read-only the way our
-              other connectors' credentials are.{' '}
+              Run one SQL snippet that adds a read-only counting function, then paste your
+              project URL and public anon key. Stackduck polls user totals, signups, and
+              30-day active users and can read nothing else. The service_role secret still
+              works if you prefer it, but it has full database access.{' '}
               <Link to="/docs/connect/supabase" className="text-link-emphasis text-link">Step-by-step key guide <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
             </p>
           </div>
@@ -275,7 +273,7 @@ npm run dev   # the whole UI against your local API`}</Code>
             a few notes that only matter once you're running it: scheduled polling and
             alert evaluation run as cron jobs inside the API in <code>backend/</code>
             (backed by Postgres/TimescaleDB — see <code>backend/RAILWAY.md</code> for
-            hosting). The API contract lives in <code>API_CONTRACT.md</code> (historical
+            hosting). The API contract lives in <code>docs/archive/API_CONTRACT.md</code> (historical
             Firebase notes plus the cutover deltas) and every
             open question gets logged in <code>DECISIONS.md</code>.
           </p>

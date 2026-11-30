@@ -1,4 +1,4 @@
-# Proxibay — Data Model & Schema Spec
+# Stackduck — Data Model & Schema Spec
 
 Follows on from the Project Document. This defines the concrete shapes for catalog entities, the normalized event schema, and the Firestore bucketing strategy for time-series metrics.
 

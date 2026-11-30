@@ -8,6 +8,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuditService } from '../common/audit.service';
 import { err } from '../common/errors';
 import { User } from '../entities/user.entity';
+import { PlanService } from './plan.service';
 
 type Period = 'monthly' | 'yearly';
 
@@ -34,7 +35,15 @@ export class BillingController {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
+    private readonly planService: PlanService,
   ) {}
+
+  /** GET /v1/billing/me — the signed-in user's plan and what it unlocks. */
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  async me(@Req() req: { user: { userId: string } }) {
+    return { ...(await this.planService.limitsFor(req.user.userId)), billingEnforced: this.planService.billingEnforced };
+  }
 
   private kelviq(): Kelviq {
     if (this.client) return this.client;

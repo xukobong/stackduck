@@ -15,6 +15,12 @@ export type Environment = 'production' | 'staging' | 'development'
 
 /** Backend: `projects` row */
 export interface Project {
+  /** Public status page address (/s/:slug); null when not shared. */
+  publicSlug?: string | null
+  /** "metricType/key" entries shown publicly (Pro). */
+  publicMetrics?: string[]
+  /** Owner hid the "Made with Stackduck" badge (Pro). */
+  publicHideBadge?: boolean
   id: string
   /** uid that registered it — single-owner, no teams (PRD non-goal) */
   ownerId: string
@@ -88,7 +94,23 @@ export interface MetricBucket {
 
 /** Backend: `alert_rules` row. */
 export type AlertCondition = 'above' | 'below'
-export type AlertChannel = 'email' | 'webhook'
+export type AlertChannel = 'email' | 'webhook' | 'slack' | 'discord' | 'telegram'
+
+export interface AlertFiring {
+  id: string
+  ruleId: string
+  metricType: MetricType
+  key: string
+  condition: 'above' | 'below'
+  threshold: number
+  value: number
+  channel: AlertChannel
+  delivered: boolean
+  error?: string | null
+  attempts: number
+  firedAt: string
+  resolvedAt?: string | null
+}
 export type AlertStatus = 'active' | 'muted'
 
 export interface AlertRule {

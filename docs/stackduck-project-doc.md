@@ -1,4 +1,4 @@
-# Proxibay — Project Document
+# Stackduck — Project Document
 
 **Tagline:** Don't build another SPA dashboard. Just plug your project in.
 
@@ -8,7 +8,7 @@ Devs and project owners running more than one product end up with a separate adm
 
 ## 2. Positioning
 
-Proxibay is a combination of:
+Stackduck is a combination of:
 
 - **Datadog for indie devs** — real-time observability: errors, uptime, usage, revenue, with alerting.
 - **Backstage for solo founders** — a catalog/registry of every project you run, with ownership and context, not just live numbers.
@@ -41,7 +41,7 @@ Starting with a fixed enum (plus `custom` as an escape hatch) keeps the UI consi
 
 ## 6. Connector Architecture
 
-A connector is a plugin that knows how to talk to one kind of backend/service and normalize its data into Proxibay's common event schema.
+A connector is a plugin that knows how to talk to one kind of backend/service and normalize its data into Stackduck's common event schema.
 
 **Connector contract (conceptual):**
 
@@ -93,11 +93,11 @@ interface Connector {
 | Hosting | Firebase Hosting | Consistent with rest of portfolio |
 | Language | TypeScript throughout | Connector contract and normalized event schema benefit strongly from static types — a mistyped field in a connector should fail at compile time, not silently break a chart |
 
-**Known risk to revisit later:** Cloud Functions cold starts / per-invocation pricing could get awkward if polling many projects on tight intervals at scale. Acceptable at dogfood scale (a handful of the founder's own projects); worth reconsidering if Proxibay scales to many external tenants.
+**Known risk to revisit later:** Cloud Functions cold starts / per-invocation pricing could get awkward if polling many projects on tight intervals at scale. Acceptable at dogfood scale (a handful of the founder's own projects); worth reconsidering if Stackduck scales to many external tenants.
 
 ## 9. Naming
 
-**Proxibay** — evokes proximity (everything close, in one place) and a nod to "plugging in" (patch-bay metaphor), while staying distinctive from generic ops-tool names. No conflicting existing product found in initial search (closest unrelated matches: Proxibid, an auction platform; "Proxy Bay," an unrelated Pirate-Bay-proxy site) — domain availability across TLDs still needs registrar-level confirmation before locking in.
+**Stackduck** — evokes proximity (everything close, in one place) and a nod to "plugging in" (patch-bay metaphor), while staying distinctive from generic ops-tool names. No conflicting existing product found in initial search (closest unrelated matches: Proxibid, an auction platform; "Proxy Bay," an unrelated Pirate-Bay-proxy site) — domain availability across TLDs still needs registrar-level confirmation before locking in.
 
 ## 10. Open Questions / Next Steps
 

@@ -17,6 +17,9 @@ import { databaseOptions } from './database/options';
 import { HealthController } from './health.controller';
 import { IngestModule } from './ingest/ingest.module';
 import { JobsModule } from './jobs/jobs.module';
+import { InsightsModule } from './insights/insights.module';
+import { MailerModule } from './common/mailer.service';
+import { PlanModule } from './billing/plan.service';
 import { MetricsModule } from './metrics/metrics.module';
 import { ProjectsModule } from './projects/projects.module';
 
@@ -49,6 +52,8 @@ import { ProjectsModule } from './projects/projects.module';
         migrationsRun: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
+    MailerModule,
+    PlanModule,
     CredentialsModule,
     AuthModule,
     BillingModule,
@@ -58,6 +63,7 @@ import { ProjectsModule } from './projects/projects.module';
     MetricsModule,
     AlertsModule,
     IngestModule,
+    InsightsModule,
     JobsModule,
   ],
   controllers: [HealthController],

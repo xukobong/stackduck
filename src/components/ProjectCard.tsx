@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom'
-import { Folder, ArrowUpRight } from 'lucide-react'
+import { Folder, ArrowUpRight, TriangleAlert, Sparkles } from 'lucide-react'
 import ActionMenu from './ActionMenu'
+import { Sparkline, TrendDelta, deltaTone } from './Sparkline'
 import type { ProjectListEntry } from '../lib/contracts'
-import { homeStatusLabel, humanKeyLabel } from '../lib/format'
-import { formatMetricValue, freshness, monitoringHealth } from '../lib/metricPresentation'
+import { humanKeyLabel } from '../lib/format'
+import { anomalyText, projectHealth, rankedAnomalies } from '../lib/insights'
+import { formatMetricValue, freshness } from '../lib/metricPresentation'
 
 export default function ProjectCard({ entry, onRemove }: { entry: ProjectListEntry; onRemove: () => void }) {
   const { project, keyMetrics } = entry
-  const health = monitoringHealth(entry)
+  const health = projectHealth(entry)
   const latest = keyMetrics.map(metric => metric.at).filter(Boolean).sort().slice(-1)[0]
+  const trendFor = (m: { metricType: string; key: string }) => entry.trends?.find(t => t.metricType === m.metricType && t.key === m.key)
+  const anomaly = rankedAnomalies(entry)[0]
   return <article className="card project-card">
     <div className="flex items-center gap-3">
       <span className="project-folder" aria-hidden="true"><Folder size={22} strokeWidth={1.6} /></span>
@@ -16,16 +20,28 @@ export default function ProjectCard({ entry, onRemove }: { entry: ProjectListEnt
       <ActionMenu label={`Actions for ${project.name}`} actions={[{ label: 'Remove project…', destructive: true, onSelect: onRemove }]} />
     </div>
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      <span className={`health-pill health-${health}`}><span className={`status-dot status-${health}`} aria-hidden="true" />{entry.connectorStatuses.length === 0 ? 'Not connected' : homeStatusLabel(health)}</span>
+      <span className={`health-pill health-${health.tone}`}><span className={`status-dot status-${health.tone}`} aria-hidden="true" />{health.label}</span>
       {project.status !== 'active' && <span className="badge">{project.status}</span>}
     </div>
-    <p className="mt-3 truncate text-xs text-ink-muted" title={(project.stackTags ?? []).join(' · ')}>{[project.environment, ...(project.stackTags ?? [])].filter(Boolean).join(' · ') || 'Project details can be added later'}</p>
+    {anomaly
+      ? <p className={`mt-3 flex items-start gap-1.5 text-xs font-medium ${anomaly.bad ? 'text-bad' : 'text-good'}`}>
+          {anomaly.bad ? <TriangleAlert size={14} className="mt-px shrink-0" aria-hidden="true" /> : <Sparkles size={14} className="mt-px shrink-0" aria-hidden="true" />}
+          <span className="line-clamp-2">{anomalyText(anomaly)}</span>
+        </p>
+      : <p className="mt-3 truncate text-xs text-ink-muted" title={(project.stackTags ?? []).join(' · ')}>{[project.environment, ...(project.stackTags ?? [])].filter(Boolean).join(' · ') || 'Project details can be added later'}</p>}
     <div className="mt-4 flex-1 border-t border-line pt-4">
       {keyMetrics.length ? <dl className="grid grid-cols-3 gap-3">
-        {keyMetrics.slice(0, 3).map(metric => <div className="min-w-0" key={`${metric.metricType}/${metric.key}`}>
-          <dt className="line-clamp-2 min-h-8 text-xs leading-4 text-ink-muted">{humanKeyLabel(metric.key)}</dt>
-          <dd className="metric-number mt-1 truncate text-lg font-semibold" title={formatMetricValue(metric.metricType, metric.key, metric.value, metric.currency)}>{formatMetricValue(metric.metricType, metric.key, metric.value, metric.currency, true)}</dd>
-        </div>)}
+        {keyMetrics.slice(0, 3).map(metric => {
+          const trend = trendFor(metric)
+          return <div className="min-w-0" key={`${metric.metricType}/${metric.key}`}>
+            <dt className="line-clamp-2 min-h-8 text-xs leading-4 text-ink-muted">{humanKeyLabel(metric.key)}</dt>
+            <dd className="metric-number mt-1 truncate text-lg font-semibold" title={formatMetricValue(metric.metricType, metric.key, metric.value, metric.currency)}>{formatMetricValue(metric.metricType, metric.key, metric.value, metric.currency, true)}</dd>
+            {trend && <dd className="mt-1.5 flex flex-col items-start gap-1">
+              <Sparkline values={trend.spark} tone={deltaTone(trend.deltaPct, trend.polarity)} width={64} height={18} />
+              <TrendDelta trend={trend} />
+            </dd>}
+          </div>
+        })}
       </dl> : <p className="text-sm text-ink-muted">{entry.connectorStatuses.length ? 'Waiting for the first sync.' : 'Connect a source to start monitoring.'}</p>}
     </div>
     <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs text-ink-muted"><span title={latest ? new Date(latest).toLocaleString() : undefined}>{latest ? `Latest sample · ${freshness(latest)}` : 'No samples yet'}</span><ArrowUpRight size={15} aria-hidden="true" /></div>

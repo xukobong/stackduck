@@ -19,7 +19,31 @@ export default function ConnectWebhook() {
             while you update your backend.)
           </p>
         </Step>
-        <Step n="2" title="Send a signed event from your backend">
+        <Step n="2" title="Send events with the one-file helper">
+          <p>
+            The quickest route is <strong>@stackduck/track</strong>: one file, no dependencies,
+            and it works on Node 18+, Bun, Deno, Vercel, and Cloudflare Workers. It batches
+            events, signs them, retries briefly when the API is busy, and never throws inside
+            your app. Copy{' '}
+            <a className="text-link" href="https://github.com/xukobong/stackduck/blob/main/packages/stackduck-node/index.mjs" target="_blank" rel="noreferrer">packages/stackduck-node/index.mjs</a>{' '}
+            into your project as <code>stackduck.mjs</code>, then:
+          </p>
+          <Code>{`import { Stackduck } from './stackduck.mjs'
+
+const stackduck = new Stackduck({
+  url: process.env.STACKDUCK_INGEST_URL,
+  secret: process.env.STACKDUCK_SIGNING_SECRET,
+})
+
+stackduck.signup()                   // a new user
+stackduck.revenue(49, 'usd')         // money in
+stackduck.error('checkout_failed')   // something broke
+stackduck.gauge('queue_depth', 12)   // a reading, not a count
+stackduck.track('orders', 3)         // anything else
+
+await stackduck.flush()              // in serverless handlers, before you return`}</Code>
+        </Step>
+        <Step n="3" title="Without the helper: sign requests yourself">
           <p>
             Every request carries two headers: <strong>X-Stackduck-Timestamp</strong> (the
             current time in unix seconds) and <strong>X-Stackduck-Signature</strong>, which is
@@ -55,14 +79,14 @@ await fetch(process.env.STACKDUCK_INGEST_URL, {
           <p>Quick test from a terminal (replace the placeholders):</p>
           <Code>{`BODY='{"metricType":"user_metrics","key":"signups","value":1}'
 TS=$(date +%s)
-SIG=$(echo -n "$TS.$BODY" | openssl dgst -sha256 -hmac "$STACKDUCK_SIGNING_SECRET")
+SIG=$(printf '%s' "$TS.$BODY" | openssl dgst -sha256 -hmac "$STACKDUCK_SIGNING_SECRET" | awk '{print $NF}')
 curl -X POST "$STACKDUCK_INGEST_URL" \\
   -H 'Content-Type: application/json' \\
   -H "X-Stackduck-Timestamp: $TS" \\
   -H "X-Stackduck-Signature: $SIG" \\
   -d "$BODY"`}</Code>
         </Step>
-        <Step n="3" title="Watch it flip to connected">
+        <Step n="4" title="Watch it flip to connected">
           <p>
             The connector starts as <strong>pending</strong> and flips to{' '}
             <strong>connected</strong> automatically when the first verified event arrives —

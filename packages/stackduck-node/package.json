@@ -1,0 +1,15 @@
+{
+  "name": "@stackduck/track",
+  "version": "0.1.0",
+  "description": "Send metrics to Stackduck from any backend in one line. Zero dependencies.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.mjs" } },
+  "files": ["index.mjs", "index.d.ts", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/xukobong/stackduck", "directory": "packages/stackduck-node" },
+  "keywords": ["stackduck", "metrics", "monitoring", "analytics"]
+}

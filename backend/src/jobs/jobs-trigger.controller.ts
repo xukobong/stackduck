@@ -28,6 +28,16 @@ export class JobsTriggerController {
     return { ok: true };
   }
 
+  @Post('send-digests')
+  async sendDigests() {
+    return this.jobs.sendDigests();
+  }
+
+  @Post('rollup-daily')
+  async rollupDaily() {
+    return this.jobs.rollupDaily();
+  }
+
   @Post('evaluate-alerts')
   async evaluateAlerts() {
     return this.alerts.evaluateAll();

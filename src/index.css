@@ -105,6 +105,8 @@
   --color-backdrop: var(--theme-backdrop);
   --color-status-idle: var(--theme-status-idle);
   --color-skeleton: var(--theme-skeleton);
+  --color-good: var(--theme-good);
+  --color-bad: var(--theme-bad);
 }
 
 :root {
@@ -132,6 +134,9 @@
   --theme-status-idle: #6b6d73;
   --theme-skeleton: #e8e7e5;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.65);
+  /* Trend text: good/bad news. Darker than mint/coral so text clears 4.5:1. */
+  --theme-good: #067647;
+  --theme-bad: #b42318;
 
   /* Glass material — translucent surface/nav fills. Solid fallbacks below
      when blur is unsupported, reduced, or the user prefers less transparency. */
@@ -172,6 +177,8 @@ html[data-theme="dark"] {
   --theme-ink-muted: #9698a2;     /* Paper @ 55% on Inkwell */
   --theme-line: #31364a;          /* white @ 12% on navy */
   --theme-line-strong: #494d5e;   /* white @ 22% on navy */
+  --theme-good: #75e0a7;
+  --theme-bad: #fda29b;
   --theme-primary: #ffffff;       /* primary buttons invert: paper fill… */
   --theme-on-primary: #151b31;    /* …with navy text (navy buttons would vanish) */
   --theme-ring: #ffffff;

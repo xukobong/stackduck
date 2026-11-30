@@ -27,6 +27,7 @@ import Feedback from './pages/Feedback'
 import BillingSuccess from './pages/BillingSuccess'
 import Account from './pages/Account'
 import NotFound from './pages/NotFound'
+import PublicStatus from './pages/PublicStatus'
 import UserMenu from './components/UserMenu'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import LogoStudies from './pages/LogoStudies'
@@ -165,6 +166,7 @@ export default function App() {
             <Route path="/license" element={<License />} />
             <Route path="/security" element={<Security />} />
             <Route path="/" element={<Landing />} />
+            <Route path="/s/:slug" element={<PublicStatus />} />
             <Route
               path="/portfolio"
               element={

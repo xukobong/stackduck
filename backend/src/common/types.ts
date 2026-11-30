@@ -22,7 +22,8 @@ export type ConnectorAuthType = 'api_key' | 'oauth' | 'service_account' | 'none'
 export type ConnectorFetchMode = 'poll' | 'push' | 'both';
 export type ConnectorStatus = 'connected' | 'error' | 'pending';
 export type AlertCondition = 'above' | 'below';
-export type AlertChannel = 'email' | 'webhook';
+export type AlertChannel = 'email' | 'webhook' | 'slack' | 'discord' | 'telegram';
+export const ALERT_CHANNELS: AlertChannel[] = ['email', 'webhook', 'slack', 'discord', 'telegram'];
 export type AlertStatus = 'active' | 'muted';
 
 export const METRIC_TYPES: MetricType[] = [

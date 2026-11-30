@@ -102,7 +102,9 @@ integration('real monitoring API and migrations', () => {
           expect(actual!.isNullable).toBe(column.isNullable);
         }
       }
-      expect((await db.query('SELECT count(*)::int AS count FROM migrations'))[0].count).toBe(2);
+      // Every registered migration ran exactly once.
+      const registered = (databaseOptions(new ConfigService()).migrations as unknown[]).length;
+      expect((await db.query('SELECT count(*)::int AS count FROM migrations'))[0].count).toBe(registered);
       if (process.env.TEST_REQUIRE_TIMESCALE === 'true') {
         const rows = await db.query("SELECT hypertable_name FROM timescaledb_information.hypertables WHERE hypertable_name = 'metric_points'");
         expect(rows).toHaveLength(1);

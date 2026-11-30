@@ -46,6 +46,10 @@ export class User {
   @Column({ type: 'jsonb', nullable: true })
   prefs?: Record<string, unknown> | null;
 
+  /** When the last digest went out (or was skipped) — keeps the hourly sweep idempotent. */
+  @Column({ name: 'last_digest_sent_at', type: 'timestamptz', nullable: true })
+  lastDigestSentAt?: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

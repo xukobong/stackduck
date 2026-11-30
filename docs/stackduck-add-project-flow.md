@@ -1,4 +1,4 @@
-# Proxibay — "Add Project" Flow
+# Stackduck — "Add Project" Flow
 
 Follows on from the Firebase Connector Spec. This walks through the actual end-to-end UX of registering a project, from the dev's first click to seeing live data — the point where the catalog (Backstage half) and monitoring (Datadog half) genuinely merge into one motion, per the positioning in the Project Document.
 
@@ -15,7 +15,7 @@ Registering a project and attaching monitoring are **not two separate flows**. T
 - Optional fields shown but collapsed/secondary: description, stack tags, repo URL, live URL, environment, notes
 - On submit: a `Project` document is created with `status: "active"` by default, everything else empty/undefined
 
-→ A bare project now exists in the catalog. This alone is a valid end state — someone could stop here and just use Proxibay as a lightweight project directory, per the "lazy catalog" decision.
+→ A bare project now exists in the catalog. This alone is a valid end state — someone could stop here and just use Stackduck as a lightweight project directory, per the "lazy catalog" decision.
 
 ### Step 2 — Offer a connector (optional, immediately after creation)
 
@@ -26,13 +26,13 @@ Registering a project and attaching monitoring are **not two separate flows**. T
 ### Step 3a — If Firebase chosen
 
 - Dev uploads/pastes a service account JSON (per the Firebase Connector Spec's auth section)
-- Proxibay runs `healthCheck()` immediately on submit — fast feedback loop, not a silent failure discovered hours later
+- Stackduck runs `healthCheck()` immediately on submit — fast feedback loop, not a silent failure discovered hours later
 - On success: connector instance created with `status: "connected"`, declared capabilities shown (`user_metrics`, `error_metrics`, optionally `uptime_metrics` if they opt into the ping job)
 - On failure: clear inline error, dev can retry or fix permissions without leaving the flow
 
 ### Step 3b — If Generic Webhook chosen
 
-- Proxibay generates a unique ingest URL + a signing secret for this specific connector instance
+- Stackduck generates a unique ingest URL + a signing secret for this specific connector instance
 - UI shows a minimal code snippet (curl + JS fetch example) showing how to POST a `NormalizedEvent`-shaped payload
 - No `healthCheck()` possible yet (push-only) — status shows `"pending"` until the first event arrives, then flips to `"connected"`
 

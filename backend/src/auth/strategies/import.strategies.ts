@@ -20,10 +20,10 @@ export interface ImportProfile {
 export class GithubImportStrategy extends PassportStrategy(GithubPassport, 'github-import') {
   constructor(config: ConfigService) {
     super({
-      clientID: config.get<string>('GITHUB_CLIENT_ID') ?? 'unset',
-      clientSecret: config.get<string>('GITHUB_CLIENT_SECRET') ?? 'unset',
+      clientID: config.get<string>('GITHUB_CLIENT_ID') || 'unset',
+      clientSecret: config.get<string>('GITHUB_CLIENT_SECRET') || 'unset',
       callbackURL:
-        config.get<string>('GITHUB_IMPORT_CALLBACK_URL') ??
+        config.get<string>('GITHUB_IMPORT_CALLBACK_URL') ||
         'http://localhost:3001/v1/auth/github-import/callback',
       scope: ['read:user', 'user:email', 'repo'],
     });
@@ -37,10 +37,10 @@ export class GithubImportStrategy extends PassportStrategy(GithubPassport, 'gith
 export class GoogleImportStrategy extends PassportStrategy(GooglePassport, 'google-import') {
   constructor(config: ConfigService) {
     super({
-      clientID: config.get<string>('GOOGLE_CLIENT_ID') ?? 'unset',
-      clientSecret: config.get<string>('GOOGLE_CLIENT_SECRET') ?? 'unset',
+      clientID: config.get<string>('GOOGLE_CLIENT_ID') || 'unset',
+      clientSecret: config.get<string>('GOOGLE_CLIENT_SECRET') || 'unset',
       callbackURL:
-        config.get<string>('GOOGLE_IMPORT_CALLBACK_URL') ??
+        config.get<string>('GOOGLE_IMPORT_CALLBACK_URL') ||
         'http://localhost:3001/v1/auth/google-import/callback',
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/cloudplatform.read-only'],
     });

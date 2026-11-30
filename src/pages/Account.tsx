@@ -1,11 +1,21 @@
 import ConfirmDialog from '../components/ConfirmDialog'
 ﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { setSessionUser, signOut, type BackendUser } from '../lib/session'
 import { useAuthUser } from '../lib/useAuthUser'
 import { DEFAULT_PREFS, coercePrefs, saveUserPrefs, type UserPrefs } from '../lib/prefs'
 import UserAvatar from '../components/UserAvatar'
+import DigestChatSetting from '../components/DigestChatSetting'
+
+
+function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  } catch {
+    return 'UTC'
+  }
+}
 
 function Section({
   title,
@@ -101,6 +111,22 @@ export default function Account() {
   const [deleting, setDeleting] = useState(false)
   const [profileError, setProfileError] = useState(false)
   const [prefsError, setPrefsError] = useState(false)
+  const [testState, setTestState] = useState<'idle' | 'sending'>('idle')
+  const [testMsg, setTestMsg] = useState<string | null>(null)
+  const deviceTz = deviceTimeZone()
+
+  async function sendTestDigest() {
+    setTestState('sending')
+    setTestMsg(null)
+    try {
+      const r = await api<{ to: string }>('/v1/digest/send-test', { method: 'POST' })
+      setTestMsg(`Sent to ${r.to}. It can take a minute to arrive.`)
+    } catch (e) {
+      setTestMsg(e instanceof ApiError ? e.message : 'Couldn’t send it. Try again in a minute.')
+    } finally {
+      setTestState('idle')
+    }
+  }
 
   useEffect(() => {
     if (!user) return
@@ -270,6 +296,7 @@ export default function Account() {
                     value={prefs.portfolioSort}
                     onChange={(e) => setPrefs((p) => ({ ...p, portfolioSort: e.target.value as UserPrefs['portfolioSort'] }))}
                   >
+                    <option value="attention">Needs attention first</option>
                     <option value="updated">Recently updated</option>
                     <option value="name">Name (A–Z)</option>
                   </select>
@@ -283,12 +310,43 @@ export default function Account() {
                   checked={prefs.emailProductUpdates}
                   onChange={(v) => setPrefs((p) => ({ ...p, emailProductUpdates: v }))}
                 />
-                <Toggle
-                  label="Weekly digest"
-                  hint="A once-a-week summary of your projects’ key metrics."
-                  checked={prefs.emailWeeklyDigest}
-                  onChange={(v) => setPrefs((p) => ({ ...p, emailWeeklyDigest: v }))}
-                />
+              </fieldset>
+              <fieldset id="digest" className="scroll-mt-24 rounded-xl border border-line p-4">
+                <legend className="px-1 font-inter text-sm font-semibold text-ink">“What changed” digest</legend>
+                <p className="text-sm text-ink-muted">
+                  One email that tells you which projects need you: firing alerts, failing data sources, unusual
+                  drops or spikes, and big week-over-week changes. Steady projects get a single line.
+                </p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="mb-1 block font-inter text-sm font-medium text-ink">How often</span>
+                    <select className="input" value={prefs.digestFrequency} onChange={(e) => setPrefs((p) => ({ ...p, digestFrequency: e.target.value as UserPrefs['digestFrequency'] }))}>
+                      <option value="daily">Every day</option>
+                      <option value="weekly">Weekly, on Mondays</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block font-inter text-sm font-medium text-ink">Send at</span>
+                    <select className="input" disabled={prefs.digestFrequency === 'off'} value={prefs.digestHour} onChange={(e) => setPrefs((p) => ({ ...p, digestHour: Number(e.target.value) }))}>
+                      {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</option>)}
+                    </select>
+                  </label>
+                  <div>
+                    <span className="mb-1 block font-inter text-sm font-medium text-ink">Time zone</span>
+                    <p className="input truncate bg-inset" title={prefs.timeZone}>{prefs.timeZone}</p>
+                    {deviceTz !== prefs.timeZone && (
+                      <button type="button" className="text-link mt-1 text-xs" onClick={() => setPrefs((p) => ({ ...p, timeZone: deviceTz }))}>Use this device’s ({deviceTz})</button>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <button type="button" className="btn-ghost" disabled={testState === 'sending'} onClick={() => void sendTestDigest()}>
+                    {testState === 'sending' ? 'Sending…' : 'Send me one now'}
+                  </button>
+                  {testMsg && <p className="text-sm text-ink-muted" role="status">{testMsg}</p>}
+                </div>
+                <DigestChatSetting value={prefs.digestChat ?? null} onChange={(digestChat) => setPrefs((p) => ({ ...p, digestChat }))} />
               </fieldset>
               <div className="flex items-center gap-3">
                 <button type="submit" className="btn-primary" disabled={savingPrefs}>

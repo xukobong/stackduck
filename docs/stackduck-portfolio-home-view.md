@@ -1,10 +1,10 @@
-# Proxibay — Portfolio Home View (UI/Layout Spec)
+# Stackduck — Portfolio Home View (UI/Layout Spec)
 
 Follows on from the "Add Project" Flow, which referenced this view as the landing point for the "Add project" action and the destination status colors roll up to. This gives it the same level of detail the project detail flow already got.
 
 ## 1. Purpose
 
-This is the single screen that embodies the core value proposition — one glance across every registered project, instead of checking N separate admin panels. It's the first thing the founder should see on login, and the thing that has to prove Proxibay is actually saving time versus the old workflow.
+This is the single screen that embodies the core value proposition — one glance across every registered project, instead of checking N separate admin panels. It's the first thing the founder should see on login, and the thing that has to prove Stackduck is actually saving time versus the old workflow.
 
 ## 2. Layout
 

@@ -77,7 +77,8 @@ export class IngestController {
     }
     await this.metrics.writeEvents(events);
     const conn = req.webhook.connector;
-    if (conn.status === 'pending') await this.connectors.update({ id: conn.id }, { status: 'connected' });
+    // A verified event proves the integration works: recover from pending or a stale error.
+    if (conn.status !== 'connected' || conn.lastError) await this.connectors.update({ id: conn.id }, { status: 'connected', lastError: null });
     const observed = [...new Set(events.map((e) => e.metricType))];
     const existing = new Set(conn.capabilities ?? []);
     const merged = [...existing, ...observed.filter((o) => !existing.has(o))];

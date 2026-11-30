@@ -1,11 +1,11 @@
-# Proxibay — Product Requirements Document (PRD)
+# Stackduck — Product Requirements Document (PRD)
 
 **Status:** Draft v1
 **Owner:** Saviour Ukobong
 
 ## 1. Summary
 
-Proxibay is a backend monitoring and admin platform for developers running multiple projects. It replaces the pattern of building a separate admin dashboard per project with a single place to register a project once and see its live health, usage, and revenue data.
+Stackduck is a backend monitoring and admin platform for developers running multiple projects. It replaces the pattern of building a separate admin dashboard per project with a single place to register a project once and see its live health, usage, and revenue data.
 
 **Positioning:** a combination of Datadog (real-time observability, alerting) for indie devs, and Backstage (a catalog of everything you own) for solo founders.
 
@@ -24,7 +24,7 @@ Developers and project owners managing more than one product accumulate one besp
 ## 4. Non-Goals (v1)
 
 - Not a full APM/tracing tool (no distributed tracing, no code-level profiling)
-- Not a general-purpose admin/CRUD backend generator — Proxibay observes and catalogs, it doesn't replace a project's actual admin operations
+- Not a general-purpose admin/CRUD backend generator — Stackduck observes and catalogs, it doesn't replace a project's actual admin operations
 - Not multi-tenant/team-based access control at v1 — single-owner accounts only
 - Not native Slack/Discord/SMS alert integrations — generic webhook covers this indirectly
 
@@ -102,17 +102,17 @@ Full schema definitions (Project, ConnectorInstance, NormalizedEvent, MetricBuck
 
 ## 10. Success Criteria for v1 (Dogfood Phase)
 
-- Founder has registered his own live projects in Proxibay and at least the Firebase-based ones report live user/error data
+- Founder has registered his own live projects in Stackduck and at least the Firebase-based ones report live user/error data
 - At least one project with payments (Swaptrick) reports revenue data via the Stripe connector
 - At least one alert rule has fired correctly (true positive) without excessive noise (no false-positive fatigue)
-- Founder can honestly say Proxibay replaced checking N separate admin panels with one portfolio view, for his own daily use
+- Founder can honestly say Stackduck replaced checking N separate admin panels with one portfolio view, for his own daily use
 
 ## 11. Risks
 
 - **Cloud Functions cost/cold-start at scale** if polling many projects on tight intervals — acceptable at dogfood scale (~15 projects), needs revisiting before opening to external devs
 - **Firebase connector's active-user tracking gap** — no native session/activity metric without the dev's own app maintaining a `lastActiveAt` field
 - **Loancue's BNPL revenue model** doesn't map cleanly onto standard charge-based revenue tracking — needs custom-metric handling, not solved by the default Stripe connector
-- **Domain/naming** — "Proxibay" has no confirmed conflict but domain availability across TLDs hasn't been verified at registrar level
+- **Domain/naming** — "Stackduck" has no confirmed conflict but domain availability across TLDs hasn't been verified at registrar level
 
 ## 12. Open Items (Consolidated)
 

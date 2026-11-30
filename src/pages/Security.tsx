@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /**
  * Plain-language security posture: what protects your data, the one honest
- * exception (Supabase service_role), and how to report a vulnerability.
+ * option (Supabase service_role), and how to report a vulnerability.
  */
 export default function Security() {
   return (
@@ -50,15 +50,15 @@ export default function Security() {
           </p>
         </Section>
 
-        <Section title="One honest exception: Supabase">
+        <Section title="Supabase: read-only by default">
           <p>
-            The Supabase connector asks for your project's <strong>service_role</strong> key,
-            which bypasses Row Level Security and is not structurally read-only, even
-            though we only ever read with it. We need it for reliable aggregate reads
-            (a limited key could silently hide data from your own monitoring), but you
-            should know what you are handing over: treat it as a sensitive credential,
-            and rotate it in your Supabase dashboard if it is ever exposed. The connect
-            screen says this too — this page is the second place, not the first.
+            The recommended Supabase setup gives us <strong>no database key</strong>. You add a
+            function that returns three counts and checks a random token whose SHA-256 is baked
+            into it; we store the token and your public anon key. A leak of our database would
+            expose those three numbers and nothing else. The connect screen still offers the{' '}
+            <strong>service_role</strong> key, which bypasses Row Level Security and is not
+            structurally read-only — if you choose it, treat it as a sensitive credential and
+            rotate it in your Supabase dashboard if it is ever exposed.
           </p>
         </Section>
 

@@ -8,12 +8,15 @@ import ProjectOverview, { type MetricKey } from '../components/ProjectOverview'
 import DurationPicker from '../components/ui/duration-picker'
 import { api, ingestUrlFor, stripeUrlFor, ApiError, connectErrorMessage, loadErrorMessage } from '../lib/api'
 import SaJsonUpload from '../components/SaJsonUpload'
+import SharePanel from '../components/SharePanel'
+import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
 import ReconnectBanner, { needsReconnect } from '../components/ReconnectBanner'
-import ConnectorPicker, { type ConnectableType } from '../components/ConnectorPicker'
+import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
 import ExternalConnectorForm, { type ExternalConnectorType } from '../components/ExternalConnectorForm'
 import { connectorStatus, describeRule, humanKeyLabel, metricFamilyLabel } from '../lib/format'
 import type { ProjectListEntry, FirebaseConnectResult, WebhookConnectResult, StripeConnectResult, SupabaseConnectResult } from '../lib/contracts'
-import type { AlertRule, ConnectorInstance, MetricType, Project } from '../types'
+import type { AlertChannel, AlertFiring, AlertRule, ConnectorInstance, MetricType, Project } from '../types'
+import { CHANNEL_META, CHANNEL_ORDER, displayTarget } from '../lib/alertChannels'
 
 function timeAgo(ts: string | undefined): string | null {
   if (!ts) return null
@@ -144,11 +147,10 @@ export default function ProjectDetail() {
   const [nameSaving, setNameSaving] = useState(false)
   const [attach, setAttach] = useState<ConnectableType | 'webhook' | null>(null)
   const [showConnectorPicker, setShowConnectorPicker] = useState(false)
+  const suggestions = useConnectorSuggestions(projectId, connectors?.length)
   const [stripeKey, setStripeKey] = useState('')
   const [stripeWhSecret, setStripeWhSecret] = useState('')
   const [stripeEndpoint, setStripeEndpoint] = useState<string | null>(null)
-  const [supabaseUrl, setSupabaseUrl] = useState('')
-  const [supabaseKey, setSupabaseKey] = useState('')
   const [saJson, setSaJson] = useState('')
   const [attachBusy, setAttachBusy] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
@@ -159,7 +161,10 @@ export default function ProjectDetail() {
   const [ruleCondition, setRuleCondition] = useState<'above' | 'below'>('above')
   const [ruleThreshold, setRuleThreshold] = useState('')
   const [ruleWindow, setRuleWindow] = useState(15)
-  const [ruleChannel, setRuleChannel] = useState<'email' | 'webhook'>('email')
+  const [ruleChannel, setRuleChannel] = useState<AlertChannel>('email')
+  const [firings, setFirings] = useState<AlertFiring[] | null>(null)
+  const [channelsAvail, setChannelsAvail] = useState<{ telegram: boolean; telegramBot: string | null } | null>(null)
+  const [testState, setTestState] = useState<{ busy: boolean; msg: string | null; ok: boolean }>({ busy: false, msg: null, ok: false })
   const [ruleTarget, setRuleTarget] = useState('')
   const [ruleBusy, setRuleBusy] = useState(false)
   const [ruleError, setRuleError] = useState<string | null>(null)
@@ -204,6 +209,13 @@ export default function ProjectDetail() {
       setConnectors(conns.connectors)
       setRules(rulesRes.rules)
       setKeys(keysRes.keys)
+      // History and channel availability are extras: the page works without them.
+      void api<{ firings: AlertFiring[] }>(`/v1/projects/${projectId}/alerts/firings`)
+        .then((r) => { if (version === loadVersion.current) setFirings(r.firings) })
+        .catch(() => { if (version === loadVersion.current) setFirings([]) })
+      void api<{ telegram: boolean; telegramBot: string | null }>(`/v1/projects/${projectId}/alerts/channels`)
+        .then((r) => { if (version === loadVersion.current) setChannelsAvail(r) })
+        .catch(() => undefined)
     } catch (e) {
       if (version !== loadVersion.current) return
       if (e instanceof ApiError && e.status === 404) setError('not-found')
@@ -310,20 +322,18 @@ export default function ProjectDetail() {
     }
   }
 
-  async function attachSupabase() {
+  async function attachSupabase(connectBody: SupabaseConnectBody) {
     setAttachError(null)
     setAttachBusy(true)
     try {
       const res = await api<SupabaseConnectResult>(`/v1/projects/${projectId}/connectors/supabase`, {
         method: 'POST',
-        body: JSON.stringify({ url: supabaseUrl.trim(), serviceKey: supabaseKey.trim() }),
+        body: JSON.stringify(connectBody),
       })
       if (!res.healthCheck.ok) {
         setAttachError(`Saved but unhealthy: ${res.healthCheck.detail}`)
       } else {
         setAttach(null)
-        setSupabaseUrl('')
-        setSupabaseKey('')
         showToast('Supabase connected! Your first data will show up shortly.')
       }
       await load()
@@ -392,10 +402,21 @@ export default function ProjectDetail() {
       setRuleTarget('')
       setRuleWindow(15)
       setShowRuleForm(false)
-    } catch {
-      setRuleError('Couldn’t save the rule. Check your connection and try again.')
+    } catch (e) {
+      setRuleError(e instanceof ApiError && e.status === 400 ? e.message : 'Couldn’t save the rule. Check your connection and try again.')
     } finally {
       setRuleBusy(false)
+    }
+  }
+
+  async function testChannel() {
+    if (!projectId || !ruleTarget.trim()) return
+    setTestState({ busy: true, msg: null, ok: false })
+    try {
+      await api(`/v1/projects/${projectId}/alerts/test`, { method: 'POST', body: JSON.stringify({ channel: ruleChannel, channelTarget: ruleTarget.trim() }) })
+      setTestState({ busy: false, msg: `Test sent to ${CHANNEL_META[ruleChannel].label}. Check that it arrived.`, ok: true })
+    } catch (e) {
+      setTestState({ busy: false, msg: e instanceof ApiError ? e.message : 'Couldn’t send the test. Try again.', ok: false })
     }
   }
 
@@ -601,6 +622,17 @@ export default function ProjectDetail() {
         </p>
       </section>
 
+      {activeTab === 'details' && entry && (
+        <SharePanel
+          projectId={entry.project.id}
+          publicSlug={entry.project.publicSlug}
+          publicMetrics={entry.project.publicMetrics}
+          publicHideBadge={entry.project.publicHideBadge}
+          keys={keys}
+          onChange={(next) => setEntry((e) => (e ? { ...e, project: { ...e.project, ...next } } : e))}
+        />
+      )}
+
       {/* 3. Connectors */}
       <section className="card" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden={activeTab !== 'sources'} tabIndex={0}>
         <div className="flex items-center justify-between">
@@ -618,6 +650,7 @@ export default function ProjectDetail() {
         {showConnectorPicker && (connectors?.length ?? 0) > 0 && (
           <div className="mt-4 border-t border-line pt-4">
             <ConnectorPicker
+              suggestions={suggestions}
               connectedTypes={(connectors ?? []).filter((c) => c.status !== 'error').map((c) => c.type)}
               failedTypes={(connectors ?? []).filter((c) => c.status === 'error').map((c) => c.type)}
               onSelect={(type) => {
@@ -636,6 +669,7 @@ export default function ProjectDetail() {
             <p className="text-sm font-medium">No live data yet — pick a source below. This page stays useful without it.</p>
             <div className="mt-3">
               <ConnectorPicker
+                suggestions={suggestions}
                 connectedTypes={[]}
                 failedTypes={[]}
                 onSelect={(type: ConnectableType) => {
@@ -806,40 +840,7 @@ export default function ProjectDetail() {
         )}
         {attach === 'supabase' && (
           <div className="mt-3 rounded-lg bg-inset p-4">
-            <div className="rounded-lg bg-butter-yellow p-3 text-sm font-medium text-inkwell-navy">
-              Use the <strong>service_role</strong> secret — never the anon key. Think of it
-              as a master key for your database: powerful, so keep it private.{' '}
-              <Link to="/docs/connect/supabase" className="text-link-emphasis text-link">Where do I find this? <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </div>
-            <label className="mt-3 flex flex-col gap-1 text-sm font-medium">
-              Project URL *
-              <input
-                className="input font-mono text-xs"
-                type="url"
-                autoComplete="off"
-                placeholder="https://xyzcompany.supabase.co"
-                value={supabaseUrl}
-                onChange={(e) => setSupabaseUrl(e.target.value)}
-              />
-            </label>
-            <label className="mt-3 flex flex-col gap-1 text-sm font-medium">
-              service_role secret *
-              <input
-                className="input font-mono text-xs"
-                type="password"
-                autoComplete="off"
-                placeholder="eyJ…"
-                value={supabaseKey}
-                onChange={(e) => setSupabaseKey(e.target.value)}
-              />
-            </label>
-            {attachError && <p className="mt-2 text-sm text-coral-emphasis">{attachError}</p>}
-            <div className="mt-2 flex gap-2">
-              <button className="btn-primary" disabled={attachBusy || !supabaseUrl.trim() || !supabaseKey.trim()} onClick={() => void attachSupabase()}>
-                {attachBusy ? 'Checking…' : 'Connect + run health check'}
-              </button>
-              <button className="btn-ghost" onClick={() => { setAttach(null); setAttachError(null) }}>Cancel</button>
-            </div>
+            <SupabaseConnectForm busy={attachBusy} error={attachError} onSubmit={(body) => void attachSupabase(body)} onCancel={() => { setAttach(null); setAttachError(null) }} />
           </div>
         )}
         {(attach === 'sentry' || attach === 'github-actions' || attach === 'posthog' || attach === 'betterstack' || attach === 'vercel') && (
@@ -883,7 +884,7 @@ export default function ProjectDetail() {
         <h2 className="font-inter text-lg font-semibold">Alerts</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Save threshold rules for this project. Rules are evaluated every few minutes
-          and notify you by email or webhook when they trip.
+          and notify you by email, Slack, Discord, Telegram, or webhook when they trip.
         </p>
 
         {rules === null && <p className="mt-3 text-sm text-ink-muted">Loading saved rules…</p>}
@@ -904,7 +905,7 @@ export default function ProjectDetail() {
                     </span>
                     <span className="text-sm font-medium">{describeRule(r)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-ink-muted">{r.channel === 'email' ? 'Email' : 'Webhook'} destination: {r.channelTarget}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{CHANNEL_META[r.channel]?.label ?? r.channel} destination: {displayTarget(r.channel, r.channelTarget)}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button className="btn-ghost px-2 py-1 text-xs" disabled={ruleActionId !== null} onClick={() => void toggleRule(r)}>
@@ -934,10 +935,26 @@ export default function ProjectDetail() {
           </ul>
         )}
 
-        <h3 className="mt-5 font-inter text-base font-semibold">Latest alert activity</h3>
-        <p className="mt-1 rounded-md bg-inset px-3 py-3 text-sm text-ink-muted">
-          {rules?.some(rule => rule.lastTriggeredAt) ? rules.filter(rule => rule.lastTriggeredAt).map(rule => humanKeyLabel(rule.key) + ' · last triggered ' + timeAgo(rule.lastTriggeredAt ?? undefined)).join('; ') : 'No alert rules have fired yet.'}
-        </p>
+        <h3 className="mt-5 font-inter text-base font-semibold">Alert history</h3>
+        {firings === null ? <p className="mt-1 text-sm text-ink-muted">Loading history…</p>
+          : firings.length === 0 ? <p className="mt-1 rounded-md bg-inset px-3 py-3 text-sm text-ink-muted">No alerts have fired yet. When one does, you’ll see when it fired, where it was sent, and when it cleared.</p>
+          : <ol className="mt-2 flex flex-col">
+              {firings.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-2.5 text-sm last:border-0">
+                  <span className="min-w-0">
+                    <span className={`status-dot ${f.resolvedAt ? 'status-gray' : 'status-red'} mr-2 inline-block`} aria-hidden="true" />
+                    <span className="font-medium">{humanKeyLabel(f.key)}</span> {f.condition} {f.threshold} — was {Number(f.value.toFixed(2))}
+                    {' · '}
+                    {f.delivered
+                      ? <span className="text-ink-muted">sent via {CHANNEL_META[f.channel]?.label ?? f.channel}</span>
+                      : <span className="text-bad">not delivered{f.attempts > 1 ? ` (${f.attempts} tries)` : ''}: {f.error}</span>}
+                  </span>
+                  <span className="shrink-0 text-xs text-ink-muted" title={new Date(f.firedAt).toLocaleString()}>
+                    {timeAgo(f.firedAt)}{f.resolvedAt ? ` · cleared ${timeAgo(f.resolvedAt)}` : ' · still firing'}
+                  </span>
+                </li>
+              ))}
+            </ol>}
 
         {ruleError && <p role="alert" className="mt-3 text-sm text-coral-emphasis">{ruleError}</p>}
         {keys.length === 0 ? (
@@ -999,23 +1016,34 @@ export default function ProjectDetail() {
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Channel
-                <select className="input" value={ruleChannel} onChange={(e) => setRuleChannel(e.target.value as 'email' | 'webhook')}>
-                  <option value="email">Email</option>
-                  <option value="webhook">Webhook</option>
+                <select className="input" value={ruleChannel} onChange={(e) => { setRuleChannel(e.target.value as AlertChannel); setTestState({ busy: false, msg: null, ok: false }) }}>
+                  {CHANNEL_ORDER.filter((c) => c !== 'telegram' || channelsAvail?.telegram || ruleChannel === 'telegram').map((c) => <option key={c} value={c}>{CHANNEL_META[c].label}</option>)}
                 </select>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium">
-                {ruleChannel === 'email' ? 'Email address' : 'Webhook URL'}
+                {CHANNEL_META[ruleChannel].targetLabel}
                 <input
                   className="input"
-                  type={ruleChannel === 'email' ? 'email' : 'url'}
+                  type={CHANNEL_META[ruleChannel].inputType}
+                  inputMode={ruleChannel === 'telegram' ? 'numeric' : undefined}
                   required
-                  placeholder={ruleChannel === 'email' ? 'you@example.com' : 'https://…'}
+                  placeholder={CHANNEL_META[ruleChannel].placeholder}
                   value={ruleTarget}
                   onChange={(e) => setRuleTarget(e.target.value)}
+                  aria-describedby="channel-hint"
                 />
               </label>
             </div>
+          </div>
+          <p id="channel-hint" className="mt-2 text-xs text-ink-muted">
+            {CHANNEL_META[ruleChannel].hint}
+            {ruleChannel === 'telegram' && channelsAvail?.telegramBot && <> Bot: <a className="text-link" href={`https://t.me/${channelsAvail.telegramBot}`} target="_blank" rel="noreferrer">@{channelsAvail.telegramBot}</a>.</>}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="button" className="btn-ghost px-3 py-1.5 text-sm" disabled={testState.busy || !ruleTarget.trim()} onClick={() => void testChannel()}>
+              {testState.busy ? 'Sending test…' : 'Send a test'}
+            </button>
+            {testState.msg && <p role="status" className={`text-xs ${testState.ok ? 'text-good' : 'text-bad'}`}>{testState.msg}</p>}
           </div>
           <button
             type="submit"
