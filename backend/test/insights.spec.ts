@@ -162,3 +162,15 @@ describe('anomaly detection — level shifts', () => {
     expect(buildKeyTrend('user_metrics', 'signups', 'sum', rows(fresh), NOW).anomaly).toMatchObject({ kind: 'spike' });
   });
 });
+
+describe('shared display labels', () => {
+  it('match the web app copy exactly', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('node:fs') as typeof import('node:fs');
+    const path = require('node:path') as typeof import('node:path');
+    const web = path.resolve(__dirname, '../../src/lib/metric-labels.json');
+    if (!fs.existsSync(web)) return; // backend-only checkout (e.g. Docker build context)
+    const api = path.resolve(__dirname, '../src/insights/metric-labels.json');
+    expect(JSON.parse(fs.readFileSync(api, 'utf8'))).toEqual(JSON.parse(fs.readFileSync(web, 'utf8')));
+  });
+});

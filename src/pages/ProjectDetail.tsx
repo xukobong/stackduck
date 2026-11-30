@@ -11,6 +11,7 @@ import SaJsonUpload from '../components/SaJsonUpload'
 import SharePanel from '../components/SharePanel'
 import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
 import ReconnectBanner, { needsReconnect } from '../components/ReconnectBanner'
+import { connectorName } from '../lib/connectors'
 import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
 import ExternalConnectorForm, { type ExternalConnectorType } from '../components/ExternalConnectorForm'
 import { connectorStatus, describeRule, humanKeyLabel, metricFamilyLabel } from '../lib/format'
@@ -482,7 +483,7 @@ export default function ProjectDetail() {
       if (!result.healthCheck.ok) setAttachError(`Saved but unhealthy: ${result.healthCheck.detail}`)
       else {
         setAttach(null)
-        showToast(`${type === 'github-actions' ? 'GitHub Actions' : type === 'posthog' ? 'PostHog' : type === 'betterstack' ? 'Better Stack' : type === 'vercel' ? 'Vercel' : 'Sentry'} connected. First metrics arrive on the next poll.`)
+        showToast(`${connectorName(type)} connected. First metrics arrive on the next poll.`)
       }
       await load()
     } catch (e) {
@@ -693,7 +694,7 @@ export default function ProjectDetail() {
                   <div className="flex items-center gap-2">
                     <span className={`status-dot ${st.dot}`} aria-hidden="true" />
                     <span className="text-sm font-semibold">
-                      {c.type === 'firebase' ? 'Firebase' : c.type === 'stripe' ? 'Stripe' : c.type === 'supabase' ? 'Supabase' : c.type === 'sentry' ? 'Sentry' : c.type === 'github-actions' ? 'GitHub Actions' : c.type === 'posthog' ? 'PostHog' : c.type === 'betterstack' ? 'Better Stack' : c.type === 'vercel' ? 'Vercel' : 'Generic Webhook'}
+                      {connectorName(c.type)}
                     </span>
                   </div>
                   {(c.type === 'firebase' || c.type === 'stripe' || c.type === 'supabase' || c.type === 'sentry' || c.type === 'github-actions' || c.type === 'posthog' || c.type === 'betterstack' || c.type === 'vercel') && (
@@ -1064,7 +1065,7 @@ export default function ProjectDetail() {
           {(connectors ?? []).map((c) => {
             const st = connectorStatus(c.status)
             const activity = connectorActivity(c)
-            const label = c.type === 'firebase' ? 'Firebase' : c.type === 'stripe' ? 'Stripe' : c.type === 'supabase' ? 'Supabase' : c.type === 'sentry' ? 'Sentry' : c.type === 'github-actions' ? 'GitHub Actions' : c.type === 'posthog' ? 'PostHog' : c.type === 'betterstack' ? 'Better Stack' : c.type === 'vercel' ? 'Vercel' : 'Webhook'
+            const label = connectorName(c.type)
             return (
               <li key={c.id} className="text-ink-muted">
                 {label} — {st.headline.toLowerCase()}{activity ? ` · ${activity}` : ''}

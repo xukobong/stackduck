@@ -5,6 +5,7 @@ import { ArrowRight, Check } from 'lucide-react'
 import { api, ApiError, connectErrorMessage } from '../lib/api'
 import SaJsonUpload from '../components/SaJsonUpload'
 import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
+import { connectorName } from '../lib/connectors'
 import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
 import ExternalConnectorForm, { type ExternalConnectorType } from '../components/ExternalConnectorForm'
 import type { CreatedProject, FirebaseConnectResult, StripeConnectResult, SupabaseConnectResult, WebhookConnectResult } from '../lib/contracts'
@@ -184,7 +185,7 @@ export default function AddProject() {
         setStep2Error(`Saved but unhealthy: ${res.healthCheck.detail}`)
         return
       }
-      sessionStorage.setItem('stackduck:just-connected', type === 'github-actions' ? 'GitHub Actions' : type === 'posthog' ? 'PostHog' : type === 'betterstack' ? 'Better Stack' : type === 'vercel' ? 'Vercel' : 'Sentry')
+      sessionStorage.setItem('stackduck:just-connected', connectorName(type))
       navigate(`/projects/${project!.id}`)
     } catch (err) {
       setStep2Error(connectErrorMessage(err))

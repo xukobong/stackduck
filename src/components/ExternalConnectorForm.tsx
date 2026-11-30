@@ -1,40 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import type { ConnectableType } from './ConnectorPicker'
+import { CONNECTORS, type ExternalConnectorType } from '../lib/connectors'
 
-export type ExternalConnectorType = Extract<ConnectableType, 'sentry' | 'github-actions' | 'posthog' | 'betterstack' | 'vercel'>
-
-const DETAILS: Record<ExternalConnectorType, { title: string; description: string; tokenLabel: string; tokenHint: string }> = {
-  sentry: {
-    title: 'Sentry',
-    description: 'Read project error-event totals from the last 24 hours.',
-    tokenLabel: 'Sentry auth token',
-    tokenHint: 'Create a token with project:read access.',
-  },
-  'github-actions': {
-    title: 'GitHub Actions',
-    description: 'Read recent workflow run and failure counts. Grant read-only Actions access.',
-    tokenLabel: 'GitHub token',
-    tokenHint: 'A fine-grained token with Actions: read and repository metadata access.',
-  },
-  posthog: {
-    title: 'PostHog',
-    description: 'Read 30-day active users and events from the last 24 hours.',
-    tokenLabel: 'PostHog personal API key',
-    tokenHint: 'Grant query:read and read access to the selected project.',
-  },
-  betterstack: {
-    title: 'Better Stack',
-    description: 'Match an existing Better Stack Uptime monitor and report whether it is up or down.',
-    tokenLabel: 'Better Stack Uptime API token',
-    tokenHint: 'Use a read-only Uptime API token for the team that owns this monitor.',
-  },
-  vercel: {
-    title: 'Vercel',
-    description: 'Read deployment status and failures for one Vercel project.',
-    tokenLabel: 'Vercel access token',
-    tokenHint: 'Use a token scoped to the team and project you want to monitor.',
-  },
-}
+export type { ExternalConnectorType }
 
 export default function ExternalConnectorForm(props: {
   type: ExternalConnectorType
@@ -54,7 +21,7 @@ export default function ExternalConnectorForm(props: {
   const [monitorUrl, setMonitorUrl] = useState(props.liveUrl ?? '')
   const [vercelProjectId, setVercelProjectId] = useState('')
   const [teamId, setTeamId] = useState('')
-  const details = DETAILS[props.type]
+  const details = { title: CONNECTORS[props.type].name, ...CONNECTORS[props.type].form! }
 
   function submit(event: FormEvent) {
     event.preventDefault()

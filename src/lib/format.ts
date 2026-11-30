@@ -1,3 +1,4 @@
+import labels from './metric-labels.json'
 import { CHANNEL_META, displayTarget } from './alertChannels'
 import type { AlertRule, ConnectorStatus } from '../types'
 
@@ -25,31 +26,7 @@ export function metricFamilyLabel(metricType: string): string {
 
 /** signups → Signups, error_count → Error count, … (fallback: title-case). */
 export function humanKeyLabel(key: string): string {
-  const known: Record<string, string> = {
-    signups: 'Signups',
-    total_users: 'Total users',
-    active_users: 'Active users',
-    error_count: 'Error count',
-    error_rate: 'Error rate',
-    transaction_volume: 'Transaction volume',
-    failed_payments: 'Failed payments',
-    payout_volume: 'Payouts',
-    revenue_30d: 'Revenue, last 30 days',
-    failed_24h: 'Failed payments, last 24h',
-    events_received_24h: 'Error events, last 24 hours',
-    events_24h: 'Events, last 24 hours',
-    workflow_runs_24h: 'Workflow runs, last 24 hours',
-    failed_workflow_runs_24h: 'Failed workflow runs, last 24 hours',
-    in_progress_workflow_runs: 'Workflow runs in progress',
-    availability_percent: 'Availability',
-    deployments_24h: 'Deployments, last 24 hours',
-    failed_deployments_24h: 'Failed deployments, last 24 hours',
-    ready_deployments_24h: 'Ready deployments, last 24 hours',
-    active_deployments: 'Deployments in progress',
-    status: 'Status',
-    latency_ms: 'Latency',
-    mrr: 'Monthly revenue',
-  }
+  const known = labels.metrics as Record<string, string>
   if (known[key]) return known[key]
   return key
     .split('_')

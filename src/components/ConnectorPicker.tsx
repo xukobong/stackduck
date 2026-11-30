@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, Cloud, CreditCard, Database, GitBranch, Radio, ShieldAlert, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
+import { COMING_SOON, CONNECTORS, CONNECTOR_ORDER, type ConnectorGroup, type ConnectorType } from '../lib/connectors'
 import { api } from '../lib/api'
 
 export interface ConnectorSuggestion { type: ConnectableType; reason: string }
@@ -18,86 +19,7 @@ export function useConnectorSuggestions(projectId: string | null | undefined, re
   return items
 }
 
-export type ConnectableType = 'firebase' | 'stripe' | 'supabase' | 'generic-webhook' | 'sentry' | 'github-actions' | 'posthog' | 'betterstack' | 'vercel'
-
-interface CatalogItem {
-  key: string
-  name: string
-  blurb: string
-  state: 'live' | 'soon'
-  type?: ConnectableType
-}
-
-interface CatalogGroup {
-  title: string
-  blurb: string
-  items: CatalogItem[]
-}
-
-const GROUPS: CatalogGroup[] = [
-  {
-    title: 'Database',
-    blurb: 'Where your users and app data live.',
-    items: [
-      { key: 'firebase', name: 'Firebase', blurb: 'Auth users and error logs.', state: 'live', type: 'firebase' },
-      { key: 'supabase', name: 'Supabase', blurb: 'Users, signups and active users.', state: 'live', type: 'supabase' },
-      { key: 'postgres', name: 'Postgres', blurb: 'Direct database metrics.', state: 'soon' },
-      { key: 'more-db', name: 'More databases', blurb: 'Tell us what you run.', state: 'soon' },
-    ],
-  },
-  {
-    title: 'Revenue',
-    blurb: 'Where the money moves.',
-    items: [
-      { key: 'stripe', name: 'Stripe', blurb: 'Charges, payouts and revenue.', state: 'live', type: 'stripe' },
-      { key: 'flutterwave', name: 'Flutterwave', blurb: 'Collections and payouts.', state: 'soon' },
-      { key: 'paystack', name: 'Paystack', blurb: 'Paystack collections and payouts.', state: 'soon' },
-      { key: 'more-rev', name: 'More providers', blurb: 'Tell us who processes your payments.', state: 'soon' },
-    ],
-  },
-  {
-    title: 'Monitoring',
-    blurb: 'Errors and releases from your existing tools.',
-    items: [
-      { key: 'sentry', name: 'Sentry', blurb: 'Recent error events and trends.', state: 'live', type: 'sentry' },
-      { key: 'github-actions', name: 'GitHub Actions', blurb: 'Workflow runs and failures.', state: 'live', type: 'github-actions' },
-      { key: 'vercel', name: 'Vercel', blurb: 'Recent deployment status and failures.', state: 'live', type: 'vercel' },
-    ],
-  },
-  {
-    title: 'Analytics',
-    blurb: 'Product usage from your analytics stack.',
-    items: [
-      { key: 'posthog', name: 'PostHog', blurb: '30-day active users and event volume.', state: 'live', type: 'posthog' },
-    ],
-  },
-  {
-    title: 'Uptime',
-    blurb: 'Availability from your existing monitors.',
-    items: [
-      { key: 'betterstack', name: 'Better Stack', blurb: 'Live monitor availability status.', state: 'live', type: 'betterstack' },
-    ],
-  },
-  {
-    title: 'Webhooks',
-    blurb: 'Anything else, on your terms.',
-    items: [
-      { key: 'generic-webhook', name: 'Generic Webhook', blurb: 'Send signed events from your backend.', state: 'live', type: 'generic-webhook' },
-    ],
-  },
-]
-
-const ICONS = {
-  firebase: Database,
-  supabase: Database,
-  stripe: CreditCard,
-  'generic-webhook': Radio,
-  sentry: ShieldAlert,
-  'github-actions': GitBranch,
-  posthog: Activity,
-  betterstack: Activity,
-  vercel: Cloud,
-}
+export type ConnectableType = ConnectorType
 
 /** Compact connector chooser shared by project setup and project details. */
 export default function ConnectorPicker(props: {
@@ -112,13 +34,12 @@ export default function ConnectorPicker(props: {
     return i < 0 ? Number.MAX_SAFE_INTEGER : i
   }
   // Suggested sources first (in suggestion order); the rest keep catalog order.
-  const available = GROUPS.flatMap((group) => group.items.filter((item) => item.state === 'live'))
-    .map((item, i) => ({ item, i }))
+  const available = CONNECTOR_ORDER.map((type, i) => ({ item: CONNECTORS[type], i }))
     .sort((a, b) => rank(a.item.type) - rank(b.item.type) || a.i - b.i)
     .map(({ item }) => item)
-  const suggestedCount = available.filter((item) => reasonFor(item.type) && !props.connectedTypes.includes(item.type!)).length
-  const comingSoon = GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => item.state === 'soon') }))
-    .filter((group) => group.items.length > 0)
+  const comingSoon = [...new Set(COMING_SOON.map((c) => c.group))]
+    .map((group: ConnectorGroup) => ({ title: group, items: COMING_SOON.filter((c) => c.group === group) }))
+  const suggestedCount = available.filter((item) => reasonFor(item.type) && !props.connectedTypes.includes(item.type)).length
 
   return (
     <div>
@@ -131,15 +52,15 @@ export default function ConnectorPicker(props: {
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {available.map((item) => {
-          const connected = !!item.type && props.connectedTypes.includes(item.type)
-          const retry = !!item.type && props.failedTypes?.includes(item.type)
-          const Icon = item.type ? ICONS[item.type] : Database
+          const connected = props.connectedTypes.includes(item.type)
+          const retry = Boolean(props.failedTypes?.includes(item.type))
+          const Icon = item.icon
           return (
-            <li key={item.key}>
+            <li key={item.type}>
               <button
                 type="button"
                 disabled={connected && !retry}
-                onClick={() => item.type && props.onSelect(item.type)}
+                onClick={() => props.onSelect(item.type)}
                 className="glass flex min-h-[76px] w-full items-center gap-3 rounded-lg border border-line px-3 py-3 text-left transition-colors hover:border-line-strong hover:bg-inset disabled:cursor-default"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-inset text-ink-muted">
@@ -165,7 +86,7 @@ export default function ConnectorPicker(props: {
             <div key={group.title}>
               <p className="font-inter text-xs font-semibold uppercase text-ink-muted">{group.title}</p>
               <ul className="mt-1 space-y-1">
-                {group.items.map((item) => <li key={item.key} className="flex items-center justify-between gap-2 font-inter text-sm text-ink-secondary"><span>{item.name}</span><span className="text-xs text-ink-muted">Soon</span></li>)}
+                {group.items.map((item) => <li key={item.name} className="flex items-center justify-between gap-2 font-inter text-sm text-ink-secondary"><span>{item.name}</span><span className="text-xs text-ink-muted">Soon</span></li>)}
               </ul>
             </div>
           ))}
