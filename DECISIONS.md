@@ -481,7 +481,7 @@ and pricing page read:
   `backend/.env.example` ships, so following the README crashed on boot with
   "OAuth2Strategy requires a clientID option"; a blank `JWT_OAUTH_STATE_SECRET`
   also disabled OAuth sign-in. Fallbacks now use `||`.
-- **Removed two committed Chrome profiles** (`shots/cprofile1`, `shots/cprofile2`
+- **Removed six committed Chrome profiles** (`shots/cprofile1`–`4`, `shots/profile1`, `shots/profiles/`
   — cookies, saved logins, history) and ignored them going forward. They remain
   in git history; rewriting history is the owner's call, and any real session
   used in those browsers should be signed out/rotated regardless.

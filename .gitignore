@@ -25,4 +25,6 @@ shots/app-ui/
 
 # Browser profiles from screenshot runs hold cookies, saved logins, and history
 shots/cprofile*/
+shots/profile*/
+shots/profiles/
 **/chrome-profile*/
