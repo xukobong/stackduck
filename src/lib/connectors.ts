@@ -71,3 +71,10 @@ export function isExternalConnector(t: string): t is ExternalConnectorType {
 export function connectorName(type: string): string {
   return CONNECTORS[type as ConnectorType]?.name ?? 'Webhook'
 }
+
+/** Confirmation shown once a connector's setup flow finishes. */
+export function connectedMessage(type: string): string {
+  return type === 'generic-webhook'
+    ? 'Webhook ready — send your first update to switch it on.'
+    : `${connectorName(type)} connected. Your first data arrives on the next sync.`
+}

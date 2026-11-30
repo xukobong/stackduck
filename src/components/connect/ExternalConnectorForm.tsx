@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CONNECTORS, type ExternalConnectorType } from '../lib/connectors'
+import { CONNECTORS, type ExternalConnectorType } from '../../lib/connectors'
 
 export type { ExternalConnectorType }
 
@@ -35,11 +35,8 @@ export default function ExternalConnectorForm(props: {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-col gap-4 border-t border-line pt-5">
-      <div>
-        <h3 className="text-sm font-semibold">Connect {details.title}</h3>
-        <p className="mt-1 text-sm text-ink-muted">{details.description}</p>
-      </div>
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <p className="text-sm text-ink-muted">{details.description}</p>
       {props.type === 'sentry' && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm font-medium">Organization slug

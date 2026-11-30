@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
-import CopyButton from './CopyButton'
+import CopyButton from '../CopyButton'
 
 export type SupabaseConnectBody =
   | { url: string; anonKey: string; statsToken: string }

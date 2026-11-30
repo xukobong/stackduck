@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Plus, Search, Upload, X } from 'lucide-react'
+import { Check, Plus, Search, Upload } from 'lucide-react'
 import { api, ApiError, loadErrorMessage } from '../lib/api'
 import { useAuthUser } from '../lib/useAuthUser'
 import ActionMenu from '../components/ActionMenu'
@@ -15,6 +15,7 @@ import {
 } from '../lib/oauth'
 import ImportPicker from '../components/ImportPicker'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Toast, { useToast } from '../components/Toast'
 import DigestPanel from '../components/DigestPanel'
 import { attentionRank, needsAttention, projectHealth } from '../lib/insights'
 import { loadUserPrefs, type UserPrefs } from '../lib/prefs'
@@ -71,18 +72,8 @@ export default function PortfolioHome() {
   const [removeTarget, setRemoveTarget] = useState<ProjectListEntry | null>(null)
   const [removeBusy, setRemoveBusy] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
-  const noticeTimer = useRef<number | null>(null)
-
-  function flashNotice(msg: string) {
-    setNotice(msg)
-    if (noticeTimer.current) window.clearTimeout(noticeTimer.current)
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 5000)
-  }
-
-  useEffect(() => () => {
-    if (noticeTimer.current) window.clearTimeout(noticeTimer.current)
-  }, [])
+  const toast = useToast(5000)
+  const flashNotice = toast.show
 
   async function confirmRemoval() {
     if (!removeTarget) return
@@ -370,23 +361,7 @@ export default function PortfolioHome() {
         />
       )}
 
-      {/* Same bottom-centre toast idiom as the project detail page. */}
-      {notice && (
-        <div
-          role="status"
-          className="glass fade-swap fixed bottom-6 left-1/2 z-50 flex max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl border p-4"
-        >
-          <span className="status-dot status-green shrink-0" aria-hidden="true" />
-          <p className="font-inter text-sm font-medium">{notice}</p>
-          <button
-            className="rounded-lg px-2 py-1 font-inter text-lg leading-none text-ink-muted transition-colors duration-150 hover:bg-inset hover:text-ink"
-            aria-label="Dismiss"
-            onClick={() => setNotice(null)}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      <Toast message={toast.message} onDismiss={toast.dismiss} />
 
       {removeTarget && (
         <ConfirmDialog
