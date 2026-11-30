@@ -1,0 +1,129 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
+import { AuditService } from '../common/audit.service';
+import { err } from '../common/errors';
+import { projectHomeStatus } from '../common/types';
+import { AlertRule } from '../entities/alert-rule.entity';
+import { Connector } from '../entities/connector.entity';
+import { MetricPoint } from '../entities/metric-point.entity';
+import { Project } from '../entities/project.entity';
+import { InsightsService } from '../insights/insights.service';
+import type { KeyTrend } from '../insights/trends';
+import { MetricsService } from '../metrics/metrics.service';
+import { suggestConnectors } from './suggestions';
+import { SuggestionsService } from './suggestions.service';
+
+export const PROJECT_STATUSES = ['active', 'paused', 'archived'] as const;
+const EDITABLE = ['name', 'description', 'stackTags', 'repoUrl', 'liveUrl', 'environment', 'notes', 'status'] as const;
+
+/** Card-sized view of a trend: sparkline, weekly change, and any unusual move. */
+function cardTrend(t: KeyTrend) {
+  return { metricType: t.metricType, key: t.key, spark: t.spark, deltaPct: t.wow.deltaPct, polarity: t.polarity, anomaly: t.anomaly };
+}
+
+@Injectable()
+export class ProjectsService {
+  constructor(
+    @InjectRepository(Project) private readonly projects: Repository<Project>,
+    @InjectRepository(Connector) private readonly connectors: Repository<Connector>,
+    @InjectRepository(MetricPoint) private readonly points: Repository<MetricPoint>,
+    @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
+    private readonly metrics: MetricsService,
+    private readonly insights: InsightsService,
+    private readonly audit: AuditService,
+    private readonly suggestionsSource: SuggestionsService,
+  ) {}
+
+  async create(ownerId: string, dto: Partial<Pick<Project, 'name' | 'description' | 'stackTags' | 'repoUrl' | 'liveUrl' | 'environment' | 'notes'>>) {
+    if (!dto.name?.trim()) return err(400, 'invalid_argument', 'Project "name" is required.');
+    const p = await this.projects.save(this.projects.create({
+      ownerId, name: dto.name.trim(), status: 'active', description: dto.description, stackTags: dto.stackTags ?? [],
+      repoUrl: dto.repoUrl, liveUrl: dto.liveUrl, environment: dto.environment, notes: dto.notes,
+    }));
+    this.audit.event('project.created', { project_id: p.id, owner_id: p.ownerId });
+    return p;
+  }
+
+  /**
+   * Portfolio summaries — status, key metrics, sparklines, anomalies — for any
+   * number of projects in four queries, not four per project.
+   */
+  async summaries(projects: Project[]) {
+    const ids = projects.map((p) => p.id);
+    if (!ids.length) return [];
+    const [conns, breached, latest, trends] = await Promise.all([
+      this.connectors.find({ where: { projectId: In(ids) }, select: ['projectId', 'status'] }),
+      this.rules.find({ where: { projectId: In(ids), status: 'active', triggeredAt: Not(IsNull()) }, select: ['projectId'] }),
+      this.metrics.latestPerKeyForProjects(ids, 10),
+      this.insights.trendsForProjects(ids),
+    ]);
+    const breachedIds = new Set(breached.map((r) => r.projectId));
+    return projects.map((project) => {
+      const connectorStatuses = conns.filter((c) => c.projectId === project.id).map((c) => c.status);
+      const keyMetrics = (latest.get(project.id) ?? []).slice(0, 3).map((m) => ({
+        metricType: m.metricType, key: m.key, value: Number(m.value), currency: m.currency, at: m.at,
+      }));
+      const projectTrends = trends.get(project.id) ?? [];
+      const trendFor = (m: { metricType: string; key: string }) => projectTrends.find((t) => t.metricType === m.metricType && t.key === m.key);
+      return {
+        project,
+        connectorStatuses,
+        keyMetrics,
+        homeStatus: projectHomeStatus({ hasTriggeredUnresolvedAlert: breachedIds.has(project.id), connectorStatuses }),
+        trends: keyMetrics.map(trendFor).filter((t): t is KeyTrend => !!t).map(cardTrend),
+        anomalies: projectTrends.filter((t) => t.anomaly).map((t) => ({ metricType: t.metricType, key: t.key, ...t.anomaly! })),
+      };
+    });
+  }
+
+  async list(ownerId: string, status?: string) {
+    const where: Record<string, unknown> = { ownerId };
+    if (status && (PROJECT_STATUSES as readonly string[]).includes(status)) where['status'] = status;
+    return this.summaries(await this.projects.find({ where, order: { updatedAt: 'DESC' } }));
+  }
+
+  async update(project: Project, dto: Record<string, unknown>) {
+    const patch: Record<string, unknown> = {};
+    for (const f of EDITABLE) {
+      if (!(f in dto)) continue;
+      const v = dto[f];
+      if (f === 'name' && v !== null && (typeof v !== 'string' || !v.trim())) return err(400, 'invalid_argument', 'Project "name" must not be blank.');
+      if (f === 'status' && !(PROJECT_STATUSES as readonly string[]).includes(v as string)) return err(400, 'invalid_argument', 'Invalid status.');
+      patch[f] = v === null ? null : f === 'name' ? (v as string).trim() : v;
+    }
+    await this.projects.update({ id: project.id }, patch);
+    return this.projects.findOneOrFail({ where: { id: project.id } });
+  }
+
+  /** Soft-archive per D8 (ingest stops); `forever` deletes everything. */
+  async remove(project: Project, forever: boolean) {
+    const conns = await this.connectors.find({ where: { projectId: project.id } });
+    if (forever) {
+      // Connectors and alert rules cascade off the project FK; metric points
+      // carry no FK (hypertable), so they go first, explicitly.
+      await this.points.delete({ projectId: project.id });
+      await this.projects.delete({ id: project.id });
+      this.audit.event('project.deleted', { project_id: project.id, owner_id: project.ownerId, disabled_connectors: conns.length, forever: true });
+      return { ok: true, deletedConnectors: conns.length };
+    }
+    await this.projects.update({ id: project.id }, { status: 'archived' });
+    if (conns.length) await this.connectors.update({ projectId: project.id }, { status: 'error' });
+    this.audit.event('project.deleted', { project_id: project.id, owner_id: project.ownerId, disabled_connectors: conns.length });
+    return { project: { ...project, status: 'archived' as const }, disabledConnectors: conns.length, note: 'Ingest URLs now return 410 Gone.' };
+  }
+
+  async suggestions(userId: string, project: Project) {
+    const [conns, repo] = await Promise.all([
+      this.connectors.find({ where: { projectId: project.id } }),
+      this.suggestionsSource.repoSignals(userId, project.repoUrl),
+    ]);
+    return {
+      suggestions: suggestConnectors({
+        repo, stackTags: project.stackTags, liveUrl: project.liveUrl,
+        connected: conns.filter((c) => c.status !== 'error').map((c) => c.type),
+      }),
+      repoChecked: repo !== null,
+    };
+  }
+}

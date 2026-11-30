@@ -8,12 +8,14 @@ import { MetricsModule } from '../metrics/metrics.module';
 import { InsightsModule } from '../insights/insights.module';
 import { AuthModule } from '../auth/auth.module';
 import { SuggestionsService } from './suggestions.service';
+import { ProjectsService } from './projects.service';
+import { SharingService } from './sharing.service';
 import { PublicStatusController, SharingController } from './sharing.controller';
 import { ProjectsController } from './projects.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Project, Connector, MetricPoint, AlertRule]), MetricsModule, InsightsModule, AuthModule],
   controllers: [ProjectsController, SharingController, PublicStatusController],
-  providers: [SuggestionsService],
+  providers: [SuggestionsService, ProjectsService, SharingService],
 })
 export class ProjectsModule {}

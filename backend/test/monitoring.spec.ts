@@ -5,6 +5,7 @@ import { AlertsService } from '../src/alerts/alerts.service';
 import { MetricsController } from '../src/metrics/metrics.controller';
 import { MetricsService } from '../src/metrics/metrics.service';
 import { ProjectsController } from '../src/projects/projects.controller';
+import { ProjectsService } from '../src/projects/projects.service';
 import { AlertRule } from '../src/entities/alert-rule.entity';
 import { metricAggregation } from '../src/common/metric-aggregation';
 
@@ -124,25 +125,45 @@ describe('monitoring regressions', () => {
   });
 
   it('returns last in dailyAggregate including a legitimate zero', async () => {
-    const controller = new MetricsController(
-      { findOne: async () => ({ ownerId: 'owner' }) } as any,
-      { dailySeries: async () => [{ date: '2026-10-09', sum: 5, avg: 2.5, min: 0, max: 5, last: 0 }],
-        rawPoints: async () => [] } as any,
-    );
+    const metrics = Object.assign(Object.create(MetricsService.prototype), {
+      dailySeries: async () => [{ date: '2026-10-09', sum: 5, avg: 2.5, min: 0, max: 5, last: 0 }],
+      rawPoints: async () => [],
+      dailyRollups: async () => [],
+    });
+    const controller = new MetricsController({ owned: async () => ({ ownerId: 'owner' }) } as any, metrics);
     const response = await controller.series({ user: { userId: 'owner' } }, 'project', 'custom', 'queue_depth', '2026-10-09', '2026-10-09');
     expect(response.buckets[0].dailyAggregate.last).toBe(0);
   });
 
+  it('builds the portfolio with the same number of queries for 1 or 50 projects', async () => {
+    const projects = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}`, ownerId: 'owner' }));
+    const calls = { connectors: 0, rules: 0, latest: 0, trends: 0 };
+    const service = new ProjectsService(
+      { find: async () => projects } as any,
+      { find: async () => { calls.connectors += 1; return []; } } as any,
+      {} as any,
+      { find: async () => { calls.rules += 1; return []; } } as any,
+      { latestPerKeyForProjects: async () => { calls.latest += 1; return new Map(); } } as any,
+      { trendsForProjects: async () => { calls.trends += 1; return new Map(); } } as any,
+      {} as any, {} as any,
+    );
+    expect(await service.list('owner')).toHaveLength(50);
+    expect(calls).toEqual({ connectors: 1, rules: 1, latest: 1, trends: 1 });
+  });
+
   it('reports current breached rules as red in both project endpoints', async () => {
     const project = { id: 'project', ownerId: 'owner' };
-    const controller = new ProjectsController(
-      { find: async () => [project], findOne: async () => project } as any,
-      { find: async () => [{ status: 'connected' }] } as any,
-      {} as any, { latestPerKey: async () => [] } as any, {} as any,
-      { find: async () => [{ projectId: 'project' }], exists: async () => true } as any,
-      { trendsForProjects: async () => new Map(), trendsForProject: async () => [] } as any,
+    const service = new ProjectsService(
+      { find: async () => [project] } as any,
+      { find: async () => [{ projectId: 'project', status: 'connected' }] } as any,
+      {} as any,
+      { find: async () => [{ projectId: 'project' }] } as any,
+      { latestPerKeyForProjects: async () => new Map() } as any,
+      { trendsForProjects: async () => new Map() } as any,
+      {} as any, {} as any,
     );
+    const controller = new ProjectsController(service, { owned: async () => project } as any);
     expect((await controller.list({ user: { userId: 'owner' } })).projects[0].homeStatus).toBe('red');
-    expect((await controller.getOne({ user: { userId: 'owner' } }, 'project')).homeStatus).toBe('red');
+    expect((await controller.getOne({ user: { userId: 'owner' } }, 'project'))!.homeStatus).toBe('red');
   });
 });

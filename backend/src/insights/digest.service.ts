@@ -12,6 +12,8 @@ import { InsightsService } from './insights.service';
 import { digestPrefs, isDigestDue } from './schedule';
 import { PlanService } from '../billing/plan.service';
 import { sendChat, type ChatChannel } from '../alerts/channels';
+import { AlertRulesService } from '../alerts/alert-rules.service';
+import { err } from '../common/errors';
 
 @Injectable()
 export class DigestService {
@@ -26,7 +28,52 @@ export class DigestService {
     private readonly mailer: MailerService,
     private readonly config: ConfigService,
     private readonly plans: PlanService,
+    private readonly destinations: AlertRulesService,
   ) {}
+
+  async preview(userId: string, period?: DigestPeriod) {
+    const user = await this.users.findOne({ where: { id: userId } });
+    const prefs = digestPrefs(user?.prefs);
+    const p = period ?? (prefs.frequency === 'daily' ? 'daily' : 'weekly');
+    return { digest: await this.buildFor(userId, p), prefs };
+  }
+
+  async sendTestFor(userId: string) {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user?.email) return err(400, 'no_email', 'Add an email address to your account to receive digests.');
+    let sent: Digest | null;
+    try {
+      sent = await this.sendTo(user, digestPrefs(user.prefs).frequency === 'daily' ? 'daily' : 'weekly');
+    } catch (e) {
+      return err(503, 'email_unavailable', (e as Error).message);
+    }
+    if (!sent) return err(409, 'nothing_to_send', 'Add a project first — the digest summarizes your projects.');
+    return { ok: true, to: user.email };
+  }
+
+  /** Validates (plan + destination), posts a sample so the user sees it work, then saves. */
+  async setChat(userId: string, channel: ChatChannel, rawTarget: string) {
+    if (!(await this.plans.limitsFor(userId)).chatDigest) {
+      return err(403, 'plan_limit', 'Digests in Slack, Discord, and Telegram are part of Pro.');
+    }
+    const target = await this.destinations.validateDestination(channel, rawTarget);
+    const user = await this.users.findOneOrFail({ where: { id: userId } });
+    const chat = { channel, target };
+    try {
+      await this.sendChatDigest(chat, await this.buildFor(user.id, 'daily'));
+    } catch (e) {
+      return err(502, 'delivery_failed', `Couldn’t post there: ${(e as Error).message}`);
+    }
+    await this.users.update({ id: user.id }, { prefs: { ...(user.prefs ?? {}), digestChat: chat } as never });
+    return { ok: true, digestChat: chat };
+  }
+
+  async clearChat(userId: string) {
+    const user = await this.users.findOneOrFail({ where: { id: userId } });
+    const { digestChat: _removed, ...rest } = user.prefs ?? {};
+    void _removed;
+    await this.users.update({ id: user.id }, { prefs: rest as never });
+  }
 
   /** The saved chat destination, if the user's plan includes chat digests. */
   async chatDestination(user: User): Promise<{ channel: ChatChannel; target: string } | null> {

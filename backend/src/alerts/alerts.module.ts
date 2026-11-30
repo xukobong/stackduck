@@ -6,11 +6,12 @@ import { Project } from '../entities/project.entity';
 import { MetricsModule } from '../metrics/metrics.module';
 import { AlertsController } from './alerts.controller';
 import { AlertsService } from './alerts.service';
+import { AlertRulesService } from './alert-rules.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AlertRule, AlertFiring, Project]), MetricsModule],
   controllers: [AlertsController],
-  providers: [AlertsService],
-  exports: [AlertsService],
+  providers: [AlertsService, AlertRulesService],
+  exports: [AlertsService, AlertRulesService],
 })
 export class AlertsModule {}

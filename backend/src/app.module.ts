@@ -20,6 +20,7 @@ import { JobsModule } from './jobs/jobs.module';
 import { InsightsModule } from './insights/insights.module';
 import { MailerModule } from './common/mailer.service';
 import { PlanModule } from './billing/plan.service';
+import { ProjectAccessModule } from './projects/project-access';
 import { MetricsModule } from './metrics/metrics.module';
 import { ProjectsModule } from './projects/projects.module';
 
@@ -54,6 +55,7 @@ import { ProjectsModule } from './projects/projects.module';
     }),
     MailerModule,
     PlanModule,
+    ProjectAccessModule,
     CredentialsModule,
     AuthModule,
     BillingModule,

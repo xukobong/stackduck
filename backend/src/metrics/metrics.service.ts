@@ -94,6 +94,28 @@ export class MetricsService {
     return rows as Array<{ metricType: string; key: string; value: number; at: Date; currency: string | null }>;
   }
 
+  /**
+   * Latest value per (metricType, key) for many projects in one query, in the
+   * same order latestPerKey uses (metric type, then key), capped per project.
+   */
+  async latestPerKeyForProjects(projectIds: string[], perProject = 10) {
+    const out = new Map<string, Array<{ metricType: string; key: string; value: number; at: Date; currency: string | null }>>(
+      projectIds.map((id) => [id, []]));
+    if (!projectIds.length) return out;
+    const rows = (await this.points.query(
+      `SELECT DISTINCT ON ("project_id", "metric_type", "key") "project_id" AS "projectId",
+              "metric_type" AS "metricType", "key", "value", "timestamp" AS "at", metadata->>'currency' AS "currency"
+         FROM "metric_points" WHERE "project_id" = ANY($1::uuid[])
+         ORDER BY "project_id", "metric_type", "key", "timestamp" DESC`,
+      [projectIds],
+    )) as Array<{ projectId: string; metricType: string; key: string; value: number; at: Date; currency: string | null }>;
+    for (const { projectId, ...row } of rows) {
+      const list = out.get(projectId);
+      if (list && list.length < perProject) list.push(row);
+    }
+    return out;
+  }
+
   /** Sum event increments plus the latest snapshot per connector in the window. */
   async windowAggregate(
     projectId: string, metricType: string, key: string, since: Date, until = new Date(),
@@ -135,5 +157,36 @@ export class MetricsService {
     );
     return (rows as Array<{ date: string; sum: number; last: number | null; min: number | null; max: number | null; count: number; aggregation: 'sum' | 'last' }>)
       .map((r) => ({ ...r, sum: Number(r.sum), last: r.last === null ? null : Number(r.last), min: r.min === null ? null : Number(r.min), max: r.max === null ? null : Number(r.max) }));
+  }
+
+  /**
+   * Chart series for one key: raw points for the last 30 days, and daily
+   * rollups (with empty `points`) for days whose raw data has aged out.
+   */
+  async series(projectId: string, metricType: string, key: string, start: Date, end: Date) {
+    const days = (end.getTime() - start.getTime()) / 86_400_000;
+    const [buckets, points, rollups] = await Promise.all([
+      this.dailySeries(projectId, metricType, key, start, end),
+      this.rawPoints(projectId, metricType, key, start, end),
+      days > 28 ? this.dailyRollups(projectId, metricType, key, start, end) : Promise.resolve([]),
+    ]);
+    const rawDays = new Set(buckets.map((b) => b.date));
+    const older = rollups.filter((r) => !rawDays.has(r.date)).map((r) => ({
+      date: r.date, points: [] as Array<{ time: string; value: number; currency: string | null }>,
+      dailyAggregate: { sum: r.sum, avg: r.count ? r.sum / r.count : r.sum, max: r.max ?? undefined, min: r.min ?? undefined, ...(r.last === null ? {} : { last: r.last }) },
+    }));
+    const recent = buckets.map((b) => ({
+      date: b.date,
+      points: points
+        .filter((pt) => pt.timestamp.toISOString().slice(0, 10) === b.date)
+        .map((pt) => ({ time: pt.timestamp.toISOString(), value: pt.value, currency: typeof pt.metadata?.currency === 'string' ? pt.metadata.currency : null })),
+      dailyAggregate: { sum: b.sum, avg: b.avg, max: b.max, min: b.min, last: b.last },
+    }));
+    const isLast = points.some((pt) => pt.aggregation === 'last') || (!points.length && rollups.some((r) => r.aggregation === 'last'));
+    return {
+      // Counters ('sum') chart best as daily totals; snapshots ('last') as readings.
+      aggregation: (isLast ? 'last' : 'sum') as 'sum' | 'last',
+      buckets: [...older, ...recent].sort((a, b) => a.date.localeCompare(b.date)),
+    };
   }
 }
