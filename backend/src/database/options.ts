@@ -10,6 +10,7 @@ import { IntegrationToken } from '../entities/integration-token.entity';
 import { PasswordResetToken } from '../entities/password-reset.entity';
 import { Baseline1791500000000 } from './migrations/1791500000000-baseline';
 import { MonitoringReliability1791500000001 } from './migrations/1791500000001-monitoring-reliability';
+import { Digest1791500000002 } from './migrations/1791500000002-digest';
 
 export function databaseOptions(config: ConfigService): PostgresConnectionOptions {
   return {
@@ -17,7 +18,7 @@ export function databaseOptions(config: ConfigService): PostgresConnectionOption
     url: config.get<string>('DATABASE_URL'),
     entities: [User, RefreshToken, Project, Connector, MetricPoint, AlertRule, Feedback, IntegrationToken, PasswordResetToken],
     synchronize: false,
-    migrations: [Baseline1791500000000, MonitoringReliability1791500000001],
+    migrations: [Baseline1791500000000, MonitoringReliability1791500000001, Digest1791500000002],
     migrationsRun: false,
     ssl: config.get<string>('DATABASE_SSL') === 'true' ? { rejectUnauthorized: false } : false,
   };

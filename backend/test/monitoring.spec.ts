@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { ConfigService } from '@nestjs/config';
+import { MailerService } from '../src/common/mailer.service';
 import { AlertsService } from '../src/alerts/alerts.service';
 import { MetricsController } from '../src/metrics/metrics.controller';
 import { MetricsService } from '../src/metrics/metrics.service';
@@ -22,7 +23,7 @@ describe('monitoring regressions', () => {
   beforeEach(() => {
     repo = { update: jest.fn().mockResolvedValue({}), find: jest.fn().mockResolvedValue([]) };
     metrics = { windowAggregate: jest.fn().mockResolvedValue({ value: 5, sum: 10, last: 5, count: 2 }) };
-    alerts = new AlertsService(repo, metrics, new ConfigService({ RESEND_API_KEY: '' }));
+    alerts = new AlertsService(repo, metrics, new MailerService(new ConfigService({ RESEND_API_KEY: '' })), new ConfigService({ RESEND_API_KEY: '' }));
     delivery = jest.spyOn(alerts as any, 'deliver').mockResolvedValue(undefined);
   });
 
@@ -105,6 +106,7 @@ describe('monitoring regressions', () => {
       { find: async () => [{ status: 'connected' }] } as any,
       {} as any, { latestPerKey: async () => [] } as any, {} as any,
       { find: async () => [{ projectId: 'project' }], exists: async () => true } as any,
+      { trendsForProjects: async () => new Map(), trendsForProject: async () => [] } as any,
     );
     expect((await controller.list({ user: { userId: 'owner' } })).projects[0].homeStatus).toBe('red');
     expect((await controller.getOne({ user: { userId: 'owner' } }, 'project')).homeStatus).toBe('red');

@@ -5,10 +5,11 @@ import { Connector } from '../entities/connector.entity';
 import { MetricPoint } from '../entities/metric-point.entity';
 import { Project } from '../entities/project.entity';
 import { MetricsModule } from '../metrics/metrics.module';
+import { InsightsModule } from '../insights/insights.module';
 import { ProjectsController } from './projects.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Project, Connector, MetricPoint, AlertRule]), MetricsModule],
+  imports: [TypeOrmModule.forFeature([Project, Connector, MetricPoint, AlertRule]), MetricsModule, InsightsModule],
   controllers: [ProjectsController],
 })
 export class ProjectsModule {}

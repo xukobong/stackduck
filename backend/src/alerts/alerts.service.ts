@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Resend } from 'resend';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { postWebhook } from './webhook-target';
 import { AlertRule } from '../entities/alert-rule.entity';
 import { MetricsService } from '../metrics/metrics.service';
+import { MailerService } from '../common/mailer.service';
 
 /**
  * Alert evaluation (Alerting Model §3–§5): scheduled every 5 minutes.
@@ -17,22 +17,15 @@ import { MetricsService } from '../metrics/metrics.service';
 @Injectable()
 export class AlertsService {
   private readonly logger = new Logger(AlertsService.name);
-  private readonly resend: Resend | null;
-  private readonly fromEmail: string;
   private readonly allowLocalWebhooks: boolean;
   constructor(
     @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
     private readonly metrics: MetricsService,
+    private readonly mailer: MailerService,
     config: ConfigService,
   ) {
     this.allowLocalWebhooks = config.get<string>('NODE_ENV') !== 'production' &&
       config.get<string>('ALLOW_LOCAL_ALERT_WEBHOOKS') === 'true';
-    const apiKey = config.get<string>('RESEND_API_KEY') ?? '';
-    this.fromEmail = config.get<string>('ALERT_FROM_EMAIL') ?? 'Stackduck <alerts@stackduck.app>';
-    this.resend = apiKey ? new Resend(apiKey) : null;
-    if (!apiKey) {
-      this.logger.warn('RESEND_API_KEY is not set — alert emails will be logged, not sent.');
-    }
   }
 
   async evaluateAll(now = new Date()): Promise<{ evaluated: number; triggered: number }> {
@@ -92,17 +85,7 @@ export class AlertsService {
       `<p>Value: <strong>${value}</strong> · Threshold: <strong>${rule.threshold}</strong> · Window: last ${rule.windowMinutes} minutes.</p>`,
       `<p style="color:#666">Project ${rule.projectId} · Rule ${rule.id} · ${new Date().toISOString()}</p>`,
     ].join('');
-    if (!this.resend) {
-      this.logger.log(`EMAIL (unsent — no RESEND_API_KEY) to ${rule.channelTarget}: ${subject}`);
-      throw new Error('Email delivery is not configured.');
-    }
-    const { error } = await this.resend.emails.send({
-      from: this.fromEmail,
-      to: [rule.channelTarget],
-      subject,
-      html,
-    });
-    if (error) throw new Error(`Resend delivery failed: ${error.message}`);
+    await this.mailer.send(rule.channelTarget, subject, html);
     this.logger.log(`EMAIL alert sent to ${rule.channelTarget}: rule ${rule.id} value ${value}`);
   }
 }

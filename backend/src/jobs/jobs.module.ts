@@ -5,6 +5,7 @@ import { ConnectorsModule } from '../connectors/connectors.module';
 import { Connector } from '../entities/connector.entity';
 import { Project } from '../entities/project.entity';
 import { MetricsModule } from '../metrics/metrics.module';
+import { InsightsModule } from '../insights/insights.module';
 import { JobsTriggerController } from './jobs-trigger.controller';
 import { JobsTriggerGuard } from './jobs-trigger.guard';
 import { JobsService } from './jobs.service';
@@ -15,6 +16,7 @@ import { JobsService } from './jobs.service';
     ConnectorsModule,
     MetricsModule,
     AlertsModule,
+    InsightsModule,
   ],
   controllers: [JobsTriggerController],
   providers: [JobsService, JobsTriggerGuard],

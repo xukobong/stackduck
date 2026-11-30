@@ -5,7 +5,6 @@ import { api, ApiError, loadErrorMessage } from '../lib/api'
 import { useAuthUser } from '../lib/useAuthUser'
 import ActionMenu from '../components/ActionMenu'
 import ProjectCard from '../components/ProjectCard'
-import { monitoringHealth } from '../lib/metricPresentation'
 import {
   authForImport,
   consumeImportPrompt,
@@ -16,6 +15,9 @@ import {
 } from '../lib/oauth'
 import ImportPicker from '../components/ImportPicker'
 import ConfirmDialog from '../components/ConfirmDialog'
+import DigestPanel from '../components/DigestPanel'
+import { attentionRank, needsAttention, projectHealth } from '../lib/insights'
+import { loadUserPrefs, type UserPrefs } from '../lib/prefs'
 import type { ProjectListEntry } from '../lib/contracts'
 
 /** One checklist row: done check or step number, title, blurb, optional action. */
@@ -61,6 +63,8 @@ export default function PortfolioHome() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused' | 'archived'>('all')
   const [attempt, setAttempt] = useState(0)
+  const [sort, setSort] = useState<UserPrefs['portfolioSort']>('attention')
+  useEffect(() => { void loadUserPrefs().then((p) => setSort(p.portfolioSort)) }, [])
   const [onboardingGone, setOnboardingGone] = useState(false)
   // Removal is permanent (project + its connectors, metrics, alert rules), so
   // it goes through a typed confirmation prompt rather than a bare click.
@@ -167,16 +171,20 @@ export default function PortfolioHome() {
   const filtered = useMemo(() => {
     if (!entries) return []
     const q = query.trim().toLowerCase()
-    return entries.filter((e) => {
+    const list = entries.filter((e) => {
       if (statusFilter !== 'all' && e.project.status !== statusFilter) return false
       if (!q) return true
       const tags = (e.project.stackTags ?? []).join(' ').toLowerCase()
       return e.project.name.toLowerCase().includes(q) || tags.includes(q) || e.project.status.includes(q)
     })
-  }, [entries, query, statusFilter])
+    // Server order is most-recently-updated; re-sort for the other modes.
+    if (sort === 'name') list.sort((a, b) => a.project.name.localeCompare(b.project.name))
+    else if (sort === 'attention') list.sort((a, b) => attentionRank(a) - attentionRank(b))
+    return list
+  }, [entries, query, statusFilter, sort])
 
-  const healthyCount = entries?.filter((e) => monitoringHealth(e) === 'green').length ?? 0
-  const attentionCount = entries?.filter((e) => e.homeStatus === 'red' || e.homeStatus === 'amber').length ?? 0
+  const healthyCount = entries?.filter((e) => projectHealth(e).tone === 'green').length ?? 0
+  const attentionCount = entries?.filter(needsAttention).length ?? 0
 
   // Guided first run: shown until all three steps are done (or dismissed).
   // Returning users with live projects never see it.
@@ -227,7 +235,7 @@ export default function PortfolioHome() {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <label className="relative w-full max-w-sm">
-        <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+        <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-muted" />
         <input
           aria-label="Search projects"
           className="input pl-10"
@@ -236,12 +244,22 @@ export default function PortfolioHome() {
           onChange={(e) => setQuery(e.target.value)}
         />
         </label>
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
+          Sort
+          <select className="input w-auto py-2" value={sort} onChange={(e) => setSort(e.target.value as UserPrefs['portfolioSort'])}>
+            <option value="attention">Needs attention first</option>
+            <option value="updated">Recently updated</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
         <div role="group" aria-label="Filter projects by status" className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-inset p-1">
           {(['all', 'active', 'paused', 'archived'] as const).map((status) => (
             <button key={status} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(status)} className={`whitespace-nowrap rounded-md px-3 py-2 font-inter text-sm font-medium transition-colors ${statusFilter === status ? 'bg-surface text-ink' : 'text-ink-muted hover:text-ink'}`}>
               {status === 'all' ? 'All' : status[0].toUpperCase() + status.slice(1)}
             </button>
           ))}
+        </div>
         </div>
       </div>
 
@@ -311,6 +329,8 @@ export default function PortfolioHome() {
           </ol>
         </div>
       )}
+
+      <DigestPanel refreshKey={attempt} />
 
       {entries !== null && entries.length === 0 && !onboarding && (
         <div className="card mt-6 text-center">

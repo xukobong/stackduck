@@ -5,6 +5,46 @@ export interface ProjectListEntry {
   connectorStatuses: Array<'connected' | 'error' | 'pending'>
   keyMetrics: Array<{ metricType: MetricType; key: string; value: number; at: string; currency?: string | null }>
   homeStatus: 'green' | 'gray' | 'amber' | 'red'
+  /** Sparkline + weekly change for each key metric (same order as keyMetrics, may be shorter). */
+  trends?: MetricTrend[]
+  /** Unusual moves detected against each metric's own history. */
+  anomalies?: MetricAnomaly[]
+}
+
+export type Polarity = 'higher_is_better' | 'higher_is_worse'
+
+export interface MetricTrend {
+  metricType: MetricType
+  key: string
+  /** Last 14 daily values, oldest first; null = no sample that day. */
+  spark: Array<number | null>
+  /** Last 7 days vs the 7 before, in percent. Null without a baseline. */
+  deltaPct: number | null
+  polarity: Polarity
+  anomaly: Omit<MetricAnomaly, 'metricType' | 'key'> | null
+}
+
+export interface MetricAnomaly {
+  metricType: MetricType
+  key: string
+  kind: 'spike' | 'drop' | 'silent'
+  date: string
+  value: number | null
+  baseline: number
+  pct: number | null
+  bad: boolean
+}
+
+export type DigestSeverity = 'critical' | 'warning' | 'good' | 'info'
+
+export interface Digest {
+  period: 'daily' | 'weekly'
+  generatedAt: string
+  headline: string
+  items: Array<{ projectId: string; projectName: string; severity: DigestSeverity; text: string }>
+  steady: string[]
+  unmonitored: string[]
+  counts: { projects: number; needsAttention: number }
 }
 
 export interface CreatedProject {

@@ -1,3 +1,4 @@
+import { isValidTimeZone } from '../insights/schedule';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
@@ -315,12 +316,18 @@ function sanitizePrefs(merged: Record<string, unknown>): Record<string, unknown>
   if (merged['defaultWindowDays'] === 7 || merged['defaultWindowDays'] === 30 || merged['defaultWindowDays'] === 90) {
     out['defaultWindowDays'] = merged['defaultWindowDays'];
   }
-  if (merged['portfolioSort'] === 'updated' || merged['portfolioSort'] === 'name') {
+  if (merged['portfolioSort'] === 'updated' || merged['portfolioSort'] === 'name' || merged['portfolioSort'] === 'attention') {
     out['portfolioSort'] = merged['portfolioSort'];
   }
   for (const k of ['emailProductUpdates', 'emailWeeklyDigest']) {
     if (typeof merged[k] === 'boolean') out[k] = merged[k];
   }
+  if (merged['digestFrequency'] === 'daily' || merged['digestFrequency'] === 'weekly' || merged['digestFrequency'] === 'off') {
+    out['digestFrequency'] = merged['digestFrequency'];
+  }
+  const hour = merged['digestHour'];
+  if (typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23) out['digestHour'] = hour;
+  if (isValidTimeZone(merged['timeZone'])) out['timeZone'] = merged['timeZone'];
   return out;
 }
 

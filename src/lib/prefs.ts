@@ -9,27 +9,49 @@ export interface UserPrefs {
   /** Default chart window on project detail, in days. */
   defaultWindowDays: 7 | 30 | 90
   /** Portfolio home sort order. */
-  portfolioSort: 'updated' | 'name'
+  portfolioSort: 'attention' | 'updated' | 'name'
   /** Email: occasional product announcements. */
   emailProductUpdates: boolean
-  /** Email: weekly metrics digest per project. */
+  /** Email: weekly metrics digest per project. Superseded by digestFrequency. */
   emailWeeklyDigest: boolean
+  /** How often the "what changed" digest is emailed. */
+  digestFrequency: 'daily' | 'weekly' | 'off'
+  /** Local hour (0–23) to send it. */
+  digestHour: number
+  /** IANA time zone the hour is in. */
+  timeZone: string
+}
+
+function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  } catch {
+    return 'UTC'
+  }
 }
 
 export const DEFAULT_PREFS: UserPrefs = {
   defaultWindowDays: 30,
-  portfolioSort: 'updated',
+  portfolioSort: 'attention',
   emailProductUpdates: true,
   emailWeeklyDigest: true,
+  digestFrequency: 'weekly',
+  digestHour: 8,
+  timeZone: browserTimeZone(),
 }
 
 export function coercePrefs(raw: unknown): UserPrefs {
   const r = (raw ?? {}) as Partial<UserPrefs>
   return {
     defaultWindowDays: r.defaultWindowDays === 7 || r.defaultWindowDays === 90 ? r.defaultWindowDays : 30,
-    portfolioSort: r.portfolioSort === 'name' ? 'name' : 'updated',
+    portfolioSort: r.portfolioSort === 'name' || r.portfolioSort === 'updated' ? r.portfolioSort : 'attention',
     emailProductUpdates: r.emailProductUpdates === false ? false : true,
     emailWeeklyDigest: r.emailWeeklyDigest === false ? false : true,
+    // Mirrors backend/src/insights/schedule.ts digestPrefs().
+    digestFrequency: r.digestFrequency === 'daily' || r.digestFrequency === 'weekly' || r.digestFrequency === 'off'
+      ? r.digestFrequency : r.emailWeeklyDigest === false ? 'off' : 'weekly',
+    digestHour: typeof r.digestHour === 'number' && r.digestHour >= 0 && r.digestHour <= 23 ? r.digestHour : 8,
+    timeZone: typeof r.timeZone === 'string' && r.timeZone ? r.timeZone : browserTimeZone(),
   }
 }
 

@@ -7,12 +7,14 @@ import { ConnectorsRegistry } from '../connectors/connectors-registry.service';
 import { Connector } from '../entities/connector.entity';
 import { MetricsService } from '../metrics/metrics.service';
 import { Project } from '../entities/project.entity';
+import { DigestService } from '../insights/digest.service';
 
 /**
  * Scheduled jobs (@nestjs/schedule):
  * - Firebase / Supabase / external polling every 30 min (D7)
  * - Stripe reconciliation every 24h (D23)
  * - Alert evaluation every 5 min (Alerting Model §3)
+ * - Digest sweep hourly, sending at each user's local hour
  */
 @Injectable()
 export class JobsService {
@@ -23,6 +25,7 @@ export class JobsService {
     private readonly registry: ConnectorsRegistry,
     private readonly metrics: MetricsService,
     private readonly alerts: AlertsService,
+    private readonly digests: DigestService,
   ) {}
 
   private async activeProjectIds(): Promise<string[]> {
@@ -72,5 +75,13 @@ export class JobsService {
   async evaluateAlerts() {
     const r = await this.alerts.evaluateAll();
     if (r.triggered) this.logger.log(`alerts: ${r.evaluated} evaluated, ${r.triggered} triggered`);
+  }
+
+  /** Hourly: each user gets their digest at their own local hour (see insights/schedule.ts). */
+  @Cron('2 * * * *')
+  async sendDigests() {
+    const r = await this.digests.sendDue();
+    if (r.sent || r.failed) this.logger.log(`digests: ${r.sent} sent, ${r.failed} failed`);
+    return r;
   }
 }

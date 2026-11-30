@@ -28,6 +28,11 @@ export class JobsTriggerController {
     return { ok: true };
   }
 
+  @Post('send-digests')
+  async sendDigests() {
+    return this.jobs.sendDigests();
+  }
+
   @Post('evaluate-alerts')
   async evaluateAlerts() {
     return this.alerts.evaluateAll();

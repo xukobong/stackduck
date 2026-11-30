@@ -371,3 +371,25 @@ to keep them off the public surface.
 
 
 
+
+## D37 — "What changed" digest + trends computed from the metric's own history (2026-11-30)
+
+The product's habit loop is a digest that answers "which project needs me
+today?", not another dashboard to remember to open. `backend/src/insights/`
+holds pure functions (`trends.ts`, `digest.ts`, `schedule.ts`) plus thin
+services, so the card sparklines, the in-app "What changed" panel, and the
+email all read the same numbers. Choices:
+- **One value per UTC day.** Counters use the day's sum, snapshots (total
+  users, availability) the day's last reading — summing snapshots is meaningless.
+- **Unusual changes need no thresholds.** The last complete day (counters) or
+  latest reading (snapshots) is compared with the median of up to 21 prior
+  days using a MAD-based robust z-score (≥3.5), and must also move ≥30% and
+  ≥3 in absolute terms, and differ from the last three readings — so noise,
+  tiny numbers, and a level shift that already happened don't keep alerting.
+  A counter that reported ≥80% of days then went quiet for two days is "silent".
+- **Polarity is inferred** (errors/failures up = bad; users/revenue down = bad).
+- **Delivery:** hourly sweep sends at each user's local `digestHour` in their
+  `timeZone`; weekly on Mondays. Default stays weekly (it replaces the existing
+  "Weekly digest" toggle, whose opt-out is honoured as `off`). A 20h/6d guard
+  makes the sweep idempotent across DST. Unsent email is a failure, never
+  recorded as sent (D33 rule, now in a shared `MailerService`).
