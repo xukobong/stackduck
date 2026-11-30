@@ -393,3 +393,23 @@ email all read the same numbers. Choices:
   "Weekly digest" toggle, whose opt-out is honoured as `off`). A 20h/6d guard
   makes the sweep idempotent across DST. Unsent email is a failure, never
   recorded as sent (D33 rule, now in a shared `MailerService`).
+
+## D38 — Alert history + Slack/Discord/Telegram delivery (2026-11-30)
+
+Supersedes the PRD non-goal "no native Slack/Discord alerts": for indie
+developers chat is where alerts actually get read, and making them stand up a
+relay behind the generic webhook was the user's problem, not ours.
+- **Slack and Discord** use incoming-webhook URLs, validated by host and path
+  shape and still posted through `postWebhook` (public-IP check + IP pinning).
+  Discord sends with `allowed_mentions: { parse: [] }` so alert text can never
+  ping @everyone. URLs are masked in the rule list.
+- **Telegram** goes through the deployment's own bot (`TELEGRAM_BOT_TOKEN`,
+  `TELEGRAM_BOT_USERNAME`); users give only a chat ID, so no user ever stores a
+  bot token with us. Without a token the channel is hidden and refused.
+- **`alert_firings`** records every notification attempt: value, channel,
+  delivered or the error, and `resolved_at` when the breach clears. Repeated
+  failures for one open breach update a single row (`attempts`), so a dead
+  hook doesn't add a row every five minutes. History writes are best-effort —
+  they can never stop an alert from being evaluated or sent.
+- **Send a test** before saving, so a mistyped destination is found now rather
+  than during an incident. Server validation messages now reach the form.

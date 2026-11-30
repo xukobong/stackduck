@@ -88,7 +88,23 @@ export interface MetricBucket {
 
 /** Backend: `alert_rules` row. */
 export type AlertCondition = 'above' | 'below'
-export type AlertChannel = 'email' | 'webhook'
+export type AlertChannel = 'email' | 'webhook' | 'slack' | 'discord' | 'telegram'
+
+export interface AlertFiring {
+  id: string
+  ruleId: string
+  metricType: MetricType
+  key: string
+  condition: 'above' | 'below'
+  threshold: number
+  value: number
+  channel: AlertChannel
+  delivered: boolean
+  error?: string | null
+  attempts: number
+  firedAt: string
+  resolvedAt?: string | null
+}
 export type AlertStatus = 'active' | 'muted'
 
 export interface AlertRule {

@@ -59,6 +59,8 @@ export class MetricsController {
       this.metrics.rawPoints(projectId, metricType, key, start, end),
     ]);
     return {
+      // Counters ('sum') are best charted as daily totals; snapshots ('last') as readings.
+      aggregation: points.some((pt) => pt.aggregation === 'last') ? 'last' : 'sum',
       buckets: buckets.map((b) => ({
         date: b.date,
         points: points

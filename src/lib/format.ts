@@ -1,3 +1,4 @@
+import { CHANNEL_META, displayTarget } from './alertChannels'
 import type { AlertRule, ConnectorStatus } from '../types'
 
 /**
@@ -95,6 +96,8 @@ function formatWindow(minutes: number): string {
 export function describeRule(rule: Pick<AlertRule, 'key' | 'condition' | 'threshold' | 'windowMinutes' | 'channel' | 'channelTarget'>): string {
   const what = humanKeyLabel(rule.key)
   const over = `over ${formatWindow(rule.windowMinutes)}`
-  const where = rule.channel === 'email' ? `email ${rule.channelTarget}` : rule.channelTarget
+  const where = rule.channel === 'email' ? `email ${rule.channelTarget}`
+    : rule.channel === 'webhook' ? displayTarget(rule.channel, rule.channelTarget)
+    : `${CHANNEL_META[rule.channel].label} ${displayTarget(rule.channel, rule.channelTarget)}`
   return `Tell me when ${what.toLowerCase()} goes ${rule.condition} ${rule.threshold} ${over} → ${where}`
 }
