@@ -413,3 +413,27 @@ relay behind the generic webhook was the user's problem, not ours.
   they can never stop an alert from being evaluated or sent.
 - **Send a test** before saving, so a mistyped destination is found now rather
   than during an incident. Server validation messages now reach the form.
+
+## D39 — Faster first data: tracking helper, suggested sources, read-only Supabase (2026-11-30)
+
+- **`packages/stackduck-node` (`@stackduck/track`)**: one zero-dependency file
+  (fetch + Web Crypto) that batches, signs, retries 429/5xx twice, and never
+  throws into the host app. Not yet published to npm; docs say to copy the
+  file until it is. The in-app snippet now uses it.
+- **Fixed the documented curl recipe.** `openssl dgst` prints
+  `SHA2-256(stdin)= <hex>`, so the old command always sent a bad signature.
+- **Fixed: one bad request disabled a webhook connector for good.** The
+  guard flipped status to `error` on any signature mismatch and then refused
+  everything with `connector_disabled`; nothing ever reset it. The ingest URL
+  is not secret, so anyone who saw it could switch a project's monitoring off.
+  Now a bad signature is rejected, audited, and noted in `last_error`; only an
+  archived project disables ingest (D8), and a verified event marks the
+  connector healthy again.
+- **Suggested sources** come from repo root files, package.json dependencies,
+  workflows (GitHub API, user token when present, cached 1h), stack tags, and
+  the live URL. Suggestions are a convenience: any failure yields none.
+- **Supabase least privilege (recommended)**: the user runs a SECURITY DEFINER
+  `stackduck_user_stats(token, since)` that returns three counts and checks the
+  SHA-256 of a browser-generated token baked into its body. We store only the
+  public anon key and that token. Also removes the 50k-user paging cap of the
+  admin-API path. The service_role mode remains as an explicit choice.

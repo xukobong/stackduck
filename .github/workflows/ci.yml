@@ -22,6 +22,17 @@ jobs:
       - name: Audit dependencies (reports findings)
         run: npm audit --audit-level=high
 
+  track-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: '@stackduck/track tests'
+        run: node --test
+        working-directory: packages/stackduck-node
+
   backend:
     runs-on: ubuntu-latest
     services:

@@ -8,8 +8,9 @@ import ProjectOverview, { type MetricKey } from '../components/ProjectOverview'
 import DurationPicker from '../components/ui/duration-picker'
 import { api, ingestUrlFor, stripeUrlFor, ApiError, connectErrorMessage, loadErrorMessage } from '../lib/api'
 import SaJsonUpload from '../components/SaJsonUpload'
+import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
 import ReconnectBanner, { needsReconnect } from '../components/ReconnectBanner'
-import ConnectorPicker, { type ConnectableType } from '../components/ConnectorPicker'
+import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
 import ExternalConnectorForm, { type ExternalConnectorType } from '../components/ExternalConnectorForm'
 import { connectorStatus, describeRule, humanKeyLabel, metricFamilyLabel } from '../lib/format'
 import type { ProjectListEntry, FirebaseConnectResult, WebhookConnectResult, StripeConnectResult, SupabaseConnectResult } from '../lib/contracts'
@@ -145,11 +146,10 @@ export default function ProjectDetail() {
   const [nameSaving, setNameSaving] = useState(false)
   const [attach, setAttach] = useState<ConnectableType | 'webhook' | null>(null)
   const [showConnectorPicker, setShowConnectorPicker] = useState(false)
+  const suggestions = useConnectorSuggestions(projectId, connectors?.length)
   const [stripeKey, setStripeKey] = useState('')
   const [stripeWhSecret, setStripeWhSecret] = useState('')
   const [stripeEndpoint, setStripeEndpoint] = useState<string | null>(null)
-  const [supabaseUrl, setSupabaseUrl] = useState('')
-  const [supabaseKey, setSupabaseKey] = useState('')
   const [saJson, setSaJson] = useState('')
   const [attachBusy, setAttachBusy] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
@@ -321,20 +321,18 @@ export default function ProjectDetail() {
     }
   }
 
-  async function attachSupabase() {
+  async function attachSupabase(connectBody: SupabaseConnectBody) {
     setAttachError(null)
     setAttachBusy(true)
     try {
       const res = await api<SupabaseConnectResult>(`/v1/projects/${projectId}/connectors/supabase`, {
         method: 'POST',
-        body: JSON.stringify({ url: supabaseUrl.trim(), serviceKey: supabaseKey.trim() }),
+        body: JSON.stringify(connectBody),
       })
       if (!res.healthCheck.ok) {
         setAttachError(`Saved but unhealthy: ${res.healthCheck.detail}`)
       } else {
         setAttach(null)
-        setSupabaseUrl('')
-        setSupabaseKey('')
         showToast('Supabase connected! Your first data will show up shortly.')
       }
       await load()
@@ -640,6 +638,7 @@ export default function ProjectDetail() {
         {showConnectorPicker && (connectors?.length ?? 0) > 0 && (
           <div className="mt-4 border-t border-line pt-4">
             <ConnectorPicker
+              suggestions={suggestions}
               connectedTypes={(connectors ?? []).filter((c) => c.status !== 'error').map((c) => c.type)}
               failedTypes={(connectors ?? []).filter((c) => c.status === 'error').map((c) => c.type)}
               onSelect={(type) => {
@@ -658,6 +657,7 @@ export default function ProjectDetail() {
             <p className="text-sm font-medium">No live data yet — pick a source below. This page stays useful without it.</p>
             <div className="mt-3">
               <ConnectorPicker
+                suggestions={suggestions}
                 connectedTypes={[]}
                 failedTypes={[]}
                 onSelect={(type: ConnectableType) => {
@@ -828,40 +828,7 @@ export default function ProjectDetail() {
         )}
         {attach === 'supabase' && (
           <div className="mt-3 rounded-lg bg-inset p-4">
-            <div className="rounded-lg bg-butter-yellow p-3 text-sm font-medium text-inkwell-navy">
-              Use the <strong>service_role</strong> secret — never the anon key. Think of it
-              as a master key for your database: powerful, so keep it private.{' '}
-              <Link to="/docs/connect/supabase" className="text-link-emphasis text-link">Where do I find this? <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </div>
-            <label className="mt-3 flex flex-col gap-1 text-sm font-medium">
-              Project URL *
-              <input
-                className="input font-mono text-xs"
-                type="url"
-                autoComplete="off"
-                placeholder="https://xyzcompany.supabase.co"
-                value={supabaseUrl}
-                onChange={(e) => setSupabaseUrl(e.target.value)}
-              />
-            </label>
-            <label className="mt-3 flex flex-col gap-1 text-sm font-medium">
-              service_role secret *
-              <input
-                className="input font-mono text-xs"
-                type="password"
-                autoComplete="off"
-                placeholder="eyJ…"
-                value={supabaseKey}
-                onChange={(e) => setSupabaseKey(e.target.value)}
-              />
-            </label>
-            {attachError && <p className="mt-2 text-sm text-coral-emphasis">{attachError}</p>}
-            <div className="mt-2 flex gap-2">
-              <button className="btn-primary" disabled={attachBusy || !supabaseUrl.trim() || !supabaseKey.trim()} onClick={() => void attachSupabase()}>
-                {attachBusy ? 'Checking…' : 'Connect + run health check'}
-              </button>
-              <button className="btn-ghost" onClick={() => { setAttach(null); setAttachError(null) }}>Cancel</button>
-            </div>
+            <SupabaseConnectForm busy={attachBusy} error={attachError} onSubmit={(body) => void attachSupabase(body)} onCancel={() => { setAttach(null); setAttachError(null) }} />
           </div>
         )}
         {(attach === 'sentry' || attach === 'github-actions' || attach === 'posthog' || attach === 'betterstack' || attach === 'vercel') && (

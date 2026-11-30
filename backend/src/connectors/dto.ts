@@ -8,7 +8,12 @@ export class FirebaseBody extends BaseBody {
 }
 export class SupabaseBody extends BaseBody {
   @IsString() @IsNotEmpty() url!: string;
-  @IsString() @IsNotEmpty() serviceKey!: string;
+  /** Full-access mode (legacy): the service_role secret. */
+  @IsOptional() @IsString() serviceKey?: string;
+  /** Least-privilege mode: the public anon/publishable key… */
+  @IsOptional() @IsString() anonKey?: string;
+  /** …plus the token whose hash is baked into stackduck_user_stats(). */
+  @IsOptional() @IsString() statsToken?: string;
 }
 export class StripeBody extends BaseBody {
   @IsString() @IsNotEmpty() apiKey!: string;

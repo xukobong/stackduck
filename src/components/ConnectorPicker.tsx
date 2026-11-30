@@ -1,4 +1,22 @@
-import { Activity, ArrowRight, Cloud, CreditCard, Database, GitBranch, Radio, ShieldAlert } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Activity, ArrowRight, Cloud, CreditCard, Database, GitBranch, Radio, ShieldAlert, Sparkles } from 'lucide-react'
+import { api } from '../lib/api'
+
+export interface ConnectorSuggestion { type: ConnectableType; reason: string }
+
+/** Suggestions for a project (repo files, dependencies, tags). Empty while loading or on error. */
+export function useConnectorSuggestions(projectId: string | null | undefined, refreshKey?: unknown): ConnectorSuggestion[] {
+  const [items, setItems] = useState<ConnectorSuggestion[]>([])
+  useEffect(() => {
+    if (!projectId) return
+    let cancelled = false
+    api<{ suggestions: ConnectorSuggestion[] }>(`/v1/projects/${projectId}/suggestions`)
+      .then((r) => { if (!cancelled) setItems(r.suggestions) })
+      .catch(() => { if (!cancelled) setItems([]) })
+    return () => { cancelled = true }
+  }, [projectId, refreshKey])
+  return items
+}
 
 export type ConnectableType = 'firebase' | 'stripe' | 'supabase' | 'generic-webhook' | 'sentry' | 'github-actions' | 'posthog' | 'betterstack' | 'vercel'
 
@@ -86,8 +104,19 @@ export default function ConnectorPicker(props: {
   connectedTypes: string[]
   failedTypes?: string[]
   onSelect: (type: ConnectableType) => void
+  suggestions?: ConnectorSuggestion[]
 }) {
+  const reasonFor = (type?: ConnectableType) => props.suggestions?.find((s) => s.type === type)?.reason
+  const rank = (type?: ConnectableType) => {
+    const i = props.suggestions?.findIndex((s) => s.type === type) ?? -1
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i
+  }
+  // Suggested sources first (in suggestion order); the rest keep catalog order.
   const available = GROUPS.flatMap((group) => group.items.filter((item) => item.state === 'live'))
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => rank(a.item.type) - rank(b.item.type) || a.i - b.i)
+    .map(({ item }) => item)
+  const suggestedCount = available.filter((item) => reasonFor(item.type) && !props.connectedTypes.includes(item.type!)).length
   const comingSoon = GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => item.state === 'soon') }))
     .filter((group) => group.items.length > 0)
 
@@ -96,7 +125,7 @@ export default function ConnectorPicker(props: {
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <div>
           <h3 className="font-inter text-sm font-semibold text-ink">Available now</h3>
-          <p className="mt-0.5 font-inter text-xs text-ink-muted">Choose a source to connect to this project.</p>
+          <p className="mt-0.5 font-inter text-xs text-ink-muted">{suggestedCount ? `We found ${suggestedCount} that likely fit this project — they’re first.` : 'Choose a source to connect to this project.'}</p>
         </div>
         <span className="font-inter text-xs text-ink-muted">{available.length} connectors</span>
       </div>
@@ -119,6 +148,7 @@ export default function ConnectorPicker(props: {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-inter text-sm font-semibold text-ink">{item.name}</span>
                   <span className="mt-0.5 block font-inter text-xs text-ink-muted">{item.blurb}</span>
+                  {reasonFor(item.type) && !connected && <span className="mt-1 flex items-center gap-1 font-inter text-xs font-medium text-good"><Sparkles size={12} aria-hidden="true" />Suggested · {reasonFor(item.type)}</span>}
                 </span>
                 {connected && !retry ? <span className="badge badge-success shrink-0">Connected</span> : retry ? <span className="shrink-0 text-xs font-medium text-ink">Reconnect</span> : <ArrowRight size={16} className="shrink-0 text-ink-muted" aria-hidden="true" />}
               </button>

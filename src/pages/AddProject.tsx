@@ -4,7 +4,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
 import { api, ApiError, connectErrorMessage } from '../lib/api'
 import SaJsonUpload from '../components/SaJsonUpload'
-import ConnectorPicker, { type ConnectableType } from '../components/ConnectorPicker'
+import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
+import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
 import ExternalConnectorForm, { type ExternalConnectorType } from '../components/ExternalConnectorForm'
 import type { CreatedProject, FirebaseConnectResult, StripeConnectResult, SupabaseConnectResult, WebhookConnectResult } from '../lib/contracts'
 import type { Project } from '../types'
@@ -44,6 +45,7 @@ export default function AddProject() {
   const navigate = useNavigate()
   const [phase, setPhase] = useState<Phase>('create')
   const [project, setProject] = useState<Project | null>(null)
+  const suggestions = useConnectorSuggestions(project?.id)
 
   // Step 1 fields
   const [name, setName] = useState('')
@@ -62,8 +64,6 @@ export default function AddProject() {
   const [saJson, setSaJson] = useState('')
   const [stripeKey, setStripeKey] = useState('')
   const [stripeWhSecret, setStripeWhSecret] = useState('')
-  const [supabaseUrl, setSupabaseUrl] = useState('')
-  const [supabaseKey, setSupabaseKey] = useState('')
   const [step2Error, setStep2Error] = useState<string | null>(null)
   const [step2Busy, setStep2Busy] = useState(false)
   const [webhookResult, setWebhookResult] = useState<WebhookConnectResult | null>(null)
@@ -135,13 +135,13 @@ export default function AddProject() {
     }
   }
 
-  async function connectSupabase() {
+  async function connectSupabase(connectBody: SupabaseConnectBody) {
     setStep2Error(null)
     setStep2Busy(true)
     try {
       const res = await api<SupabaseConnectResult>(`/v1/projects/${project!.id}/connectors/supabase`, {
         method: 'POST',
-        body: JSON.stringify({ url: supabaseUrl.trim(), serviceKey: supabaseKey.trim() }),
+        body: JSON.stringify(connectBody),
       })
       if (!res.healthCheck.ok) {
         setStep2Error(`Saved but unhealthy: ${res.healthCheck.detail}`)
@@ -210,6 +210,7 @@ export default function AddProject() {
           {!connectorChoice && !webhookResult && !stripeResult && (
             <div className="mt-6">
               <ConnectorPicker
+                suggestions={suggestions}
                 connectedTypes={[]}
                 onSelect={(type: ConnectableType) => {
                   const choice = type === 'generic-webhook' ? 'webhook' : type
@@ -320,41 +321,8 @@ export default function AddProject() {
           )}
 
           {connectorChoice === 'supabase' && (
-            <div className="mt-6 flex flex-col gap-4">
-              <div className="rounded-lg bg-butter-yellow p-3 text-sm font-medium text-inkwell-navy">
-                Use the <strong>service_role</strong> secret — never the anon key. Think of it
-                as a master key for your database: powerful, so keep it private. If it was ever
-                committed anywhere, reset it in Supabase first. <Link to="/docs/connect/supabase" className="text-link-emphasis text-link">Where do I find this? <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-              </div>
-              <label className="flex flex-col gap-1 text-sm font-medium">
-                Project URL *
-                <input
-                  className="input font-mono text-xs"
-                  type="url"
-                  autoComplete="off"
-                  placeholder="https://xyzcompany.supabase.co"
-                  value={supabaseUrl}
-                  onChange={(e) => setSupabaseUrl(e.target.value)}
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
-                service_role secret *
-                <input
-                  className="input font-mono text-xs"
-                  type="password"
-                  autoComplete="off"
-                  placeholder="eyJ…"
-                  value={supabaseKey}
-                  onChange={(e) => setSupabaseKey(e.target.value)}
-                />
-              </label>
-              {step2Error && <p role="alert" className="text-sm text-coral-emphasis">{step2Error}</p>}
-              <div className="flex gap-3">
-                <button className="btn-primary" disabled={step2Busy || !supabaseUrl.trim() || !supabaseKey.trim()} onClick={() => void connectSupabase()}>
-                  {step2Busy ? 'Checking…' : 'Connect + run health check'}
-                </button>
-                <button className="btn-ghost" onClick={() => setConnectorChoice(null)}>Back</button>
-              </div>
+            <div className="mt-6">
+              <SupabaseConnectForm busy={step2Busy} error={step2Error} onSubmit={(body) => void connectSupabase(body)} onCancel={() => setConnectorChoice(null)} cancelLabel="Back" />
             </div>
           )}
 

@@ -12,6 +12,8 @@ import { MetricPoint } from '../entities/metric-point.entity';
 import { Project } from '../entities/project.entity';
 import { MetricsService } from '../metrics/metrics.service';
 import { InsightsService } from '../insights/insights.service';
+import { SuggestionsService } from './suggestions.service';
+import { suggestConnectors } from './suggestions';
 import type { KeyTrend } from '../insights/trends';
 
 /** Card-sized view of a trend: sparkline, weekly change, and any unusual move. */
@@ -65,6 +67,7 @@ export class ProjectsController {
     private readonly audit: AuditService,
     @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
     private readonly insights: InsightsService,
+    private readonly suggestions?: SuggestionsService,
   ) {}
 
   @Post()
@@ -161,6 +164,24 @@ export class ProjectsController {
       project: { ...p, status: 'archived' as const },
       disabledConnectors: conns.length,
       note: 'Ingest URLs now return 410 Gone.',
+    };
+  }
+
+  /** Connectors worth adding, inferred from the repo, stack tags, and live URL. */
+  @Get(':projectId/suggestions')
+  async suggest(@Req() req: { user: { userId: string } }, @Param('projectId') projectId: string) {
+    const p = await this.projects.findOne({ where: { id: projectId } });
+    if (!p || p.ownerId !== req.user.userId) return err(404, 'not_found', 'Project not found.');
+    const [conns, repo] = await Promise.all([
+      this.connectors.find({ where: { projectId } }),
+      this.suggestions?.repoSignals(req.user.userId, p.repoUrl) ?? Promise.resolve(null),
+    ]);
+    return {
+      suggestions: suggestConnectors({
+        repo, stackTags: p.stackTags, liveUrl: p.liveUrl,
+        connected: conns.filter((c) => c.status !== 'error').map((c) => c.type),
+      }),
+      repoChecked: repo !== null,
     };
   }
 

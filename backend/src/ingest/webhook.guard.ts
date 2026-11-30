@@ -60,7 +60,10 @@ export class WebhookGuard implements CanActivate {
     }
 
     const project = await this.projects.findOne({ where: { id: conn.projectId } });
-    if (!project || project.status === 'archived' || conn.status === 'error') {
+    // Only archiving a project disables ingest (D8). Connector status is
+    // health, not an off switch: a stray bad request must not be able to
+    // turn monitoring off.
+    if (!project || project.status === 'archived') {
       throw new UnauthorizedException({ error: { code: 'connector_disabled', message: 'Connector disabled.' } });
     }
 
@@ -77,7 +80,12 @@ export class WebhookGuard implements CanActivate {
       this.audit.event('connector.ingest.rejected', {
         connector_id: conn.id, project_id: conn.projectId, reason: 'bad_signature',
       });
-      await this.connectors.update({ id: conn.id }, { status: 'error' }).catch(() => undefined);
+      // Record it for the owner, but never disable the connector: the ingest
+      // URL is not secret, so flipping status here let anyone who saw it
+      // switch a project's monitoring off with one unsigned request.
+      await this.connectors.update({ id: conn.id }, {
+        lastError: `Rejected a request with an invalid signature at ${new Date().toISOString()}. If that was you, check the signing secret.`,
+      }).catch(() => undefined);
       throw new UnauthorizedException({ error: { code: 'bad_signature', message: 'Signature mismatch. Secret rotated without a code update?' } });
     }
     req.webhook = { connector: conn, projectId: conn.projectId };
