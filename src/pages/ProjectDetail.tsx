@@ -8,6 +8,7 @@ import ProjectOverview, { type MetricKey } from '../components/ProjectOverview'
 import DurationPicker from '../components/ui/duration-picker'
 import { api, ingestUrlFor, stripeUrlFor, ApiError, connectErrorMessage, loadErrorMessage } from '../lib/api'
 import SaJsonUpload from '../components/SaJsonUpload'
+import SharePanel from '../components/SharePanel'
 import SupabaseConnectForm, { type SupabaseConnectBody } from '../components/SupabaseConnectForm'
 import ReconnectBanner, { needsReconnect } from '../components/ReconnectBanner'
 import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'
@@ -620,6 +621,17 @@ export default function ProjectDetail() {
           })()}
         </p>
       </section>
+
+      {activeTab === 'details' && entry && (
+        <SharePanel
+          projectId={entry.project.id}
+          publicSlug={entry.project.publicSlug}
+          publicMetrics={entry.project.publicMetrics}
+          publicHideBadge={entry.project.publicHideBadge}
+          keys={keys}
+          onChange={(next) => setEntry((e) => (e ? { ...e, project: { ...e.project, ...next } } : e))}
+        />
+      )}
 
       {/* 3. Connectors */}
       <section className="card" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden={activeTab !== 'sources'} tabIndex={0}>

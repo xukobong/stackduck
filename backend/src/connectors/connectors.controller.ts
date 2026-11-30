@@ -86,7 +86,8 @@ export class ConnectorsController {
       status: healthCheck.ok ? 'connected' : type === 'generic-webhook' ? 'pending' : 'error',
       lastError: healthCheck.ok ? null : healthCheck.detail,
       lastHealthCheck: new Date(),
-      pollIntervalMinutes: pollInterval ?? 30,
+      // Null follows the owner's plan cadence; an explicit value can only slow polling down.
+      pollIntervalMinutes: pollInterval ?? null,
     }));
     // Connection event only — credentials are never part of the log line.
     this.audit.event('connector.created', {

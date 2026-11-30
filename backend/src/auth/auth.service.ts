@@ -1,4 +1,5 @@
 import { isValidTimeZone } from '../insights/schedule';
+import { CHAT_CHANNELS, validateChatTarget, type ChatChannel } from '../alerts/channels';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
@@ -328,6 +329,13 @@ function sanitizePrefs(merged: Record<string, unknown>): Record<string, unknown>
   const hour = merged['digestHour'];
   if (typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23) out['digestHour'] = hour;
   if (isValidTimeZone(merged['timeZone'])) out['timeZone'] = merged['timeZone'];
+  // Set through /v1/digest/chat (validated + plan-checked); kept here only if still valid.
+  const chat = merged['digestChat'] as { channel?: unknown; target?: unknown } | null | undefined;
+  if (chat && typeof chat === 'object' && (CHAT_CHANNELS as unknown[]).includes(chat.channel) && typeof chat.target === 'string') {
+    try {
+      out['digestChat'] = { channel: chat.channel, target: validateChatTarget(chat.channel as ChatChannel, chat.target) };
+    } catch { /* drop an invalid destination */ }
+  }
   return out;
 }
 

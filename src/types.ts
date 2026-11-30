@@ -15,6 +15,12 @@ export type Environment = 'production' | 'staging' | 'development'
 
 /** Backend: `projects` row */
 export interface Project {
+  /** Public status page address (/s/:slug); null when not shared. */
+  publicSlug?: string | null
+  /** "metricType/key" entries shown publicly (Pro). */
+  publicMetrics?: string[]
+  /** Owner hid the "Made with Stackduck" badge (Pro). */
+  publicHideBadge?: boolean
   id: string
   /** uid that registered it — single-owner, no teams (PRD non-goal) */
   ownerId: string

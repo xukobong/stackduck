@@ -437,3 +437,33 @@ relay behind the generic webhook was the user's problem, not ours.
   SHA-256 of a browser-generated token baked into its body. We store only the
   public anon key and that token. Also removes the 50k-user paging cap of the
   admin-API path. The service_role mode remains as an explicit choice.
+
+## D40 — Pro that's worth paying for; public status pages as the growth loop (2026-11-30)
+
+Free and Pro were identical apart from "priority support". `PLAN_LIMITS`
+(backend/src/billing/plan.service.ts) is now the single source the API, jobs,
+and pricing page read:
+
+| | Free | Pro |
+| --- | --- | --- |
+| Poll cadence | 30 min | 5 min |
+| History | 90 days | 1 year |
+| Digest in Slack/Discord/Telegram | — | ✓ |
+| Public page metrics, hide badge | — | ✓ |
+
+- **Nothing is taken away yet.** Pro applies to everyone until
+  `BILLING_ENFORCED=true` with Kelviq configured; self-hosted copies never have
+  limits. Entitlement comes from Kelviq's `entitlements.hasAccess` (cached by
+  the SDK) rather than parsing undocumented webhook payloads.
+- **History beyond raw retention.** Raw points still expire at 30 days (D30);
+  an hourly job folds them into `metric_daily` (sum/last/min/max/count per
+  UTC day), which charts read past 30 days. Previously the 90-day option asked
+  for data that retention had already dropped.
+- **Polling** runs every 5 minutes and polls each connector once its owner's
+  cadence has elapsed. The stored 30-minute default became null ("follow the
+  plan"); an explicit per-connector value can only slow polling down.
+- **Public status pages are free** (`/s/:slug`, random suffix, rotates when
+  turned off and on). They show state, a 30-day uptime strip, and — on Pro —
+  owner-chosen metrics (counters as 7-day totals). No connector, alert, or owner
+  details. The "Made with Stackduck" badge is on by default for everyone; hiding
+  it is a Pro opt-in, so the growth loop works during early access too.

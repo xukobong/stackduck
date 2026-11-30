@@ -20,6 +20,8 @@ export interface UserPrefs {
   digestHour: number
   /** IANA time zone the hour is in. */
   timeZone: string
+  /** Pro: chat destination for the digest; set via /v1/digest/chat. */
+  digestChat?: { channel: 'slack' | 'discord' | 'telegram'; target: string } | null
 }
 
 function browserTimeZone(): string {
@@ -52,6 +54,7 @@ export function coercePrefs(raw: unknown): UserPrefs {
       ? r.digestFrequency : r.emailWeeklyDigest === false ? 'off' : 'weekly',
     digestHour: typeof r.digestHour === 'number' && r.digestHour >= 0 && r.digestHour <= 23 ? r.digestHour : 8,
     timeZone: typeof r.timeZone === 'string' && r.timeZone ? r.timeZone : browserTimeZone(),
+    digestChat: r.digestChat && typeof r.digestChat === 'object' ? r.digestChat : null,
   }
 }
 

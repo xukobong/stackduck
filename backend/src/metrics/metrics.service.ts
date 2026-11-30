@@ -4,6 +4,7 @@ import { Between, Repository } from 'typeorm';
 import { metricAggregation } from '../common/metric-aggregation';
 import type { NormalizedEvent } from '../common/types';
 import { MetricPoint } from '../entities/metric-point.entity';
+import { ROLLUP_SQL } from './rollup';
 
 /**
  * Metrics writer/reader. Writes store individual points (no hand-bucketing);
@@ -116,5 +117,23 @@ export class MetricsService {
     );
     const r = (rows as Array<{ sum: string; count: number; last: string; value: string }>)[0];
     return { sum: Number(r.sum), last: Number(r.last), count: r.count, value: Number(r.value) };
+  }
+
+  /** Recomputes daily rollups for every day touched since `since`. */
+  async rollup(since: Date): Promise<void> {
+    await this.points.query(ROLLUP_SQL, [since.toISOString()]);
+  }
+
+  /** Stored daily rollups for one key in [from, to] (dates as YYYY-MM-DD). */
+  async dailyRollups(projectId: string, metricType: string, key: string, from: Date, to: Date) {
+    const rows = await this.points.query(
+      `SELECT to_char(day, 'YYYY-MM-DD') AS "date", sum, last, min, max, count, aggregation
+         FROM metric_daily
+        WHERE project_id = $1 AND metric_type = $2 AND key = $3 AND day >= $4::date AND day <= $5::date
+        ORDER BY day ASC`,
+      [projectId, metricType, key, from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)],
+    );
+    return (rows as Array<{ date: string; sum: number; last: number | null; min: number | null; max: number | null; count: number; aggregation: 'sum' | 'last' }>)
+      .map((r) => ({ ...r, sum: Number(r.sum), last: r.last === null ? null : Number(r.last), min: r.min === null ? null : Number(r.min), max: r.max === null ? null : Number(r.max) }));
   }
 }

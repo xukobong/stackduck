@@ -6,6 +6,7 @@ import { setSessionUser, signOut, type BackendUser } from '../lib/session'
 import { useAuthUser } from '../lib/useAuthUser'
 import { DEFAULT_PREFS, coercePrefs, saveUserPrefs, type UserPrefs } from '../lib/prefs'
 import UserAvatar from '../components/UserAvatar'
+import DigestChatSetting from '../components/DigestChatSetting'
 
 
 function deviceTimeZone(): string {
@@ -345,6 +346,7 @@ export default function Account() {
                   </button>
                   {testMsg && <p className="text-sm text-ink-muted" role="status">{testMsg}</p>}
                 </div>
+                <DigestChatSetting value={prefs.digestChat ?? null} onChange={(digestChat) => setPrefs((p) => ({ ...p, digestChat }))} />
               </fieldset>
               <div className="flex items-center gap-3">
                 <button type="submit" className="btn-primary" disabled={savingPrefs}>

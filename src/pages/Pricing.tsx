@@ -111,19 +111,24 @@ export default function Pricing() {
   }
 
   const rows: Array<{ label: string; free: string; pro: string }> = [
+    // Mirrors PLAN_LIMITS in backend/src/billing/plan.service.ts.
     { label: 'Price', free: '$0', pro: '$9.99/mo or $107.89/yr' },
-    { label: 'Projects', free: 'Unlimited', pro: 'Unlimited' },
-    { label: 'Connectors', free: 'All available', pro: 'All available' },
-    { label: 'Charts & history', free: 'Full access', pro: 'Full access' },
-    { label: 'Alerts', free: 'Threshold rules + notifications', pro: 'Threshold rules + notifications' },
+    { label: 'Projects and connectors', free: 'Unlimited, all of them', pro: 'Unlimited, all of them' },
+    { label: 'Alerts', free: 'Email, Slack, Discord, Telegram, webhook', pro: 'Email, Slack, Discord, Telegram, webhook' },
+    { label: '“What changed” digest', free: 'Email, daily or weekly', pro: 'Email + Slack, Discord, or Telegram' },
+    { label: 'Data refresh', free: 'Every 30 minutes', pro: 'Every 5 minutes' },
+    { label: 'History', free: '90 days', pro: '1 year' },
+    { label: 'Public status page', free: 'Yes, with a Stackduck badge', pro: 'No badge, plus public metrics' },
     { label: 'Support', free: 'Community (Issues)', pro: 'Priority' },
   ]
 
   const freeFeatures = [
-    'Unlimited projects in your portfolio',
-    'All available connectors',
-    'Metric charts and history',
-    'Threshold rules with email and webhook notifications',
+    'Unlimited projects and every connector',
+    'A daily or weekly “what changed” email',
+    'Unusual-change detection, no thresholds needed',
+    'Alerts to email, Slack, Discord, Telegram, or webhook',
+    'A public status page for each project',
+    '90 days of history',
   ]
 
   return (
@@ -169,7 +174,8 @@ export default function Pricing() {
             </div>
             <div className="min-w-0">
               <p className="max-w-md text-body-sm leading-relaxed text-ink-muted">
-                One price per account, not per seat. Same product, higher limits, priority support.
+                One price per account, not per seat. Fresher data (every 5 minutes), a year of history,
+                your digest in chat, and public pages that show your numbers without our badge.
               </p>
               {error && <p role="alert" className="mt-4 font-inter text-sm text-coral-emphasis">{error}</p>}
               <div className="glass mt-5 overflow-hidden rounded-cards border border-line">
@@ -205,7 +211,7 @@ export default function Pricing() {
             <div>
               <p className="font-inter text-caption font-semibold uppercase text-ink-muted">Plan details</p>
               <h2 className="mt-2 font-inter text-heading-sm font-semibold">Free vs Pro</h2>
-              <p className="mt-2 text-body-sm leading-relaxed text-ink-muted">Early users keep a free tier that covers small portfolios. No surprises.</p>
+              <p className="mt-2 text-body-sm leading-relaxed text-ink-muted">Until paid plans open, every account gets the Pro column for free. Self-hosted copies have no limits at all.</p>
             </div>
             <div className="overflow-x-auto text-left">
               <table className="w-full min-w-[420px] border-collapse font-inter text-sm">

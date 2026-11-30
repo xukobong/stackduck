@@ -10,6 +10,8 @@ import { User } from '../entities/user.entity';
 import { buildDigest, digestSubject, renderDigestHtml, renderDigestText, type Digest, type DigestPeriod } from './digest';
 import { InsightsService } from './insights.service';
 import { digestPrefs, isDigestDue } from './schedule';
+import { PlanService } from '../billing/plan.service';
+import { sendChat, type ChatChannel } from '../alerts/channels';
 
 @Injectable()
 export class DigestService {
@@ -23,7 +25,20 @@ export class DigestService {
     private readonly insights: InsightsService,
     private readonly mailer: MailerService,
     private readonly config: ConfigService,
+    private readonly plans: PlanService,
   ) {}
+
+  /** The saved chat destination, if the user's plan includes chat digests. */
+  async chatDestination(user: User): Promise<{ channel: ChatChannel; target: string } | null> {
+    const chat = (user.prefs ?? {})['digestChat'] as { channel: ChatChannel; target: string } | undefined;
+    if (!chat) return null;
+    return (await this.plans.limitsFor(user.id)).chatDigest ? chat : null;
+  }
+
+  async sendChatDigest(chat: { channel: ChatChannel; target: string }, d: Digest): Promise<void> {
+    const text = `${d.period === 'daily' ? '🦆 Stackduck daily' : '🦆 Stackduck weekly'}\n${renderDigestText(d, this.appUrl())}`;
+    await sendChat(chat.channel, chat.target, text, this.config.get<string>('TELEGRAM_BOT_TOKEN')?.trim() || undefined);
+  }
 
   private appUrl(): string {
     return (this.config.get<string>('PUBLIC_APP_URL') ?? '').trim().replace(/\/+$/, '');
@@ -52,19 +67,33 @@ export class DigestService {
     return { subject: digestSubject(d), html: renderDigestHtml(d, appUrl), text: renderDigestText(d, appUrl) };
   }
 
+  /**
+   * Email (if the account has an address) plus chat (Pro, if configured).
+   * Throws only when every configured destination failed.
+   */
   async sendTo(user: User, period: DigestPeriod, now = new Date()): Promise<Digest | null> {
-    if (!user.email) return null;
+    const chat = await this.chatDestination(user);
+    if (!user.email && !chat) return null;
     const digest = await this.buildFor(user.id, period, now);
-    // Nothing to say to someone with no projects at all — don't email them noise.
+    // Nothing to say to someone with no projects at all — don't send them noise.
     if (digest.counts.projects === 0) return null;
-    const { subject, html, text } = this.render(digest);
-    await this.mailer.send(user.email, subject, html, text);
+    const errors: string[] = [];
+    let delivered = 0;
+    if (user.email) {
+      const { subject, html, text } = this.render(digest);
+      try { await this.mailer.send(user.email, subject, html, text); delivered += 1; } catch (e) { errors.push((e as Error).message); }
+    }
+    if (chat) {
+      try { await this.sendChatDigest(chat, digest); delivered += 1; } catch (e) { errors.push((e as Error).message); }
+    }
+    if (!delivered) throw new Error(errors.join(' '));
+    if (errors.length) this.logger.warn(`digest for ${user.id} partly failed: ${errors.join(' ')}`);
     return digest;
   }
 
   /** Hourly sweep: sends to every user whose local digest hour is now. */
   async sendDue(now = new Date()): Promise<{ considered: number; sent: number; failed: number }> {
-    const candidates = await this.users.find({ where: { email: Not(IsNull()) } });
+    const candidates = await this.users.find();
     let sent = 0;
     let failed = 0;
     for (const user of candidates) {
