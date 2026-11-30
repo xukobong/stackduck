@@ -42,6 +42,6 @@ Content-Type: application/json
 
 The new backend issues its own JWT access tokens (with rotating refresh tokens); the live Firebase backend still expects a Firebase ID token. Both derive the owning account from the token, never from the request body.
 
-Provider values are `sentry`, `github-actions`, `posthog`, `betterstack`, and `vercel`. The request fields correspond to the setup table, with `token` required for all five. Successful responses include the connector and inline health check. A failed health check still saves the connector, marked `error`, and responds `200` with `healthCheck.ok: false` and the reason in `healthCheck.detail`, so the form can show what to fix. Correct the credentials and submit again to replace them.
+Provider values are `sentry`, `github-actions`, `posthog`, `betterstack`, and `vercel`. The request fields correspond to the setup table, with `token` required for all five. Successful responses include the connector and inline health check. A failed health check still saves the connector, marked `error`, and responds `201` with `healthCheck.ok: false` and the reason in `healthCheck.detail`, so the form can show what to fix. Correct the credentials and submit again to replace them.
 
 Manual health checks use `POST /v1/projects/:projectId/connectors/:connectorId/healthcheck`. On the Firebase backend metrics land in daily bucket documents; on the NestJS backend they are individual rows in a TimescaleDB hypertable rolled up on read with `time_bucket()` ([D30](DECISIONS.md)). Either way they feed the same charts and alert rules.

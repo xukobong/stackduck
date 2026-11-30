@@ -98,6 +98,7 @@ From the repository root, verify the frontend with:
 
 ```sh
 npm run lint
+npm test          # component and logic tests (Vitest + Testing Library)
 npm run build
 npm --prefix backend run build
 ```
