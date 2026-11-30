@@ -275,7 +275,7 @@ npm run dev   # the whole UI against your local API`}</Code>
             (backed by Postgres/TimescaleDB — see <code>backend/RAILWAY.md</code> for
             hosting). The API contract lives in <code>docs/archive/API_CONTRACT.md</code> (historical
             Firebase notes plus the cutover deltas) and every
-            open question gets logged in <code>DECISIONS.md</code>.
+            open question gets logged in <code>docs/DECISIONS.md</code>.
           </p>
           <p>
             Bugs and ideas belong in{' '}

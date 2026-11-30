@@ -66,7 +66,7 @@ interface NormalizedEvent {
 
 ## 3. Time-Series Storage (Bucketed Documents)
 
-> **Partially superseded (2026-09-25, [D30](../DECISIONS.md)).** On the new
+> **Partially superseded (2026-09-25, [D30](DECISIONS.md)).** On the new
 > NestJS backend this section's daily-bucket documents are gone: individual points
 > go into a TimescaleDB hypertable (`metric_points`) and rollups are computed on
 > read with `time_bucket()`. That removes the `projectId_metricType_key_date`

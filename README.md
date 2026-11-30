@@ -112,12 +112,12 @@ The steps for standing up the NestJS API are in [backend/RAILWAY.md](backend/RAI
 - [Backend API](backend/README.md): the NestJS + PostgreSQL/TimescaleDB service — setup, endpoints, smoke tests
 - [Railway deployment](backend/RAILWAY.md): TimescaleDB template, environment variables, OAuth callback setup
 - [API contract](docs/archive/API_CONTRACT.md): Cloud Functions endpoints and payloads (historical — predates the pivot)
-- [Connector reference](CONNECTORS.md): supported integrations, permissions, and reported metrics
-- [Project detail specification](PROJECT_DETAIL_SPEC.md): active project experience
-- [Decision log](DECISIONS.md): product and implementation decisions, including the backend pivot
+- [Connector reference](docs/CONNECTORS.md): supported integrations, permissions, and reported metrics
+- [Project detail specification](docs/PROJECT_DETAIL_SPEC.md): active project experience
+- [Decision log](docs/DECISIONS.md): product and implementation decisions, including the backend pivot
 - [Design specifications](docs/): PRD, data model, alerting model, and connector specs
 - [Security plan](docs/stackduck-security-plan.md): what has to be owned deliberately now that managed Firebase services are gone
-- [Dark mode notes](DARK_MODE.md): theme behavior
+- [Dark mode notes](docs/DARK_MODE.md): theme behavior
 - [License](LICENSE)
 
 ## Contributing

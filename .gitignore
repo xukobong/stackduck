@@ -28,3 +28,6 @@ shots/cprofile*/
 shots/profile*/
 shots/profiles/
 **/chrome-profile*/
+
+# Generated brand/social exports — rebuild with npm run brand:* (see docs/design/README.md)
+output/

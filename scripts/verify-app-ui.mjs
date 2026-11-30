@@ -30,7 +30,7 @@ async function theme(name) {
  await page.waitForSelector('[role="menuitemradio"]')
  await page.evaluate(name => [...document.querySelectorAll('[role="menuitemradio"]')].find(element => element.textContent.trim().startsWith(name)).click(),name)
 }
-const routes = ['/about','/docs','/docs/connect','/docs/connect/firebase','/docs/connect/stripe','/docs/connect/supabase','/docs/connect/webhook','/pricing','/support','/feedback','/changelog','/license','/privacy','/terms','/security','/no-such-page','/signin','/auth/callback','/logo-studies']
+const routes = ['/about','/docs','/docs/connect','/docs/connect/firebase','/docs/connect/stripe','/docs/connect/supabase','/docs/connect/webhook','/pricing','/support','/feedback','/changelog','/license','/privacy','/terms','/security','/no-such-page','/signin','/auth/callback']
 try {
  await page.setViewport({width:1440,height:1000})
  await go('/')

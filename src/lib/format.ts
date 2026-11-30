@@ -2,7 +2,7 @@ import { CHANNEL_META, displayTarget } from './alertChannels'
 import type { AlertRule, ConnectorStatus } from '../types'
 
 /**
- * Plain-language presentation layer (PLAIN_LANGUAGE_AUDIT.md).
+ * Plain-language presentation layer (docs/PLAIN_LANGUAGE_AUDIT.md).
  * Technical enum names stay in storage/API; every rendered string goes
  * through these helpers so a non-developer never meets an enum.
  */

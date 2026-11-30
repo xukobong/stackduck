@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "tsc && vite build && node scripts/generate-seo.mjs",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "brand:kit": "node scripts/export-brand-kit.mjs",
+    "brand:social": "node scripts/export-coming-soon-kit.mjs",
+    "brand:app": "node scripts/export-app-brand.mjs"
   },
   "dependencies": {
     "@fontsource/open-runde": "^5.3.0",
     "@radix-ui/react-slot": "^1.4.0",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "figma-squircle": "^1.1.0",
     "lucide-react": "^1.52.0",
@@ -26,7 +28,6 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
-    "@types/flubber": "^0.4.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",

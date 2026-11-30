@@ -44,7 +44,6 @@ export default function SeoMetadata() {
           : pathname.startsWith('/projects/') ? 'Project dashboard | Stackduck'
             : pathname === '/billing/success' ? 'Billing | Stackduck'
               : pathname.startsWith('/auth/') ? 'Authentication | Stackduck'
-                : pathname === '/logo-studies' ? 'Logo studies | Stackduck'
                   : 'Page not found | Stackduck'
     const title = page?.title ?? privateTitle
     const description = page?.description ?? DEFAULT_DESCRIPTION

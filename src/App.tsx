@@ -30,11 +30,10 @@ import NotFound from './pages/NotFound'
 import PublicStatus from './pages/PublicStatus'
 import UserMenu from './components/UserMenu'
 import ThemeSwitcher from './components/ThemeSwitcher'
-import LogoStudies from './pages/LogoStudies'
 import SeoMetadata from './components/SeoMetadata'
 import { LayoutDashboard } from 'lucide-react'
 
-const MARKETING_PATHS = ['/', '/about', '/docs', '/pricing', '/support', '/feedback', '/changelog', '/license', '/privacy', '/terms', '/security', '/logo-studies']
+const MARKETING_PATHS = ['/', '/about', '/docs', '/pricing', '/support', '/feedback', '/changelog', '/license', '/privacy', '/terms', '/security']
 
 /** Marketing + docs pages own their chrome — match exact or nested paths. */
 function isMarketing(pathname: string): boolean {
@@ -148,7 +147,6 @@ export default function App() {
           <Routes>
             <Route path="/signin" element={<SignIn />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/logo-studies" element={<LogoStudies />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/about" element={<About />} />

@@ -33,6 +33,7 @@ export class WebhookGuard implements CanActivate {
       body: Buffer;
       webhook?: { connector: Connector; projectId: string };
     }>();
+    // x-proxibay-signature: pre-rename header, still sent by older integrations.
     const signature = req.headers['x-stackduck-signature'] ?? req.headers['x-proxibay-signature'] ?? '';
     const timestamp = req.headers['x-stackduck-timestamp'];
     if (!signature || !Buffer.isBuffer(req.body)) {

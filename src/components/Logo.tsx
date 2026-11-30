@@ -41,10 +41,6 @@ export function StackduckLockup({
   )
 }
 
-/** Aliases for backwards-compatibility */
-export const ProxibayMark = StackduckMark
-export const ProxibayLockup = StackduckLockup
-
 /** Default export kept for existing call sites (App, SiteNav, SiteFooter). */
 export default function Logo({ dark = false }: { dark?: boolean }) {
   return <StackduckLockup dark={dark} />

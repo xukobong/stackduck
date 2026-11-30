@@ -86,7 +86,7 @@
 }
 
 /* Semantic theme tier — flips under [data-theme="dark"] (values in :root and
-   html[data-theme="dark"] below; derivation + contrast checks: DARK_MODE.md).
+   html[data-theme="dark"] below; derivation + contrast checks: docs/DARK_MODE.md).
    Components reference THESE; the palette tokens above stay fixed. */
 @theme inline {
   --color-canvas: var(--theme-canvas);
@@ -164,7 +164,7 @@
 }
 
 /* Dark theme — derived from the existing Inkwell Navy feature card
-   (rationale + contrast checks: DARK_MODE.md). */
+   (rationale + contrast checks: docs/DARK_MODE.md). */
 html[data-theme="dark"] {
   color-scheme: dark;
   --theme-canvas: #0d1122;        /* Midnight Navy — deeper than Inkwell, not #000 */

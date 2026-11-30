@@ -50,4 +50,4 @@ oversight.
 - Dependencies: Dependabot updates plus `npm audit` in CI.
 
 See `docs/stackduck-security-plan.md` for the full plan, and
-`INCIDENT_RESPONSE.md` for what happens if something goes wrong.
+`docs/INCIDENT_RESPONSE.md` for what happens if something goes wrong.

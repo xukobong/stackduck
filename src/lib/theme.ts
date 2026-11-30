@@ -13,6 +13,7 @@ const STORAGE_KEY = 'stackduck-theme'
 
 export function readThemeChoice(): ThemeChoice {
   try {
+    // 'proxibay-theme': pre-rename key, kept so returning visitors keep their theme.
     const v = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('proxibay-theme')
     if (v === 'light' || v === 'dark' || v === 'system') return v
   } catch {
