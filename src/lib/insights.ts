@@ -12,6 +12,15 @@ export function anomalyText(a: Pick<MetricAnomaly, 'key' | 'kind' | 'pct' | 'val
   return `${label} ${a.kind === 'spike' ? 'jumped' : 'dropped'} ${p >= 10 ? Math.round(p) : p}% vs usual (${nf.format(a.value ?? 0)}, typically ~${nf.format(a.baseline)})`
 }
 
+/** Table-sized version: "Error events 4× usual", "Signups −31%", "Revenue stopped reporting". */
+export function anomalyShort(a: Pick<MetricAnomaly, 'key' | 'kind' | 'pct' | 'value' | 'baseline'>): string {
+  const label = humanKeyLabel(a.key).replace(/\s+24h$/i, '')
+  if (a.kind === 'silent') return `${label} stopped reporting`
+  if (a.kind === 'spike' && a.baseline > 0 && (a.value ?? 0) / a.baseline >= 3) return `${label} ${Math.round((a.value ?? 0) / a.baseline)}× usual`
+  const p = Math.round(Math.abs(a.pct ?? 0))
+  return `${label} ${a.kind === 'spike' ? '+' : '−'}${p}%`
+}
+
 /** Bad-news anomalies first, then good news. */
 export function rankedAnomalies(entry: Pick<ProjectListEntry, 'anomalies'>): MetricAnomaly[] {
   return [...(entry.anomalies ?? [])].sort((a, b) => Number(b.bad) - Number(a.bad))

@@ -9,7 +9,11 @@ export interface ProjectListEntry {
   trends?: MetricTrend[]
   /** Unusual moves detected against each metric's own history. */
   anomalies?: MetricAnomaly[]
+  /** Last 30 UTC days, oldest first: data arrived, an alert was breaching, or nothing arrived. */
+  history?: DayState[]
 }
+
+export type DayState = 'ok' | 'alert' | 'none'
 
 export type Polarity = 'higher_is_better' | 'higher_is_worse'
 

@@ -32,6 +32,8 @@ import UserMenu from './components/UserMenu'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import SeoMetadata from './components/SeoMetadata'
 import { LayoutDashboard } from 'lucide-react'
+import AppSidebar from './components/portfolio/AppSidebar'
+import { PortfolioProvider } from './lib/portfolio'
 
 const MARKETING_PATHS = ['/', '/about', '/docs', '/pricing', '/support', '/feedback', '/changelog', '/license', '/privacy', '/terms', '/security']
 
@@ -45,7 +47,7 @@ function Header({ user }: { user: BackendUser | null }) {
   // Marketing pages bring their own nav — app chrome stays off them.
   if (isMarketing(pathname) || pathname === '/signin' || pathname === '/auth/callback') return null
   return (
-    <header className="glass-nav sticky top-0 z-40 border-b border-line">
+    <header className={`glass-nav sticky top-0 z-40 border-b border-line ${user ? 'lg:hidden' : ''}`}>
       <div className="mx-auto flex max-w-[var(--page-max-width)] items-center justify-between gap-4 px-5 py-3 sm:px-6">
         <Logo />
         {user && (
@@ -107,7 +109,7 @@ function RouteFocus() {
   return null
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ user, children }: { user: BackendUser | null; children: React.ReactNode }) {
   const { pathname } = useLocation()
   if (pathname === '/signin' || pathname === '/auth/callback') {
     return <PageFade routeKey={pathname}>{children}</PageFade>
@@ -116,10 +118,20 @@ function Shell({ children }: { children: React.ReactNode }) {
   if (isMarketing(pathname)) {
     return <PageFade routeKey={pathname}>{children}</PageFade>
   }
-  return (
-    <main id="main-content" className="mx-auto max-w-[var(--page-max-width)] px-5 pb-20 sm:px-6">
+  const main = (
+    <main id="main-content" className="mx-auto w-full max-w-[var(--page-max-width)] px-5 pb-20 sm:px-6 lg:px-10">
       <PageFade routeKey={pathname}>{children}</PageFade>
     </main>
+  )
+  if (!user) return main
+  // Signed in: one shared project list feeds the sidebar and the Today screen.
+  return (
+    <PortfolioProvider>
+      <div className="lg:flex">
+        <AppSidebar user={user} />
+        <div className="min-w-0 flex-1">{main}</div>
+      </div>
+    </PortfolioProvider>
   )
 }
 
@@ -143,7 +155,7 @@ export default function App() {
       <a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); const main = document.querySelector<HTMLElement>('main'); main?.setAttribute('tabindex', '-1'); main?.focus(); main?.scrollIntoView() }}>Skip to content</a>
       <div className="min-h-screen bg-canvas font-inter text-ink">
         <Header user={user ?? null} />
-        <Shell>
+        <Shell user={user ?? null}>
           <Routes>
             <Route path="/signin" element={<SignIn />} />
             <Route path="/auth/callback" element={<AuthCallback />} />

@@ -1,3 +1,4 @@
+import { dailyHistory } from '../src/insights/history';
 import { buildDigest, renderDigestHtml, renderDigestText, type DigestProjectInput } from '../src/insights/digest';
 import { digestPrefs, isDigestDue, localClock } from '../src/insights/schedule';
 import { buildKeyTrend, dailyValues, dayRange, detectAnomaly, pctChange, polarity, weekOverWeek, type DayRow } from '../src/insights/trends';
@@ -172,5 +173,22 @@ describe('shared display labels', () => {
     if (!fs.existsSync(web)) return; // backend-only checkout (e.g. Docker build context)
     const api = path.resolve(__dirname, '../src/insights/metric-labels.json');
     expect(JSON.parse(fs.readFileSync(api, 'utf8'))).toEqual(JSON.parse(fs.readFileSync(web, 'utf8')));
+  });
+});
+
+describe('dailyHistory', () => {
+  it('marks data days, breach days, and silent days, oldest first', () => {
+    const days = dailyHistory(
+      new Set(['2026-11-28', '2026-11-29', '2026-11-30']),
+      [{ firedAt: new Date('2026-11-29T22:00:00Z'), resolvedAt: new Date('2026-11-29T23:00:00Z') }],
+      NOW,
+      4,
+    );
+    expect(days).toEqual(['none', 'ok', 'alert', 'ok']);
+  });
+
+  it('keeps an unresolved breach on every day since it fired', () => {
+    const days = dailyHistory(new Set(), [{ firedAt: new Date('2026-11-29T05:00:00Z'), resolvedAt: null }], NOW, 3);
+    expect(days).toEqual(['none', 'alert', 'alert']);
   });
 });

@@ -137,18 +137,19 @@ describe('monitoring regressions', () => {
 
   it('builds the portfolio with the same number of queries for 1 or 50 projects', async () => {
     const projects = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}`, ownerId: 'owner' }));
-    const calls = { connectors: 0, rules: 0, latest: 0, trends: 0 };
+    const calls = { connectors: 0, rules: 0, latest: 0, trends: 0, days: 0, firings: 0 };
     const service = new ProjectsService(
       { find: async () => projects } as any,
       { find: async () => { calls.connectors += 1; return []; } } as any,
-      {} as any,
+      { query: async () => { calls.days += 1; return []; } } as any,
       { find: async () => { calls.rules += 1; return []; } } as any,
+      { find: async () => { calls.firings += 1; return []; } } as any,
       { latestPerKeyForProjects: async () => { calls.latest += 1; return new Map(); } } as any,
       { trendsForProjects: async () => { calls.trends += 1; return new Map(); } } as any,
       {} as any, {} as any,
     );
     expect(await service.list('owner')).toHaveLength(50);
-    expect(calls).toEqual({ connectors: 1, rules: 1, latest: 1, trends: 1 });
+    expect(calls).toEqual({ connectors: 1, rules: 1, latest: 1, trends: 1, days: 1, firings: 1 });
   });
 
   it('reports current breached rules as red in both project endpoints', async () => {
@@ -156,8 +157,9 @@ describe('monitoring regressions', () => {
     const service = new ProjectsService(
       { find: async () => [project] } as any,
       { find: async () => [{ projectId: 'project', status: 'connected' }] } as any,
-      {} as any,
+      { query: async () => [] } as any,
       { find: async () => [{ projectId: 'project' }] } as any,
+      { find: async () => [] } as any,
       { latestPerKeyForProjects: async () => new Map() } as any,
       { trendsForProjects: async () => new Map() } as any,
       {} as any, {} as any,

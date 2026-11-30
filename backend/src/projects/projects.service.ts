@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Not, Repository } from 'typeorm';
+import { In, IsNull, MoreThanOrEqual, Not, Repository } from 'typeorm';
 import { AuditService } from '../common/audit.service';
 import { err } from '../common/errors';
 import { projectHomeStatus } from '../common/types';
+import { AlertFiring } from '../entities/alert-firing.entity';
 import { AlertRule } from '../entities/alert-rule.entity';
 import { Connector } from '../entities/connector.entity';
 import { MetricPoint } from '../entities/metric-point.entity';
 import { Project } from '../entities/project.entity';
 import { InsightsService } from '../insights/insights.service';
 import type { KeyTrend } from '../insights/trends';
+import { HISTORY_DAYS, dailyHistory } from '../insights/history';
 import { MetricsService } from '../metrics/metrics.service';
 import { suggestConnectors } from './suggestions';
 import { SuggestionsService } from './suggestions.service';
@@ -29,6 +31,7 @@ export class ProjectsService {
     @InjectRepository(Connector) private readonly connectors: Repository<Connector>,
     @InjectRepository(MetricPoint) private readonly points: Repository<MetricPoint>,
     @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
+    @InjectRepository(AlertFiring) private readonly firings: Repository<AlertFiring>,
     private readonly metrics: MetricsService,
     private readonly insights: InsightsService,
     private readonly audit: AuditService,
@@ -47,17 +50,35 @@ export class ProjectsService {
 
   /**
    * Portfolio summaries — status, key metrics, sparklines, anomalies — for any
-   * number of projects in four queries, not four per project.
+   * number of projects in six queries, not six per project.
    */
-  async summaries(projects: Project[]) {
+  async summaries(projects: Project[], now = new Date()) {
     const ids = projects.map((p) => p.id);
     if (!ids.length) return [];
-    const [conns, breached, latest, trends] = await Promise.all([
+    const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - (HISTORY_DAYS - 1) * 86_400_000);
+    const [conns, breached, latest, trends, dataDays, firings] = await Promise.all([
       this.connectors.find({ where: { projectId: In(ids) }, select: ['projectId', 'status'] }),
       this.rules.find({ where: { projectId: In(ids), status: 'active', triggeredAt: Not(IsNull()) }, select: ['projectId'] }),
       this.metrics.latestPerKeyForProjects(ids, 10),
-      this.insights.trendsForProjects(ids),
+      this.insights.trendsForProjects(ids, now),
+      this.points.query(
+        `SELECT DISTINCT project_id AS "projectId", to_char(date_trunc('day', "timestamp" AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS "day"
+           FROM metric_points WHERE project_id = ANY($1::uuid[]) AND "timestamp" >= $2`,
+        [ids, from.toISOString()],
+      ) as Promise<Array<{ projectId: string; day: string }>>,
+      this.firings.find({
+        where: [
+          { projectId: In(ids), resolvedAt: IsNull() },
+          { projectId: In(ids), resolvedAt: MoreThanOrEqual(from) },
+        ],
+        select: ['projectId', 'firedAt', 'resolvedAt'],
+      }),
     ]);
+    const daysFor = new Map<string, Set<string>>();
+    for (const r of dataDays) {
+      if (!daysFor.has(r.projectId)) daysFor.set(r.projectId, new Set());
+      daysFor.get(r.projectId)!.add(r.day);
+    }
     const breachedIds = new Set(breached.map((r) => r.projectId));
     return projects.map((project) => {
       const connectorStatuses = conns.filter((c) => c.projectId === project.id).map((c) => c.status);
@@ -73,6 +94,7 @@ export class ProjectsService {
         homeStatus: projectHomeStatus({ hasTriggeredUnresolvedAlert: breachedIds.has(project.id), connectorStatuses }),
         trends: keyMetrics.map(trendFor).filter((t): t is KeyTrend => !!t).map(cardTrend),
         anomalies: projectTrends.filter((t) => t.anomaly).map((t) => ({ metricType: t.metricType, key: t.key, ...t.anomaly! })),
+        history: dailyHistory(daysFor.get(project.id) ?? new Set(), firings.filter((f) => f.projectId === project.id), now),
       };
     });
   }

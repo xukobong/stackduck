@@ -160,7 +160,10 @@ integration('real monitoring API and migrations', () => {
     await ingest([{ metricType: 'error_metrics', key: 'failed_workflow_runs_24h', value: 9 }]);
     expect((await service.evaluateAll()).triggered).toBe(1);
     expect(received).toEqual([expect.objectContaining({ value: 9 })]);
-    expect((await request('/v1/projects')).body.projects[0].homeStatus).toBe('red');
+    const breaching = (await request('/v1/projects')).body.projects[0];
+    expect(breaching.homeStatus).toBe('red');
+    expect(breaching.history).toHaveLength(30);
+    expect(breaching.history[29]).toBe('alert');
     expect((await service.evaluateAll()).triggered).toBe(0);
     expect(received).toHaveLength(1);
 

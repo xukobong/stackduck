@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, Plus, Search, Upload } from 'lucide-react'
 import { api, ApiError, loadErrorMessage } from '../lib/api'
+import { lastSampleAt, usePortfolio } from '../lib/portfolio'
+import ProjectsTable from '../components/portfolio/ProjectsTable'
+import FocusChart, { pickFocus } from '../components/portfolio/FocusChart'
 import { useAuthUser } from '../lib/useAuthUser'
 import ActionMenu from '../components/ActionMenu'
-import ProjectCard from '../components/ProjectCard'
 import {
   authForImport,
   consumeImportPrompt,
@@ -18,6 +20,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Toast, { useToast } from '../components/Toast'
 import DigestPanel from '../components/DigestPanel'
 import { attentionRank, needsAttention, projectHealth } from '../lib/insights'
+import { freshness } from '../lib/metricPresentation'
 import { loadUserPrefs, type UserPrefs } from '../lib/prefs'
 import type { ProjectListEntry } from '../lib/contracts'
 
@@ -58,11 +61,24 @@ function OnboardingStep(props: {
  * Portfolio Home View (per spec): card grid, status color logic, search/filter,
  * empty state. No inline card actions — click through to detail.
  */
+type View = 'all' | 'attention' | 'healthy' | 'unconnected' | 'archived'
+
+const VIEWS: Array<{ id: View; label: string; match: (e: ProjectListEntry) => boolean }> = [
+  { id: 'all', label: 'All', match: (e) => e.project.status !== 'archived' },
+  { id: 'attention', label: 'Needs you', match: (e) => e.project.status !== 'archived' && needsAttention(e) },
+  { id: 'healthy', label: 'Healthy', match: (e) => e.project.status !== 'archived' && projectHealth(e).tone === 'green' && !needsAttention(e) },
+  { id: 'unconnected', label: 'Not connected', match: (e) => e.project.status !== 'archived' && e.connectorStatuses.length === 0 },
+  { id: 'archived', label: 'Archived', match: (e) => e.project.status === 'archived' },
+]
+
+/**
+ * Today: what changed since yesterday, the one chart worth a look, and every
+ * project in a table sorted by what needs you.
+ */
 export default function PortfolioHome() {
-  const [entries, setEntries] = useState<ProjectListEntry[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { entries, error, reload, setEntries } = usePortfolio()
   const [query, setQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused' | 'archived'>('all')
+  const [view, setView] = useState<View>('all')
   const [attempt, setAttempt] = useState(0)
   const [sort, setSort] = useState<UserPrefs['portfolioSort']>('attention')
   useEffect(() => { void loadUserPrefs().then((p) => setSort(p.portfolioSort)) }, [])
@@ -149,33 +165,34 @@ export default function PortfolioHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openImporter])
 
-  useEffect(() => {
-    setEntries(null)
-    setError(null)
-    let cancelled = false
-    api<{ projects: ProjectListEntry[] }>('/v1/projects')
-      .then((r) => { if (!cancelled) setEntries(r.projects) })
-      .catch((e) => { if (!cancelled) setError(loadErrorMessage('your portfolio', e)) })
-    return () => { cancelled = true }
-  }, [attempt])
+  const counts = useMemo(() => Object.fromEntries(VIEWS.map((v) => [v.id, entries?.filter(v.match).length ?? 0])) as Record<View, number>, [entries])
 
   const filtered = useMemo(() => {
     if (!entries) return []
+    const match = VIEWS.find((v) => v.id === view)!.match
     const q = query.trim().toLowerCase()
     const list = entries.filter((e) => {
-      if (statusFilter !== 'all' && e.project.status !== statusFilter) return false
+      if (!match(e)) return false
       if (!q) return true
       const tags = (e.project.stackTags ?? []).join(' ').toLowerCase()
-      return e.project.name.toLowerCase().includes(q) || tags.includes(q) || e.project.status.includes(q)
+      return e.project.name.toLowerCase().includes(q) || tags.includes(q)
     })
     // Server order is most-recently-updated; re-sort for the other modes.
     if (sort === 'name') list.sort((a, b) => a.project.name.localeCompare(b.project.name))
-    else if (sort === 'attention') list.sort((a, b) => attentionRank(a) - attentionRank(b))
+    else if (sort === 'attention') list.sort((a, b) => attentionRank(a) - attentionRank(b) || a.project.name.localeCompare(b.project.name))
     return list
-  }, [entries, query, statusFilter, sort])
+  }, [entries, query, view, sort])
 
-  const healthyCount = entries?.filter((e) => projectHealth(e).tone === 'green').length ?? 0
-  const attentionCount = entries?.filter(needsAttention).length ?? 0
+  const focus = useMemo(() => (entries ? pickFocus(entries) : null), [entries])
+  const live = entries?.filter((e) => e.project.status !== 'archived') ?? []
+  const reporting = live.filter((e) => e.keyMetrics.length > 0).length
+  const newest = live.map(lastSampleAt).filter(Boolean).sort().slice(-1)[0]
+  const today = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+
+  function refresh() {
+    reload()
+    setAttempt((a) => a + 1)
+  }
 
   // Guided first run: shown until all three steps are done (or dismissed).
   // Returning users with live projects never see it.
@@ -203,12 +220,14 @@ export default function PortfolioHome() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Workspace</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-ink">Portfolio</h1>
-          <p className="mt-1 font-inter text-sm text-ink-muted">Health, usage, and revenue for every project you run</p>
+        <div className="min-w-0">
+          <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-ink">Today</h1>
+          <p className="mt-1 font-mono text-xs text-ink-muted">
+            {today}
+            {entries && live.length > 0 && <> · {newest ? `last data ${freshness(newest).toLowerCase()}` : 'no data yet'} · {reporting} of {live.length} projects reporting</>}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <ActionMenu label="Import projects" actions={[{ label: "Import from GitHub", onSelect: () => void openImporter("github") }, { label: "Import from Google Cloud", onSelect: () => void openImporter("google") }]}><Upload size={16} aria-hidden="true" />Import</ActionMenu>
@@ -219,64 +238,20 @@ export default function PortfolioHome() {
         </div>
       </div>
 
-      <div className="portfolio-stats mt-7 grid grid-cols-3 divide-x divide-line border-y border-line py-4">
-        <div className="px-3 first:pl-0"><p className="font-display text-2xl font-semibold">{entries?.length ?? '—'}</p><p className="mt-1 text-xs text-ink-muted">Projects</p></div>
-        <div className="px-4 sm:px-6"><p className="flex items-center gap-2 font-display text-2xl font-semibold"><span className="status-dot status-green" />{entries ? healthyCount : '—'}</p><p className="mt-1 text-xs text-ink-muted">Healthy</p></div>
-        <div className="px-4 sm:px-6"><p className="flex items-center gap-2 font-display text-2xl font-semibold"><span className="status-dot status-amber" />{entries ? attentionCount : '—'}</p><p className="mt-1 text-xs text-ink-muted">Need attention</p></div>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <label className="relative w-full max-w-sm">
-        <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-muted" />
-        <input
-          aria-label="Search projects"
-          className="input pl-10"
-          placeholder="Search projects"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        </label>
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-sm text-ink-muted">
-          Sort
-          <select className="input w-auto py-2" value={sort} onChange={(e) => setSort(e.target.value as UserPrefs['portfolioSort'])}>
-            <option value="attention">Needs attention first</option>
-            <option value="updated">Recently updated</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
-        <div role="group" aria-label="Filter projects by status" className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-inset p-1">
-          {(['all', 'active', 'paused', 'archived'] as const).map((status) => (
-            <button key={status} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(status)} className={`whitespace-nowrap rounded-md px-3 py-2 font-inter text-sm font-medium transition-colors ${statusFilter === status ? 'bg-surface text-ink' : 'text-ink-muted hover:text-ink'}`}>
-              {status === 'all' ? 'All' : status[0].toUpperCase() + status.slice(1)}
-            </button>
-          ))}
-        </div>
-        </div>
-      </div>
-
       {error && (
         <div className="card mt-6 text-center">
           <p className="font-inter text-base font-semibold">Couldn’t load your portfolio</p>
           <p className="mt-1 font-inter text-sm text-ink-muted">{error}</p>
-          <button className="btn-primary mt-4" onClick={() => setAttempt((a) => a + 1)}>
+          <button className="btn-primary mt-4" onClick={refresh}>
             Try again
           </button>
         </div>
       )}
 
       {entries === null && !error && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading projects">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="card project-card flex flex-col gap-3">
-              <div className="skeleton h-6 w-2/3" />
-              <div className="flex gap-2">
-                <div className="skeleton h-6 w-16" />
-                <div className="skeleton h-6 w-16" />
-              </div>
-              <div className="skeleton h-10 w-full" />
-              <div className="skeleton h-4 w-1/2" />
-            </div>
-          ))}
+        <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface" aria-label="Loading projects">
+          <div className="skeleton m-6 h-24" />
+          {[0, 1, 2, 3].map((i) => <div key={i} className="flex gap-6 border-t border-line px-5 py-4"><div className="skeleton h-5 w-40" /><div className="skeleton h-5 w-28" /><div className="skeleton h-5 flex-1" /></div>)}
         </div>
       )}
 
@@ -321,7 +296,7 @@ export default function PortfolioHome() {
         </div>
       )}
 
-      <DigestPanel refreshKey={attempt} />
+      <DigestPanel refreshKey={attempt} aside={focus ? <FocusChart focus={focus} /> : undefined} />
 
       {entries !== null && entries.length === 0 && !onboarding && (
         <div className="card mt-6 text-center">
@@ -333,13 +308,50 @@ export default function PortfolioHome() {
         </div>
       )}
 
-      {entries !== null && entries.length > 0 && filtered.length === 0 && (
-        <p className="card mt-6 text-sm text-ink-muted">No projects match “{query}”. <button className="text-link" onClick={() => { setQuery(''); setStatusFilter('all') }}>Clear filters</button></p>
+      {entries !== null && entries.length > 0 && (
+        <section aria-labelledby="projects-heading" className="mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+              <h2 id="projects-heading" className="text-base font-medium">Projects</h2>
+              <div role="group" aria-label="Show projects" className="flex max-w-full gap-1 overflow-x-auto">
+                {VIEWS.filter((v) => v.id !== 'archived' || counts.archived > 0).map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    aria-pressed={view === v.id}
+                    onClick={() => setView(v.id)}
+                    className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors ${view === v.id ? 'bg-inset text-ink' : 'text-ink-muted hover:text-ink'}`}
+                  >
+                    {v.label}<span className="font-mono text-xs text-ink-muted">{counts[v.id]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="relative w-56 max-w-full">
+                <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-muted" />
+                <input aria-label="Search projects" className="input py-2 pl-9 text-sm" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </label>
+              <label className="flex items-center gap-2 text-sm text-ink-muted">
+                <span className="sr-only">Sort</span>
+                <select aria-label="Sort projects" className="input w-auto py-2 text-sm" value={sort} onChange={(e) => setSort(e.target.value as UserPrefs['portfolioSort'])}>
+                  <option value="attention">Needs you first</option>
+                  <option value="updated">Recently updated</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          {filtered.length > 0
+            ? <ProjectsTable entries={filtered} onRemove={(entry) => { setRemoveError(null); setRemoveTarget(entry) }} />
+            : <p className="mt-3 rounded-2xl border border-line bg-surface px-5 py-6 text-sm text-ink-muted">{query ? <>No projects match “{query}”. </> : 'Nothing here right now. '}<button className="text-link" onClick={() => { setQuery(''); setView('all') }}>Show all projects</button></p>}
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted" aria-hidden="true">
+            <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[3px] rounded-[1px] bg-mint-pulse" />Data arrived</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[3px] rounded-[1px] bg-coral-emphasis" />Alert firing</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[3px] rounded-[1px] bg-line" />No data</span>
+          </p>
+        </section>
       )}
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map(entry => <ProjectCard key={entry.project.id} entry={entry} onRemove={() => { setRemoveError(null); setRemoveTarget(entry) }} />)}
-      </div>
 
       {picker && (
         <ImportPicker
@@ -355,7 +367,7 @@ export default function PortfolioHome() {
           onRefresh={refreshPicker}
           onImport={async (selections) => {
             await importSelected(selections)
-            setAttempt((a) => a + 1)
+            refresh()
           }}
           onClose={() => setPicker(null)}
         />
