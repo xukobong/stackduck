@@ -42,7 +42,7 @@ export default function About() {
             <div className="max-w-4xl">
               <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Why Stackduck</p>
               <h1 className="page-title">
-                Too many projects.<br /><span>Too many tabs.</span>
+                Too many projects<br /><span>Too many tabs.</span>
               </h1>
               <div className="mt-6 flex max-w-2xl flex-col gap-4 text-body leading-relaxed text-ink-secondary">
                 <p>
@@ -74,7 +74,7 @@ export default function About() {
             <div className="grid gap-8 lg:grid-cols-[minmax(220px,0.7fr)_1.3fr] lg:gap-14">
               <div>
                 <p className="font-inter text-xs font-semibold uppercase text-ink-muted">The idea</p>
-                <h2 className="mt-2 font-display text-heading-sm font-bold leading-tight">One entry. The full picture.</h2>
+                <h2 className="mt-2 font-display text-heading-sm font-bold leading-tight">One entry. The full picture</h2>
               </div>
               <div className="grid gap-px overflow-hidden rounded-cards border border-line bg-line sm:grid-cols-3">
                 {STORY_STEPS.map(({ number, Icon, title, description }) => (
@@ -96,7 +96,7 @@ export default function About() {
           <section className="grid gap-8 border-b border-line py-10 sm:py-14 lg:grid-cols-[minmax(220px,0.7fr)_1.3fr] lg:gap-14">
               <div>
                 <p className="font-inter text-xs font-semibold uppercase text-ink-muted">A note from the builder</p>
-                <h2 className="mt-2 font-display text-heading-sm font-bold leading-tight">Made for the many-things-at-once kind of builder.</h2>
+                <h2 className="mt-2 font-display text-heading-sm font-bold leading-tight">Made for the many-things-at-once kind of builder</h2>
               </div>
             <div className="flex max-w-3xl flex-col gap-4 text-body leading-relaxed text-ink-secondary">
               <p>

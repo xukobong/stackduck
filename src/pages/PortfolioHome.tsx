@@ -208,7 +208,7 @@ export default function PortfolioHome() {
         <div>
           <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Workspace</p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-ink">Portfolio</h1>
-          <p className="mt-1 font-inter text-sm text-ink-muted">A live view of every project you’re tracking — your ducklings, at a glance.</p>
+          <p className="mt-1 font-inter text-sm text-ink-muted">Health, usage, and revenue for every project you run</p>
         </div>
         <div className="flex items-center gap-2">
           <ActionMenu label="Import projects" actions={[{ label: "Import from GitHub", onSelect: () => void openImporter("github") }, { label: "Import from Google Cloud", onSelect: () => void openImporter("google") }]}><Upload size={16} aria-hidden="true" />Import</ActionMenu>
@@ -230,7 +230,7 @@ export default function PortfolioHome() {
         <input
           aria-label="Search projects"
           className="input pl-10"
-          placeholder="Search by name, stack tag, or status…"
+          placeholder="Search projects"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -256,7 +256,7 @@ export default function PortfolioHome() {
 
       {error && (
         <div className="card mt-6 text-center">
-          <p className="font-inter text-base font-semibold">Something went wrong loading your portfolio.</p>
+          <p className="font-inter text-base font-semibold">Couldn’t load your portfolio</p>
           <p className="mt-1 font-inter text-sm text-ink-muted">{error}</p>
           <button className="btn-primary mt-4" onClick={() => setAttempt((a) => a + 1)}>
             Try again
@@ -285,7 +285,7 @@ export default function PortfolioHome() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-inter text-lg font-semibold">Get set up in three steps</h2>
-              <p className="mt-1 text-sm text-ink-muted">A quick tour — most people finish in a few minutes.</p>
+              <p className="mt-1 text-sm text-ink-muted">Add a project, connect a source, and your first chart appears.</p>
             </div>
             <button
               className="rounded-lg px-2 py-1 font-inter text-sm text-ink-muted transition-colors duration-150 hover:bg-inset hover:text-ink"
@@ -305,7 +305,7 @@ export default function PortfolioHome() {
             <OnboardingStep
               done={onboarding.hasConnector}
               title="Connect a data source"
-              blurb="Link Firebase, Stripe, Supabase, or a webhook."
+              blurb="Firebase, Supabase, Stripe, Vercel, Sentry, and more — or your own backend."
               action={
                 onboarding.hasProject && !onboarding.hasConnector && onboarding.firstOpen
                   ? { to: `/projects/${onboarding.firstOpen.project.id}?tab=sources`, label: 'Connect now' }
@@ -325,7 +325,7 @@ export default function PortfolioHome() {
 
       {entries !== null && entries.length === 0 && !onboarding && (
         <div className="card mt-6 text-center">
-          <p className="text-lg font-medium text-ink">Add your first duckling 🐣</p>
+          <p className="text-lg font-medium text-ink">Add your first project</p>
           <p className="mt-1 text-sm text-ink-muted">A name is enough for now — you can connect live data right after.</p>
           <Link to="/projects/new" className="btn-primary mt-4 inline-block">
             Add project

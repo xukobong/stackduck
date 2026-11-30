@@ -25,7 +25,7 @@ export default function Landing() {
         <header className="mx-auto max-w-[var(--page-max-width)] px-6 pb-10 pt-12 text-center sm:pb-14 sm:pt-20">
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Monitoring for every project you run</p>
-            <h1 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight text-ink sm:text-6xl">All your projects.<br />One clear view.</h1>
+            <h1 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight text-ink sm:text-6xl">All your projects.<br />One clear view</h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">Track health, users, errors, and revenue across your apps. Connect the tools you already use and spend less time building dashboards.</p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <PortfolioCta />

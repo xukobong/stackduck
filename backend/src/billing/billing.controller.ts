@@ -8,7 +8,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuditService } from '../common/audit.service';
 import { err } from '../common/errors';
 import { User } from '../entities/user.entity';
-import { PlanService } from './plan.service';
+import { PLAN_LIMITS, PlanService } from './plan.service';
 
 type Period = 'monthly' | 'yearly';
 
@@ -84,6 +84,8 @@ export class BillingController {
       currency: 'USD',
       teamsNote: 'Teams/Enterprise plans are coming soon.',
       plans: this.offers().map(({ tier, period, price, offered }) => ({ tier, period, price, offered })),
+      // What each plan unlocks — the pricing page renders its comparison from this.
+      limits: PLAN_LIMITS,
     };
   }
 

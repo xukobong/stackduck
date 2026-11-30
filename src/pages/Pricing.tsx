@@ -6,7 +6,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
 import { useAuthUser } from '../lib/useAuthUser'
-import { getPlans, startCheckout, type PlanOffer } from '../lib/billing'
+import { DEFAULT_LIMITS, comparisonRows, getPlans, startCheckout, type PlanOffer } from '../lib/billing'
 
 /** Intended prices, shown until the server publishes live ones. */
 const FALLBACK_PRICES = { monthly: 9.99, yearly: 107.89 } as const
@@ -72,6 +72,7 @@ export default function Pricing() {
   const sessionUser = useAuthUser()
   const [offers, setOffers] = useState<PlanOffer[] | null>(null)
   const [teamsNote, setTeamsNote] = useState('')
+  const [limits, setLimits] = useState(DEFAULT_LIMITS)
   const [catalogueError, setCatalogueError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -85,6 +86,7 @@ export default function Pricing() {
       if (!active) return
       setOffers(r.plans)
       setTeamsNote(r.teamsNote)
+      if (r.limits) setLimits(r.limits)
     }).catch(() => { if (active) { setCatalogueError(true); setOffers([]) } })
     return () => { active = false }
   }, [attempt])
@@ -110,17 +112,7 @@ export default function Pricing() {
     }
   }
 
-  const rows: Array<{ label: string; free: string; pro: string }> = [
-    // Mirrors PLAN_LIMITS in backend/src/billing/plan.service.ts.
-    { label: 'Price', free: '$0', pro: '$9.99/mo or $107.89/yr' },
-    { label: 'Projects and connectors', free: 'Unlimited, all of them', pro: 'Unlimited, all of them' },
-    { label: 'Alerts', free: 'Email, Slack, Discord, Telegram, webhook', pro: 'Email, Slack, Discord, Telegram, webhook' },
-    { label: '“What changed” digest', free: 'Email, daily or weekly', pro: 'Email + Slack, Discord, or Telegram' },
-    { label: 'Data refresh', free: 'Every 30 minutes', pro: 'Every 5 minutes' },
-    { label: 'History', free: '90 days', pro: '1 year' },
-    { label: 'Public status page', free: 'Yes, with a Stackduck badge', pro: 'No badge, plus public metrics' },
-    { label: 'Support', free: 'Community (Issues)', pro: 'Priority' },
-  ]
+  const rows = comparisonRows(limits, { monthly: price('monthly'), yearly: price('yearly') })
 
   const freeFeatures = [
     'Unlimited projects and every connector',
@@ -140,7 +132,7 @@ export default function Pricing() {
           <div className="max-w-2xl">
             <p className="badge badge-success">Early access</p>
             <h1 className="page-title">
-              Plans for your portfolio.
+              Plans for your portfolio
             </h1>
             <p className="mt-4 max-w-xl text-body-lg leading-relaxed text-ink-secondary">
               {offers === null ? 'Checking current plan availability…' : catalogueError ? 'Plan availability is temporarily unavailable. Try again before choosing a plan.' : offers.some(plan => plan.offered) ? 'Start with a portfolio. Review the available plans below before upgrading.' : 'Monitoring is free during early access. Paid plans are not published yet.'}
@@ -154,7 +146,7 @@ export default function Pricing() {
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
               <p className="font-inter text-caption font-semibold uppercase text-ink-muted">Included today</p>
-              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Everything you need to start.</h2>
+              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Everything you need to start</h2>
             </div>
             <ul className="grid gap-x-8 gap-y-4 text-body text-ink-secondary sm:grid-cols-2">
               {freeFeatures.map((item) => (
@@ -170,7 +162,7 @@ export default function Pricing() {
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
               <p className="font-inter text-caption font-semibold uppercase text-ink-muted">When plans open</p>
-              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate.</h2>
+              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
             </div>
             <div className="min-w-0">
               <p className="max-w-md text-body-sm leading-relaxed text-ink-muted">
@@ -236,7 +228,7 @@ export default function Pricing() {
           <section className="my-10 grid gap-7 overflow-hidden rounded-cards bg-feature px-6 py-7 text-left sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1.3fr)_minmax(220px,0.7fr)] md:items-center md:gap-12">
             <div className="max-w-2xl">
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase text-mint-pulse"><UsersRound size={15} aria-hidden="true" /> Team plans</p>
-              <h2 className="mt-3 font-display text-heading-sm font-bold text-paper-white">More room to build together.</h2>
+              <h2 className="mt-3 font-display text-heading-sm font-bold text-paper-white">More room to build together</h2>
               <p className="mt-2 max-w-xl text-body-sm leading-relaxed text-paper-white/80">
                 {teamsNote || 'Teams and Enterprise plans - shared portfolios, per-seat pricing - are coming soon.'}
               </p>

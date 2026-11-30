@@ -49,7 +49,7 @@ export default function Feedback() {
         <header className="max-w-xl">
           <p className="badge bg-surface">No account required</p>
         <h1 className="page-title">
-          Help shape Stackduck.
+          Help shape Stackduck
         </h1>
         <p className="mt-4 text-body-lg leading-relaxed text-ink-secondary">
           Bugs, confusing copy, missing connectors — send it here. A human reads
@@ -69,7 +69,7 @@ export default function Feedback() {
             <div role="status" className="py-8 text-center">
               <CheckCircle2 size={32} className="mx-auto text-mint-pulse" aria-hidden="true" />
               <p className="badge badge-success">Received</p>
-              <h2 className="mt-3 font-inter text-xl font-semibold">Thanks for your feedback.</h2>
+              <h2 className="mt-3 font-inter text-xl font-semibold">Thanks for your feedback</h2>
               <p className="mt-1 font-inter text-sm text-ink-muted">
                 For anything urgent or trackable,{' '}
                 <a

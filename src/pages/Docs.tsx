@@ -51,7 +51,7 @@ export default function Docs() {
         <header className="max-w-3xl border-b border-line pb-8 sm:pb-10">
         <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Stackduck documentation</p>
         <h1 className="page-title">
-          A guide to your portfolio.
+          A guide to your portfolio
         </h1>
         <p className="mt-4 max-w-2xl text-body-lg leading-relaxed text-ink-secondary">
           Learn the monitoring workflow, connect a source, or set up your own deployment.
