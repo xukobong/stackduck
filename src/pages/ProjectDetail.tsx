@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ProjectOverview, { type MetricKey } from '../components/ProjectOverview'
 import Toast, { useToast } from '../components/Toast'
 import ProjectHeader from '../components/project/ProjectHeader'
+import ProjectSummary from '../components/project/ProjectSummary'
 import DetailsTab from '../components/project/DetailsTab'
 import SourcesTab, { connectorActivity } from '../components/project/SourcesTab'
 import AlertsTab from '../components/project/AlertsTab'
 import { api, ApiError, loadErrorMessage } from '../lib/api'
 import { connectorName } from '../lib/connectors'
-import { connectorStatus } from '../lib/format'
+import { usePortfolio } from '../lib/portfolio'
 import type { ProjectListEntry } from '../lib/contracts'
 import type { AlertRule, ConnectorInstance, Project } from '../types'
 
 const TABS = [['overview', 'Overview'], ['sources', 'Data sources'], ['alerts', 'Alerts'], ['details', 'Details']] as const
 type Tab = (typeof TABS)[number][0]
 
-function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
+function TabBar({ active, onSelect, counts }: { active: Tab; onSelect: (tab: Tab) => void; counts: Partial<Record<Tab, { text: string; alert?: boolean }>> }) {
   return (
     <div role="tablist" aria-label="Project sections" className="workspace-tabs">
       {TABS.map(([id, label], index) => (
@@ -31,22 +32,33 @@ function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => voi
             event.preventDefault()
             onSelect(TABS[next][0])
             document.getElementById(`tab-${TABS[next][0]}`)?.focus()
-          }}>{label}</button>
+          }}>{label}{counts[id] && <span className={`ml-1.5 font-mono text-xs ${counts[id]!.alert ? 'text-bad' : 'text-ink-muted'}`}>{counts[id]!.text}</span>}</button>
       ))}
     </div>
   )
 }
 
-function RecentActivity({ connectors }: { connectors: ConnectorInstance[] }) {
+/** Each source's health and when it last delivered, under the charts. */
+function SourcesList({ connectors, onSources }: { connectors: ConnectorInstance[]; onSources: () => void }) {
+  if (!connectors.length) return null
+  const tone = (c: ConnectorInstance) => (c.status === 'connected' ? 'green' : c.status === 'error' ? 'amber' : 'gray')
   return (
-    <section className="card" aria-labelledby="activity-heading">
-      <h2 id="activity-heading" className="font-inter text-lg font-semibold">Recent activity</h2>
-      <ul className="mt-2 flex flex-col gap-1 text-sm">
+    <section aria-labelledby="sources-heading" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="sources-heading" className="text-base font-medium">Sources</h2>
+        <button className="text-link inline-flex items-center gap-1 text-sm" onClick={onSources}>Manage<ArrowRight size={13} aria-hidden="true" /></button>
+      </div>
+      <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
         {connectors.map((c) => {
           const activity = connectorActivity(c)
-          return <li key={c.id} className="text-ink-muted">{connectorName(c.type)} — {connectorStatus(c.status).headline.toLowerCase()}{activity ? ` · ${activity}` : ''}</li>
+          return (
+            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3.5 text-sm last:border-b-0">
+              <span className={`status-dot status-${tone(c)} shrink-0`} aria-hidden="true" />
+              <span className="min-w-0 flex-1 font-medium">{connectorName(c.type)}<span className="sr-only">: {c.status}</span></span>
+              <span className={`text-xs ${c.status === 'error' ? 'text-ink-secondary' : 'text-ink-muted'}`}>{c.status === 'error' ? (c.lastError || 'Not reporting') : activity ?? (c.status === 'pending' ? 'Waiting for first sync' : 'Connected')}</span>
+            </li>
+          )
         })}
-        {!connectors.length && <li className="text-ink-muted">Nothing yet — activity from your sources will show here.</li>}
       </ul>
     </section>
   )
@@ -54,7 +66,7 @@ function RecentActivity({ connectors }: { connectors: ConnectorInstance[] }) {
 
 function LoadingSkeleton() {
   return (
-    <div className="mt-8 flex flex-col gap-6" aria-label="Loading project" aria-busy="true">
+    <div className="flex flex-col gap-6 pt-8" aria-label="Loading project" aria-busy="true">
       <div className="skeleton h-4 w-24" /><div className="skeleton h-10 w-1/2" /><div className="skeleton h-12 w-full max-w-md" />
       <div className="card"><div className="skeleton h-4 w-24" /><div className="skeleton mt-3 h-8 w-32" /><div className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">{[0, 1, 2].map((i) => <div key={i}><div className="skeleton h-3 w-20" /><div className="skeleton mt-2 h-5 w-full" /></div>)}</div></div>
       <div className="grid gap-4 lg:grid-cols-2">{[0, 1].map((i) => <div className="card" key={i}><div className="skeleton h-4 w-32" /><div className="skeleton mt-5 h-9 w-24" /><div className="skeleton mt-5 h-[200px] w-full" /></div>)}</div>
@@ -77,6 +89,8 @@ export default function ProjectDetail() {
   const [keys, setKeys] = useState<MetricKey[]>([])
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<{ busy: boolean; error: string | null } | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const portfolio = usePortfolio()
   const toast = useToast()
   const loadVersion = useRef(0)
 
@@ -130,6 +144,13 @@ export default function ProjectDetail() {
   async function patchProject(body: Record<string, unknown>) {
     const res = await api<{ project: Project }>(`/v1/projects/${projectId}`, { method: 'PATCH', body: JSON.stringify(body) })
     mergeProject(res.project)
+    // Name and status show in the sidebar too.
+    if ('name' in body || 'status' in body) portfolio.reload()
+  }
+
+  async function refresh() {
+    await load()
+    setRefreshKey((k) => k + 1)
   }
 
   function setStatus(status: Project['status']) {
@@ -150,7 +171,7 @@ export default function ProjectDetail() {
     return (
       <div className="utility-panel">
         <h1 className="workspace-title">Project not found</h1>
-        <Link to="/portfolio" className="btn-ghost mt-5"><ArrowLeft size={14} className="mr-1 inline" aria-hidden="true" />Back to portfolio</Link>
+        <Link to="/portfolio" className="btn-ghost mt-5"><ArrowLeft size={14} className="mr-1 inline" aria-hidden="true" />Back to Today</Link>
       </div>
     )
   }
@@ -168,24 +189,32 @@ export default function ProjectDetail() {
   const p = entry.project
   const panel = (id: Tab) => ({ id: `panel-${id}`, role: 'tabpanel' as const, 'aria-labelledby': `tab-${id}`, tabIndex: 0 })
 
+  const firing = (rules ?? []).filter((r) => r.status === 'active' && r.triggeredAt).length
+  const failingSources = (connectors ?? []).filter((c) => c.status === 'error').length
+  const counts: Partial<Record<Tab, { text: string; alert?: boolean }>> = {
+    sources: connectors?.length ? { text: failingSources ? `${failingSources} failing` : String(connectors.length), alert: failingSources > 0 } : undefined,
+    alerts: firing ? { text: `${firing} firing`, alert: true } : rules?.length ? { text: String(rules.length) } : undefined,
+  }
+
   return (
-    <div className="mt-8 flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <ProjectHeader entry={entry} onStatus={setStatus} onRemove={() => setRemoving({ busy: false, error: null })}
+        onRename={async (name) => { await patchProject({ name }) }} onRefresh={refresh} />
+
       {p.status === 'archived' && (
-        <div className="card bg-butter-yellow text-inkwell-navy">
-          <p className="text-sm font-medium">This project is archived. New data is paused — nothing is lost.</p>
-          <button className="btn-ghost mt-2 !border-line-strong bg-paper-white text-inkwell-navy hover:!bg-paper-white" onClick={() => setStatus('active')}>Restore to active</button>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-3.5">
+          <p className="flex items-center gap-3 text-sm"><span className="status-dot status-amber shrink-0" aria-hidden="true" />Archived. New data is paused, and nothing is lost.</p>
+          <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setStatus('active')}>Restore to active</button>
         </div>
       )}
 
-      <ProjectHeader project={p} onStatus={setStatus} onRemove={() => setRemoving({ busy: false, error: null })}
-        onRename={async (name) => { await patchProject({ name }) }} />
-      <TabBar active={activeTab} onSelect={selectTab} />
+      <TabBar active={activeTab} onSelect={selectTab} counts={counts} />
 
       {activeTab === 'overview' && (
-        <div {...panel('overview')} className="flex flex-col gap-4">
-          <ProjectOverview entry={entry} connectors={connectors ?? []} keys={keys} rules={rules ?? []} onRefresh={load}
-            onSources={() => selectTab('sources')} onAlerts={() => selectTab('alerts')} />
-          <RecentActivity connectors={connectors ?? []} />
+        <div {...panel('overview')} className="flex flex-col gap-8">
+          <ProjectSummary entry={entry} connectors={connectors ?? []} rules={rules ?? []} onSources={() => selectTab('sources')} onAlerts={() => selectTab('alerts')} />
+          <ProjectOverview entry={entry} connectors={connectors ?? []} keys={keys} refreshKey={refreshKey} onSources={() => selectTab('sources')} />
+          <SourcesList connectors={connectors ?? []} onSources={() => selectTab('sources')} />
         </div>
       )}
       {activeTab === 'sources' && (
@@ -203,8 +232,6 @@ export default function ProjectDetail() {
           <DetailsTab project={p} keys={keys} onPatch={patchProject} onShareChange={mergeProject} />
         </div>
       )}
-
-      <Link to="/portfolio" className="text-link text-sm"><ArrowLeft size={14} className="mr-1 inline" aria-hidden="true" />Back to portfolio</Link>
 
       {removing && (
         <ConfirmDialog title="Remove project?" body="This permanently removes the project, its data sources, metrics, and alert rules."

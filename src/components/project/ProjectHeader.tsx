@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Pencil } from 'lucide-react'
+import { ChevronRight, ExternalLink, GitBranch, Pencil, RefreshCw } from 'lucide-react'
 import ActionMenu from '../ActionMenu'
+import type { ProjectListEntry } from '../../lib/contracts'
+import { projectHealth } from '../../lib/insights'
+import { freshness } from '../../lib/metricPresentation'
+import { lastSampleAt } from '../../lib/portfolio'
 import type { Project } from '../../types'
 
 /** Production → Production, paused → Paused. Enum values stay internal. */
@@ -9,18 +13,30 @@ function titleCase(s: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : s
 }
 
-/** Name (click to rename), status badges, links, and the project actions menu. */
+/** Host name for a link chip: "github.com/acme/app" → "github.com". */
+function host(url: string): string {
+  try { return new URL(url).host.replace(/^www\./, '') } catch { return url }
+}
+
+/**
+ * Breadcrumb, name (click the pencil to rename), one status line, and the
+ * project's actions. Everything a glance needs, nothing that repeats below.
+ */
 export default function ProjectHeader(props: {
-  project: Project
+  entry: ProjectListEntry
   onRename: (name: string) => Promise<void>
   onStatus: (status: Project['status']) => void
   onRemove: () => void
+  onRefresh: () => Promise<void>
 }) {
-  const p = props.project
+  const p = props.entry.project
   const archived = p.status === 'archived'
+  const health = projectHealth(props.entry)
+  const at = lastSampleAt(props.entry)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
   async function save() {
     const next = draft.trim()
@@ -34,38 +50,63 @@ export default function ProjectHeader(props: {
     }
   }
 
+  async function refresh() {
+    setRefreshing(true)
+    try { await props.onRefresh() } finally { setRefreshing(false) }
+  }
+
+  const meta = [p.environment ? titleCase(p.environment) : null, p.status !== 'active' ? titleCase(p.status) : null, ...(p.stackTags ?? [])].filter(Boolean)
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-      <div className="min-w-0 [overflow-wrap:anywhere]">
-        <Link to="/portfolio" className="mb-3 inline-flex items-center gap-1.5 font-inter text-sm text-ink-muted hover:text-ink"><ArrowLeft size={15} aria-hidden="true" />Portfolio</Link>
-        {editing ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <input className="input min-w-0 w-full max-w-xs !text-xl font-semibold sm:!text-2xl" value={draft} autoFocus aria-label="Project name"
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') void save(); if (e.key === 'Escape') setEditing(false) }} />
-            <button className="btn-primary px-3 py-1 text-sm" disabled={saving || !draft.trim()} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</button>
-            <button className="btn-ghost px-3 py-1 text-sm" onClick={() => setEditing(false)}>Cancel</button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <h1 className="min-w-0 [overflow-wrap:anywhere] font-display text-3xl font-semibold text-ink sm:text-4xl">{p.name}</h1>
-            <button className="icon-button" title="Rename project" aria-label="Rename project" onClick={() => { setDraft(p.name); setEditing(true) }}>
-              <Pencil size={15} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {p.environment && <span className="badge">{titleCase(p.environment)}</span>}
-          <span className={p.status === 'paused' ? 'badge badge-highlight' : 'badge'}>{titleCase(p.status)}</span>
+    <header className="flex flex-col gap-4 pt-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-ink-muted">
+        <Link to="/portfolio" className="rounded hover:text-ink">Today</Link>
+        <ChevronRight size={14} aria-hidden="true" />
+        <span aria-current="page" className="min-w-0 truncate text-ink-secondary">{p.name}</span>
+      </nav>
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          {editing ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <input className="input w-full min-w-0 max-w-sm !text-xl font-medium" value={draft} autoFocus aria-label="Project name"
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') void save(); if (e.key === 'Escape') setEditing(false) }} />
+              <button className="btn-primary px-3 py-1 text-sm" disabled={saving || !draft.trim()} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</button>
+              <button className="btn-ghost px-3 py-1 text-sm" onClick={() => setEditing(false)}>Cancel</button>
+            </div>
+          ) : (
+            <div className="group flex items-center gap-2">
+              <h1 className="min-w-0 text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-ink">{p.name}</h1>
+              <button className="icon-button opacity-60 transition-opacity group-hover:opacity-100 focus-visible:opacity-100" title="Rename project" aria-label="Rename project" onClick={() => { setDraft(p.name); setEditing(true) }}>
+                <Pencil size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-secondary">
+            <span className="inline-flex items-center gap-2"><span className={`status-dot status-${health.tone}`} aria-hidden="true" /><span className="first-letter:uppercase">{health.label}</span></span>
+            <span className="font-mono text-xs text-ink-muted" title={at ? new Date(at).toLocaleString() : undefined}>{at ? `last data ${freshness(at).toLowerCase()}` : 'no data yet'}</span>
+            {meta.length > 0 && <span className="text-ink-muted">{meta.join(' · ')}</span>}
+          </p>
+          {p.description && <p className="mt-2 max-w-2xl text-sm text-ink-secondary">{p.description}</p>}
+          {(p.repoUrl || p.liveUrl) && (
+            <p className="mt-3 flex flex-wrap gap-2">
+              {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"><ExternalLink size={13} aria-hidden="true" />{host(p.liveUrl)}</a>}
+              {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"><GitBranch size={13} aria-hidden="true" />{host(p.repoUrl)}</a>}
+            </p>
+          )}
         </div>
-        {p.description && <p className="mt-3 max-w-2xl text-sm text-ink-secondary">{p.description}</p>}
-        {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex max-w-full items-center gap-1.5 truncate text-sm text-link-emphasis hover:underline">{p.repoUrl}<ArrowRight size={14} aria-hidden="true" /></a>}
+        <div className="flex items-center gap-2">
+          <button className="btn-ghost px-3" aria-label="Refresh project" disabled={refreshing} onClick={() => void refresh()}>
+            <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} /><span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+          </button>
+          <ActionMenu label="Project actions" actions={[
+            ...(archived ? [] : [{ label: p.status === 'paused' ? 'Resume project' : 'Pause project', onSelect: () => props.onStatus(p.status === 'paused' ? 'active' : 'paused') }]),
+            { label: archived ? 'Restore project' : 'Archive project', onSelect: () => props.onStatus(archived ? 'active' : 'archived') },
+            { label: 'Remove project…', destructive: true, onSelect: props.onRemove },
+          ]} />
+        </div>
       </div>
-      <ActionMenu label="Project actions" actions={[
-        ...(archived ? [] : [{ label: p.status === 'paused' ? 'Resume project' : 'Pause project', onSelect: () => props.onStatus(p.status === 'paused' ? 'active' : 'paused') }]),
-        { label: archived ? 'Restore project' : 'Archive project', onSelect: () => props.onStatus(archived ? 'active' : 'archived') },
-        { label: 'Remove project…', destructive: true, onSelect: props.onRemove },
-      ]} />
-    </div>
+    </header>
   )
 }
