@@ -26,6 +26,8 @@ export interface PlanCatalog {
   plans: PlanOffer[]
   teamsNote: string
   limits?: { free: PlanLimits; pro: PlanLimits }
+  /** False during early access (everyone gets Pro). Older APIs omit it. */
+  billingEnforced?: boolean
 }
 
 /** Display catalog (no identifiers ever reach the client). */

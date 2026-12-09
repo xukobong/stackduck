@@ -25,14 +25,15 @@ export function usePlan(): PlanInfo | null {
 let catalog: Promise<boolean> | null = null
 
 /**
- * True until billing opens (no paid plan is offered yet), so public copy says
+ * True until billing opens (the API reports billingEnforced; older APIs: no
+ * paid plan offered yet), so public copy says
  * "free during early access" instead of quoting limits nobody is held to.
  * Assumes early access while loading or if the catalog can't be read.
  */
 export function useEarlyAccess(): boolean {
   const [early, setEarly] = useState(true)
   useEffect(() => {
-    catalog ??= getPlans().then((r) => !r.plans.some((p) => p.offered)).catch(() => { catalog = null; return true })
+    catalog ??= getPlans().then((r) => (r.billingEnforced === undefined ? !r.plans.some((p) => p.offered) : !r.billingEnforced)).catch(() => { catalog = null; return true })
     let alive = true
     void catalog.then((v) => { if (alive) setEarly(v) })
     return () => { alive = false }

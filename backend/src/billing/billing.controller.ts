@@ -86,6 +86,8 @@ export class BillingController {
       plans: this.offers().map(({ tier, period, price, offered }) => ({ tier, period, price, offered })),
       // What each plan unlocks — the pricing page renders its comparison from this.
       limits: PLAN_LIMITS,
+      // False during early access: everyone gets Pro, so pages say "free" rather than quoting limits.
+      billingEnforced: this.planService.billingEnforced,
     };
   }
 

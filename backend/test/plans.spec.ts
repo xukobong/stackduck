@@ -6,12 +6,19 @@ import { AlertsService } from '../src/alerts/alerts.service';
 import { AlertsController } from '../src/alerts/alerts.controller';
 import { MailerService } from '../src/common/mailer.service';
 import { JobsService } from '../src/jobs/jobs.service';
+import { BillingController } from '../src/billing/billing.controller';
 
 describe('plans', () => {
   it('gives everyone Pro when billing is not configured (self-hosted)', async () => {
     const plans = new PlanService(new ConfigService({ BILLING_ENFORCED: 'true' }));
     expect(plans.billingEnforced).toBe(false);
     expect(await plans.planFor('u')).toBe('pro');
+  });
+
+  it('tells the public catalog whether billing is enforced', () => {
+    const plans = new PlanService(new ConfigService({ KELVIQ_SERVER_API_KEY: 'k' }));
+    const controller = new BillingController({} as any, new ConfigService({}), {} as any, plans);
+    expect(controller.plans().billingEnforced).toBe(false);
   });
 
   it('keeps early access free until BILLING_ENFORCED is set', async () => {
