@@ -29,7 +29,7 @@ try {
   fs.writeFileSync(path.join(out, 'logo.svg'), fs.readFileSync(path.join(root, 'public/logo.svg')))
   fs.writeFileSync(path.join(out, 'mark-navy.svg'), markSvgFile(palette.navy))
   fs.writeFileSync(path.join(out, 'mark-white.svg'), markSvgFile('#ffffff'))
-  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ brand: 'Stackduck', palette, type: ['Inter', 'Geist Mono'], assets: r.assets }, null, 2))
+  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ brand: 'Stackduck', palette, type: ['Geist', 'Geist Mono'], assets: r.assets }, null, 2))
   await r.sheet(contactSheet('Brand kit', 'Logo exports, platform covers and launch artwork', r.assets), 'kit-preview.png')
   fs.writeFileSync(path.join(out, 'README.md'), `# Stackduck brand kit
 
@@ -51,7 +51,7 @@ The Beak stack: three slabs, the top one ending in a beak. Use \`logo-*.png\` or
 
 ## Type
 
-Inter 400/500 for text, 600 for the wordmark only. Geist Mono for figures, times and meta. Both are SIL OFL; licences are in \`assets/\`.
+Geist 400/500 for text, 600 for headlines and the wordmark. Geist Mono for figures, times and meta. Both are SIL OFL; licences are in \`assets/\`.
 
 ## Rules these pieces follow
 

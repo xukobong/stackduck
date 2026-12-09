@@ -1,64 +1,14 @@
 import ThemeSwitcher from '../components/ThemeSwitcher'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import IntegrationLogo from '../components/IntegrationLogo'
 import XIcon from '../components/XIcon'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { StackduckLockup } from '../components/Logo'
 import { api, ApiError } from '../lib/api'
 import { adoptTokens, oauthStartUrl, refreshUser, subscribeSession } from '../lib/session'
 import type { OAuthSignInKind } from '../lib/oauth'
 
 type Mode = 'signin' | 'signup'
-
-const PREVIEW_PROJECTS = [
-  { name: 'Northstar', source: 'Vercel', metric: 'Deployment ready', status: 'Healthy', attention: false },
-  { name: 'Launchpad', source: 'Stripe', metric: '$2,480 revenue', status: 'Healthy', attention: false },
-  { name: 'Relay API', source: 'Sentry', metric: '12 recent errors', status: 'Attention', attention: true },
-]
-
-function AuthVisual() {
-  return (
-    <aside className="hidden min-h-screen flex-col justify-between border-r border-line bg-surface p-10 text-ink lg:flex xl:p-14">
-      <StackduckLockup to="/" markSize={24} />
-      <div className="mx-auto w-full max-w-md py-12">
-        <p className="text-xs font-medium text-ink-muted">Your portfolio, at a glance</p>
-        <h2 className="mt-3 max-w-sm font-inter text-3xl font-medium leading-tight tracking-tight">A little clarity for<br />your whole stack</h2>
-        <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-secondary">Keep project health, usage, and revenue in view. Pick up where you left off.</p>
-        <div className="glass mt-8 overflow-hidden rounded-xl border border-line">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <p className="text-sm font-semibold">Portfolio overview</p>
-            <span className="text-xs text-ink-muted">Example data</span>
-          </div>
-          <ul className="divide-y divide-line bg-surface">
-            {PREVIEW_PROJECTS.map(project => (
-              <li key={project.name} className="flex items-center gap-3 px-5 py-4">
-                <IntegrationLogo name={project.source} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{project.name}</p>
-                  <p className="mt-1 text-xs text-ink-muted">{project.metric}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
-                  <span aria-hidden="true" className={'size-1.5 rounded-full ' + (project.attention ? 'bg-amber-500' : 'bg-emerald-500')} />
-                  {project.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-2 border-t border-line px-5 py-3 text-xs text-ink-muted">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-ink-muted" />
-            One place to see what needs your attention.
-          </div>
-        </div>
-        <Link to="/#demo" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-link">Explore the demo<ArrowRight size={15} aria-hidden="true" /></Link>
-      </div>
-      <div className="flex items-center justify-between gap-4 text-xs text-ink-muted">
-        <p>Less switching. More building.</p>
-        <Link to="/docs" className="nav-link inline-flex min-h-11 items-center">Read the docs</Link>
-      </div>
-    </aside>
-  )
-}
 
 function GoogleIcon() {
   return (
@@ -223,16 +173,16 @@ export default function SignIn() {
   }
 
   return (
-    <main id="main-content" className="relative grid min-h-screen bg-canvas lg:grid-cols-[0.95fr_1.05fr]"><div className="absolute right-4 top-4 z-10"><ThemeSwitcher /></div>
-      <section className="order-1 flex min-h-screen items-center justify-center px-5 py-20 sm:px-8 lg:order-2">
-      <div className="relative w-full max-w-[400px]">
-        <div className="flex items-center justify-between">
-          <StackduckLockup to={null} markSize={24} />
-          <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 font-inter text-sm text-ink-muted transition-colors hover:bg-inset hover:text-ink"><ArrowLeft size={16} aria-hidden="true" />Home</Link>
-        </div>
+    <main id="main-content" className="flex min-h-screen flex-col bg-canvas">
+      <header className="flex h-16 items-center justify-between px-[max(5vw,16px)]">
+        <StackduckLockup to="/" markSize={22} />
+        <ThemeSwitcher />
+      </header>
+      <section className="flex flex-1 justify-center px-4 pb-16 pt-[clamp(32px,10vh,120px)]">
+      <div className="auth-rise w-full max-w-[360px]">
         {resetToken ? (
-          <div className="mt-8">
-            <h1 className="font-inter text-2xl font-semibold text-ink">Choose a new password</h1>
+          <div>
+            <h1 className="font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">Choose a new password</h1>
             <p className="mt-2 font-inter text-sm leading-relaxed text-ink-muted">This link works once and expires an hour after it was sent.</p>
             {resetDone ? (
               <p role="status" className="mt-6 rounded-lg border border-line bg-inset p-4 font-inter text-sm text-ink">
@@ -249,8 +199,8 @@ export default function SignIn() {
             )}
           </div>
         ) : recovering ? (
-          <div className="mt-8">
-            <h1 className="font-inter text-2xl font-semibold text-ink">Reset your password</h1>
+          <div>
+            <h1 className="font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">Reset your password</h1>
             <p className="mt-2 font-inter text-sm leading-relaxed text-ink-muted">Enter the email address on your account and we’ll send you a link to choose a new password.</p>
             {resetSent ? (
               <p role="status" className="mt-6 rounded-lg border border-line bg-inset p-4 font-inter text-sm text-ink">If that email has an account, a reset link is on its way. Check your inbox, then return here to sign in.</p>
@@ -264,39 +214,15 @@ export default function SignIn() {
             <button className="mt-5 inline-flex items-center gap-1.5 font-inter text-sm text-link" onClick={() => { setRecovering(false); setResetSent(false); setError(null) }}><ArrowLeft size={15} aria-hidden="true" />Back to sign in</button>
           </div>
         ) : <>
-        <div className="mt-7 flex gap-1 rounded-lg bg-inset p-1" role="tablist" aria-label="Sign in or create account">
-          {(['signin', 'signup'] as Mode[]).map((m) => (
-            <button
-              key={m}
-              role="tab"
-              aria-selected={mode === m}
-              id={'auth-tab-' + m}
-              aria-controls="auth-panel"
-              tabIndex={mode === m ? 0 : -1}
-              onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next: Mode = event.key === 'Home' ? 'signin' : event.key === 'End' ? 'signup' : mode === 'signin' ? 'signup' : 'signin'; switchMode(next); document.getElementById('auth-tab-' + next)?.focus() } }}
-              onClick={() => switchMode(m)}
-              className={`min-h-11 flex-1 rounded-md px-3 font-inter text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                mode === m
-                  ? 'bg-elevated text-ink'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              {m === 'signin' ? 'Sign in' : 'Create account'}
-            </button>
-          ))}
-        </div>
-
-        <h1 className="mt-5 font-inter text-2xl font-semibold text-ink">
-          {isSignup ? 'Create your account' : 'Sign in to Stackduck'}
+        <h1 className="text-center font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">
+          {isSignup ? 'Create your Stackduck account' : 'Sign in to Stackduck'}
         </h1>
-        <p className="mt-1.5 font-inter text-sm font-normal text-ink-muted">
-          {isSignup
-            ? 'One account for your whole portfolio. It takes less than a minute.'
-            : 'Enter your email and password to continue.'}
+        <p className="mt-2 text-center font-inter text-sm text-ink-muted">
+          {isSignup ? 'Free for every project. No card needed.' : 'Welcome back. Pick up where you left off.'}
         </p>
 
-        <div id="auth-panel" role="tabpanel" aria-labelledby={'auth-tab-' + mode} key={mode} className="fade-swap">
-          <div className="mt-5 flex flex-col gap-2.5">
+        <div id="auth-panel" key={mode} className="fade-swap">
+          <div className="mt-8 flex flex-col gap-2">
             {(['google', 'github', 'x'] as OAuthSignInKind[]).map((kind) => (
               <button key={kind} className="btn-ghost flex w-full items-center justify-center gap-2" disabled={busy || (isSignup && !consent)} onClick={() => void onOAuth(kind)}>
                 {kind === 'google' ? <GoogleIcon /> : kind === 'github' ? <GitHubIcon /> : <XIcon size={18} />}
@@ -305,7 +231,7 @@ export default function SignIn() {
             ))}
           </div>
 
-          <div className="my-4 flex items-center gap-3" aria-hidden="true">
+          <div className="my-6 flex items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-line" />
             <span className="font-inter text-xs font-medium text-ink-muted">or</span>
             <span className="h-px flex-1 bg-line" />
@@ -374,7 +300,7 @@ export default function SignIn() {
             </button>
           </form>
 
-          <p className="mt-4 text-center font-inter text-sm font-normal text-ink-muted">
+          <p className="mt-8 text-center font-inter text-sm font-normal text-ink-muted">
             {isSignup ? (
               <>Already have an account? <button className="text-link" onClick={() => switchMode('signin')}>Sign in</button></>
             ) : (
@@ -383,7 +309,12 @@ export default function SignIn() {
           </p>
         </div>
         </>}
-      </div></section><div className="order-2 lg:order-1"><AuthVisual /></div>
+      </div></section>
+      <footer className="flex justify-center gap-6 pb-8 text-xs text-ink-muted">
+        <Link to="/privacy" className="hover:text-ink">Privacy</Link>
+        <Link to="/terms" className="hover:text-ink">Terms</Link>
+        <Link to="/docs" className="hover:text-ink">Docs</Link>
+      </footer>
     </main>
   )
 }

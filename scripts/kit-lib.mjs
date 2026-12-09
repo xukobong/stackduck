@@ -11,7 +11,7 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 export const palette = {
   navy: '#141a2e', // brand
-  ink: '#0f1322',
+  ink: '#0a0a0a',
   paper: '#f5f7fa',
   mint: '#a8dcc4', // accent on navy
   coral: '#f0705e', // "needs a look", inside the briefing only
@@ -39,11 +39,8 @@ export const copy = {
 }
 
 const fontFiles = {
-  'inter-400.woff2': '@fontsource/inter/files/inter-latin-400-normal.woff2',
-  'inter-500.woff2': '@fontsource/inter/files/inter-latin-500-normal.woff2',
-  'inter-600.woff2': '@fontsource/inter/files/inter-latin-600-normal.woff2',
-  'geist-mono-400.woff2': '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2',
-  'geist-mono-500.woff2': '@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2',
+  'geist.woff2': '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+  'geist-mono.woff2': '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2',
 }
 const integrations = ['sentry', 'stripe', 'posthog', 'betterstack']
 
@@ -52,20 +49,17 @@ export function prepareAssets(out) {
   fs.mkdirSync(dir, { recursive: true })
   for (const [name, src] of Object.entries(fontFiles)) fs.copyFileSync(path.join(root, 'node_modules', src), path.join(dir, name))
   for (const name of integrations) fs.copyFileSync(path.join(root, 'public/integrations', `${name}.svg`), path.join(dir, `${name}.svg`))
-  fs.copyFileSync(path.join(root, 'node_modules/@fontsource/inter/LICENSE'), path.join(dir, 'inter-license.txt'))
-  fs.copyFileSync(path.join(root, 'node_modules/@fontsource/geist-mono/LICENSE'), path.join(dir, 'geist-mono-license.txt'))
+  fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/geist/LICENSE'), path.join(dir, 'geist-license.txt'))
+  fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/geist-mono/LICENSE'), path.join(dir, 'geist-mono-license.txt'))
   fs.copyFileSync(path.join(root, 'public/integrations/LICENSE.md'), path.join(dir, 'integration-marks-CC0.md'))
 }
 
 // Ink ramp. Spacing on a 4px grid; weights 400/500, 600 for the wordmark only.
 export const css = `
-@font-face{font-family:Inter;src:url('assets/inter-400.woff2');font-weight:400}
-@font-face{font-family:Inter;src:url('assets/inter-500.woff2');font-weight:500}
-@font-face{font-family:Inter;src:url('assets/inter-600.woff2');font-weight:600}
-@font-face{font-family:'Geist Mono';src:url('assets/geist-mono-400.woff2');font-weight:400}
-@font-face{font-family:'Geist Mono';src:url('assets/geist-mono-500.woff2');font-weight:500}
+@font-face{font-family:Geist;src:url('assets/geist.woff2') format('woff2-variations');font-weight:100 900}
+@font-face{font-family:'Geist Mono';src:url('assets/geist-mono.woff2') format('woff2-variations');font-weight:100 900}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01'}
+body{font-family:Geist,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,p{margin:0}
 .canvas{position:relative;width:100vw;height:100vh;overflow:hidden;--fg:#eef0f5;--fg2:#a3a9b8;--fg3:#7a8296;--line:rgba(238,240,245,.1);--accent:${palette.mint};background:${palette.navy};color:var(--fg)}
 .canvas.paper{--fg:#0f1322;--fg2:#4b5565;--fg3:#6b7487;--line:rgba(15,19,34,.08);--accent:#178a62;background:${palette.paper}}
@@ -73,7 +67,7 @@ h1,h2,p{margin:0}
 .abs{position:absolute}
 .lockup{display:flex;align-items:center;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--fg)}
 .lockup svg{flex-shrink:0;display:block}
-h1{font-weight:500;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+h1{font-weight:600;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
 h2{font-weight:500;line-height:1.1;letter-spacing:-.02em}
 .sub{color:var(--fg2);line-height:1.45;text-wrap:pretty}
 .mono{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -159,7 +153,8 @@ export async function createRenderer(out) {
     await page.goto(pathToFileURL(file).href, { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
     assert(await page.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth > 0)), `${name}: images load`)
-    assert(await page.evaluate(() => document.fonts.check('500 16px Inter')), `${name}: Inter loaded`)
+    await page.evaluate(() => Promise.all([document.fonts.load('500 16px Geist'), document.fonts.load('400 16px "Geist Mono"')]))
+    assert(await page.evaluate(() => document.fonts.check('500 16px Geist')), `${name}: Geist loaded`)
     assert(await page.evaluate(() => [...document.querySelectorAll('h1,h2,.lockup,.status,.meta,.sub')].every(e => {
       const b = e.getBoundingClientRect()
       return b.left >= -1 && b.top >= -1 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1

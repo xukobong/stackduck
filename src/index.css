@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* Geist + Geist Mono, self-hosted and preloaded from index.html (SIL OFL, public/fonts). */
+@font-face { font-family: 'Geist'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-mono-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
 /*
- * Stackduck theme. White ground, navy ink, hairline borders; Inter for text
- * with tight display tracking, Geist Mono for data and labels. Mint, butter
+ * Stackduck theme. White ground, near-black ink, hairline borders; Geist for
+ * text with tracking tuned per size, Geist Mono for data and labels. Mint, butter
  * and coral are status colours used inside the product UI only.
  */
 
@@ -25,9 +31,9 @@
   --color-warm-stone: #e8e7e5;
 
   /* Typography */
-  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-inter: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Type scale */
   --text-caption: 12px;
@@ -77,13 +83,14 @@
   --radius-featurecards: 16px;
 
   /* Shadows */
-  --shadow-subtle: 0 1px 2px rgb(15 19 34 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(15 19 34 / 0.04), 0 8px 24px -8px rgb(15 19 34 / 0.10);
-  --shadow-sm-2: 0 1px 3px rgb(15 19 34 / 0.08);
+  --shadow-subtle: 0 1px 1px rgb(0 0 0 / 0.02), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.05), 0 16px 32px -12px rgb(0 0 0 / 0.10);
+  --shadow-sm-2: 0 1px 2px rgb(0 0 0 / 0.06);
 
   /* Interaction curve (matches Rare UI's hover curve site-wide):
      every `transition-*` utility inherits this unless overridden. */
-  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
 }
 
 /* Semantic theme tier — flips under [data-theme="dark"] (values in :root and
@@ -118,22 +125,22 @@
   --element-gap: 16px;
 
   /* Theme tier — light values (DESIGN.md). Dark overrides below. */
-  --theme-canvas: #fafafa;        /* page ground: near-white */
+  --theme-canvas: #ffffff;        /* page ground: pure white */
   --theme-surface: #ffffff;       /* cards and panels */
   --theme-elevated: #ffffff;      /* modals / menus */
-  --theme-inset: #f4f4f6;         /* recessed washes inside cards */
+  --theme-inset: #fafafa;         /* recessed washes inside cards */
   --theme-feature: #141a2e;       /* the deliberately-dark feature panel */
-  --theme-ink: #0f1322;           /* primary text */
-  --theme-ink-secondary: #3c4152;
-  --theme-ink-muted: #6b7080;     /* 4.8:1 on #fafafa */
-  --theme-line: #e7e8ec;          /* hairlines */
-  --theme-line-strong: #d9dbe1;   /* control borders, hover */
-  --theme-primary: #0f1322;       /* primary button fill */
+  --theme-ink: #0a0a0a;           /* primary text */
+  --theme-ink-secondary: #4d4d52;
+  --theme-ink-muted: #737378;     /* 4.7:1 on white */
+  --theme-line: #ebebeb;          /* hairlines, ~8% ink */
+  --theme-line-strong: #dedee0;   /* control borders, hover */
+  --theme-primary: #141a2e;       /* primary button fill: brand navy */
   --theme-on-primary: #ffffff;
-  --theme-ring: #0f1322;
+  --theme-ring: #0a0a0a;
   --theme-backdrop: rgb(15 19 34 / 0.45);
   --theme-status-idle: #8d92a1;
-  --theme-skeleton: #eeeff2;
+  --theme-skeleton: #f2f2f3;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.7);
   /* Trend text: good/bad news, dark enough to clear 4.5:1. */
   --theme-good: #178a62;
@@ -160,37 +167,37 @@
    (rationale + contrast checks: docs/DARK_MODE.md). */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --theme-canvas: #0b0d14;
-  --theme-surface: #11141d;
-  --theme-elevated: #181c28;      /* modals/menus above cards */
-  --theme-inset: #0e1119;
-  --theme-feature: #181c28;
-  --theme-ink: #f1f2f5;
-  --theme-ink-secondary: #c3c7d2;
-  --theme-ink-muted: #8d92a1;
-  --theme-line: #232837;
-  --theme-line-strong: #2f3546;
-  --theme-good: #5fd4a5;
-  --theme-bad: #ff7a66;
-  --theme-primary: #f1f2f5;       /* primary buttons invert */
-  --theme-on-primary: #0b0d14;
-  --theme-ring: #f1f2f5;
+  --theme-canvas: #0a0a0a;
+  --theme-surface: #111112;
+  --theme-elevated: #1a1a1b;      /* modals/menus above cards */
+  --theme-inset: #0e0e0f;
+  --theme-feature: #161618;
+  --theme-ink: #ededed;
+  --theme-ink-secondary: #a1a1a6;
+  --theme-ink-muted: #7c7c82;
+  --theme-line: #1f1f21;
+  --theme-line-strong: #2e2e31;
+  --theme-good: #4cc38a;
+  --theme-bad: #ff6b5a;
+  --theme-primary: #ededed;       /* primary buttons invert */
+  --theme-on-primary: #0a0a0a;
+  --theme-ring: #ededed;
   --theme-backdrop: rgb(0 0 0 / 0.6);
   --theme-status-idle: #8d92a1;
-  --theme-skeleton: #1b2030;
+  --theme-skeleton: #1a1a1b;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.06);
-  --shadow-subtle: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --shadow-sm-2: 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-subtle: none;
+  --shadow-sm: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-sm-2: none;
 }
 
 html {
   font-family: var(--font-inter);
   background-color: var(--theme-canvas);
   color: var(--theme-ink);
-  letter-spacing: -0.011em;
-  font-optical-sizing: auto;
-  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms cubic-bezier(0, 0, 0.2, 1);
+  letter-spacing: 0;
+  font-feature-settings: "ss01" 0;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -201,11 +208,9 @@ body {
 }
 
 /* Display headings: Inter at its tight display tracking. */
-.font-display {
-  letter-spacing: -0.035em;
-  font-optical-sizing: auto;
-}
-h1, h2, h3 { letter-spacing: -0.025em; }
+.font-display { letter-spacing: -0.035em; }
+h1, h2 { letter-spacing: -0.025em; }
+h3 { letter-spacing: -0.01em; }
 .font-mono, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--theme-ink-muted); }
 
@@ -220,13 +225,13 @@ h1, h2, h3 { letter-spacing: -0.025em; }
   font-weight: 500;
   border-radius: var(--radius-buttons);
   padding: 13px 20px;
-  transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1), transform 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-primary:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--theme-primary) 86%, var(--theme-canvas));
 }
 .btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -245,14 +250,14 @@ h1, h2, h3 { letter-spacing: -0.025em; }
   font-weight: 500;
   border-radius: var(--radius-buttons);
   padding: 8px 16px;
-  transition: border-color 150ms cubic-bezier(0, 0, 0.2, 1), background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-ghost:hover {
   border-color: var(--theme-line-strong);
   background-color: var(--theme-surface);
 }
-.btn-ghost:active {
-  transform: translateY(1px);
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .btn-ghost:focus-visible {
   outline: 2px solid var(--theme-ring);
@@ -268,7 +273,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 
 /* Interactive cards (portfolio grid): subtle lift on hover. */
 .card-hover {
-  transition: box-shadow 180ms cubic-bezier(0, 0, 0.2, 1), transform 180ms cubic-bezier(0, 0, 0.2, 1);
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .card-hover:hover {
   box-shadow: var(--shadow-sm);
@@ -324,13 +329,13 @@ h1, h2, h3 { letter-spacing: -0.025em; }
   border-color: var(--theme-ring);
 }
 .input {
-  transition: border-color 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .text-link {
   font-weight: 500;
   color: var(--theme-ink);
-  transition: color 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: var(--radius-buttons);
 }
 .text-link:hover {
@@ -349,7 +354,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 .nav-link {
   font-weight: 500;
   color: var(--theme-ink-muted);
-  transition: color 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: var(--radius-buttons);
   padding-block: 6px;
 }
@@ -407,10 +412,10 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 
 /* Modal + backdrop entrance (150–200ms, subtle). */
 .modal-backdrop {
-  animation: fade-in 180ms cubic-bezier(0, 0, 0.2, 1);
+  animation: fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .modal-pop {
-  animation: pop-in 180ms cubic-bezier(0, 0, 0.2, 1);
+  animation: pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -423,7 +428,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 
 /* Auth tabs + misc interactive fades. */
 .fade-swap {
-  animation: fade-in 150ms cubic-bezier(0, 0, 0.2, 1);
+  animation: fade-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -468,8 +473,8 @@ h1, h2, h3 { letter-spacing: -0.025em; }
   .menu-item { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px; text-align: left; font-size: 14px; }
   .menu-item:hover, .menu-item:focus { background: var(--theme-inset); }
   .menu-item:disabled { opacity: .5; }
-  .metric-number { font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
-  .health-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; line-height: 18px; text-transform: capitalize; color: var(--theme-ink); }
+  .metric-number { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .health-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 500; line-height: 18px; text-transform: capitalize; color: var(--theme-ink); }
   .health-green { background: color-mix(in srgb, var(--color-mint-pulse) 20%, var(--theme-surface)); }
   .health-amber { background: color-mix(in srgb, var(--color-butter-yellow) 25%, var(--theme-surface)); }
   .health-red { background: color-mix(in srgb, var(--color-coral-emphasis) 12%, var(--theme-surface)); }
@@ -503,7 +508,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 /* One page rhythm across public content, workspace settings and utility flows. */
 @layer components {
   .public-page { width: 100%; max-width: var(--page-max-width); margin-inline: auto; padding: 40px 24px 80px; }
-  .page-title { margin-top: 12px; max-width: 780px; font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.18; letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
+  .page-title { margin-top: 12px; max-width: 780px; font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
   .public-page .text-body-lg { font-size: 16px; line-height: 1.65; }
   .public-page header { scroll-margin-top: 24px; }
   .workspace-page { padding-top: 32px; }
@@ -550,4 +555,21 @@ main:focus { outline: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--theme-canvas); }
+}
+
+/* Sharp pass: motion tokens and entrances. One curve; 120-250ms for feedback. */
+:root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+.action-menu { transform-origin: top right; animation: menu-in 160ms var(--ease); box-shadow: 0 0 0 1px var(--theme-line), 0 4px 8px -2px rgb(0 0 0 / .06), 0 16px 32px -8px rgb(0 0 0 / .14); border-color: transparent; }
+html[data-theme="dark"] .action-menu { box-shadow: 0 0 0 1px var(--theme-line-strong), 0 16px 40px rgb(0 0 0 / .6); }
+.workspace-page, .public-page, .auth-rise { animation: rise-in 360ms var(--ease) both; }
+.card-hover { transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+.card-hover:hover { border-color: var(--theme-line-strong); box-shadow: var(--shadow-sm); }
+.workspace-tabs button { transition: color 150ms var(--ease); }
+.workspace-tabs button[aria-selected="true"]::after { animation: tab-in 200ms var(--ease); }
+@keyframes tab-in { from { transform: scaleX(.6); opacity: 0; } }
+.page-title, .workspace-title { text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .action-menu, .workspace-page, .public-page, .auth-rise, .workspace-tabs button[aria-selected="true"]::after { animation: none; }
 }

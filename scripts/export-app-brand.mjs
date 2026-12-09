@@ -12,14 +12,14 @@ const NAVY = '#141a2e'
 
 const m32 = c => `<g fill="${c}"><path d="M3 3h19l7 3.5-7 3.5H3z"/><rect x="3" y="12.5" width="26" height="7"/><rect x="3" y="22" width="26" height="7"/></g>`
 const m16 = c => `<g fill="${c}"><path d="M1 1h10l4 2-4 2H1z"/><rect x="1" y="6" width="14" height="4"/><rect x="1" y="11" width="14" height="4"/></g>`
-const fonts = '<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">'
+const fonts = '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">'
 const doc = (w, h, body, bg) =>
   `<!doctype html><html><head>${fonts}<style>html,body{margin:0;width:${w}px;height:${h}px;background:${bg ?? 'transparent'};overflow:hidden;-webkit-font-smoothing:antialiased}</style></head><body>${body}</body></html>`
 const tile = (s, bg, fg, radius) =>
   `<div style="width:${s}px;height:${s}px;background:${bg};border-radius:${radius}px;display:flex;align-items:center;justify-content:center"><svg width="${Math.round(s * 0.6)}" height="${Math.round(s * 0.6)}" viewBox="0 0 32 32">${m32(fg)}</svg></div>`
 const word = fg =>
-  `<div style="display:flex;align-items:center;gap:32px;height:160px;padding:0 4px;font:600 98px Inter;letter-spacing:-.02em;color:${fg}"><svg width="112" height="112" viewBox="0 0 32 32">${m32(fg)}</svg>Stackduck</div>`
-const og = `<div style="width:1200px;height:630px;box-sizing:border-box;background:${NAVY};color:#fff;padding:80px 88px;display:flex;flex-direction:column;justify-content:space-between;font-family:Inter;position:relative;overflow:hidden">
+  `<div style="display:flex;align-items:center;gap:32px;height:160px;padding:0 4px;font:600 98px Geist;letter-spacing:-.02em;color:${fg}"><svg width="112" height="112" viewBox="0 0 32 32">${m32(fg)}</svg>Stackduck</div>`
+const og = `<div style="width:1200px;height:630px;box-sizing:border-box;background:${NAVY};color:#fff;padding:80px 88px;display:flex;flex-direction:column;justify-content:space-between;font-family:Geist;position:relative;overflow:hidden">
 <div style="position:absolute;inset:0;background-image:linear-gradient(rgb(255 255 255/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.05) 1px,transparent 1px);background-size:64px 64px"></div>
 <div style="position:relative;display:flex;align-items:center;gap:14px;font-weight:600;font-size:34px;letter-spacing:-.02em"><svg width="40" height="40" viewBox="0 0 32 32">${m32('#fff')}</svg>Stackduck</div>
 <div style="position:relative;font-weight:600;font-size:76px;line-height:1.02;letter-spacing:-.05em;max-width:13ch">Know which of your projects needs you today</div>
