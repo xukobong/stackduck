@@ -31,10 +31,17 @@ export class DigestService {
     private readonly destinations: AlertRulesService,
   ) {}
 
+  /** The user's digest prefs as their plan allows: Free sends a daily preference weekly. */
+  private async effectivePrefs(userId: string, raw: unknown) {
+    const prefs = digestPrefs(raw as never);
+    if (prefs.frequency === 'daily' && !(await this.plans.limitsFor(userId)).dailyDigest) return { ...prefs, frequency: 'weekly' as const };
+    return prefs;
+  }
+
   async preview(userId: string, period?: DigestPeriod) {
     const user = await this.users.findOne({ where: { id: userId } });
     const prefs = digestPrefs(user?.prefs);
-    const p = period ?? (prefs.frequency === 'daily' ? 'daily' : 'weekly');
+    const p = period ?? ((await this.effectivePrefs(userId, user?.prefs)).frequency === 'daily' ? 'daily' : 'weekly');
     return { digest: await this.buildFor(userId, p), prefs };
   }
 
@@ -43,7 +50,7 @@ export class DigestService {
     if (!user?.email) return err(400, 'no_email', 'Add an email address to your account to receive digests.');
     let sent: Digest | null;
     try {
-      sent = await this.sendTo(user, digestPrefs(user.prefs).frequency === 'daily' ? 'daily' : 'weekly');
+      sent = await this.sendTo(user, (await this.effectivePrefs(user.id, user.prefs)).frequency === 'daily' ? 'daily' : 'weekly');
     } catch (e) {
       return err(503, 'email_unavailable', (e as Error).message);
     }
@@ -144,7 +151,14 @@ export class DigestService {
     let sent = 0;
     let failed = 0;
     for (const user of candidates) {
-      const prefs = digestPrefs(user.prefs);
+      if (digestPrefs(user.prefs).frequency === 'off') continue;
+      let prefs;
+      try {
+        prefs = await this.effectivePrefs(user.id, user.prefs);
+      } catch (e) {
+        this.logger.warn(`digest plan check for ${user.id} failed: ${(e as Error).message}`);
+        continue;
+      }
       if (!isDigestDue(prefs, user.lastDigestSentAt, now)) continue;
       try {
         const d = await this.sendTo(user, prefs.frequency === 'daily' ? 'daily' : 'weekly', now);

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
@@ -7,6 +7,8 @@ import { sendChat, type ChatChannel } from './channels';
 import { AlertFiring } from '../entities/alert-firing.entity';
 import { AlertRule } from '../entities/alert-rule.entity';
 import { Project } from '../entities/project.entity';
+import { User } from '../entities/user.entity';
+import { PlanService } from '../billing/plan.service';
 import { MetricsService } from '../metrics/metrics.service';
 import { MailerService } from '../common/mailer.service';
 import { formatNumber, humanKeyLabel } from '../insights/labels';
@@ -33,6 +35,8 @@ export class AlertsService {
     config: ConfigService,
     @InjectRepository(AlertFiring) private readonly firings: Repository<AlertFiring>,
     @InjectRepository(Project) private readonly projects: Repository<Project>,
+    @Optional() private readonly plans?: PlanService,
+    @Optional() @InjectRepository(User) private readonly users?: Repository<User>,
   ) {
     this.allowLocalWebhooks = config.get<string>('NODE_ENV') !== 'production' &&
       config.get<string>('ALLOW_LOCAL_ALERT_WEBHOOKS') === 'true';
@@ -129,7 +133,26 @@ export class AlertsService {
     return `🔴 ${projectName}: ${humanKeyLabel(rule.key)} ${direction} ${formatNumber(rule.threshold)} — now ${formatNumber(value)} (last ${rule.windowMinutes} min).${link}`;
   }
 
+  /**
+   * A rule saved on a channel the owner's plan no longer includes (say, Slack
+   * after leaving Pro) still reaches them: it goes to their account email.
+   */
+  private async downgradedTarget(rule: AlertRule): Promise<string | null> {
+    if (!this.plans || !this.users || rule.channel === 'email') return null;
+    const project = await this.projects.findOne({ where: { id: rule.projectId }, select: { id: true, ownerId: true } });
+    if (!project) return null;
+    if ((await this.plans.limitsFor(project.ownerId)).alertChannels.includes(rule.channel)) return null;
+    const owner = await this.users.findOne({ where: { id: project.ownerId }, select: { id: true, email: true } });
+    if (!owner?.email) throw new Error(`${rule.channel} alerts are part of Pro, and there is no account email to fall back to.`);
+    return owner.email;
+  }
+
   private async deliver(rule: AlertRule, value: number): Promise<void> {
+    const fallback = await this.downgradedTarget(rule);
+    if (fallback) {
+      await this.sendEmail(await this.projectName(rule), { ...rule, channelTarget: fallback } as AlertRule, value);
+      return;
+    }
     if (rule.channel === 'webhook') {
       await postWebhook(rule.channelTarget, {
         ruleId: rule.id, projectId: rule.projectId,

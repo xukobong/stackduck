@@ -168,8 +168,8 @@ npm run dev   # the whole UI against your local API`}</Code>
             <p>
               Pick a connector right after creating the project, or any time later from
               its page. Connect supported services with a scoped read token or service
-              credential; Stackduck verifies access and polls on a schedule (about every
-              30 minutes; Stripe revenue reconciliation runs nightly). Any other
+              credential; Stackduck verifies access and polls on a schedule (hourly on Free,
+              every 5 minutes on Pro; Stripe revenue reconciliation runs nightly). Any other
               backend can push signed events to a unique URL we generate for you.
             </p>
           </Step>

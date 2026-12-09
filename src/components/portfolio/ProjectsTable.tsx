@@ -75,6 +75,11 @@ export default function ProjectsTable({ entries, onRemove }: { entries: ProjectL
                 <Link to={`/projects/${project.id}`} className="block truncate text-sm font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                   {project.name}
                 </Link>
+                {entry.outsidePlan && (
+                  <span className="relative z-10 block truncate text-xs text-ink-muted">
+                    Not refreshing on Free · <Link className="text-link" to="/pricing">Upgrade</Link>
+                  </span>
+                )}
                 <span className="block truncate text-xs text-ink-muted">
                   {[project.status !== 'active' ? project.status[0].toUpperCase() + project.status.slice(1) : null, project.environment, ...(project.stackTags ?? [])].filter(Boolean).join(' · ') || 'No details yet'}
                 </span>

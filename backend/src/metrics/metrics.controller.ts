@@ -30,7 +30,7 @@ export class MetricsController {
     };
   }
 
-  /** GET ?metricType=&key=[&from=&to=] — range limited by plan (Free 90 days, Pro 1 year). */
+  /** GET ?metricType=&key=[&from=&to=] — range limited by plan (Free 30 days, Pro 1 year). */
   @Get()
   async series(
     @Req() req: Req,

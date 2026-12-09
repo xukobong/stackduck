@@ -1,3 +1,4 @@
+import { PLAN_LIMITS } from '../src/billing/plan.service';
 import 'reflect-metadata';
 import { ConfigService } from '@nestjs/config';
 import { MailerService } from '../src/common/mailer.service';
@@ -146,7 +147,7 @@ describe('monitoring regressions', () => {
       { find: async () => { calls.firings += 1; return []; } } as any,
       { latestPerKeyForProjects: async () => { calls.latest += 1; return new Map(); } } as any,
       { trendsForProjects: async () => { calls.trends += 1; return new Map(); } } as any,
-      {} as any, {} as any,
+      {} as any, {} as any, { limitsFor: async () => PLAN_LIMITS.pro } as any,
     );
     expect(await service.list('owner')).toHaveLength(50);
     expect(calls).toEqual({ connectors: 1, rules: 1, latest: 1, trends: 1, days: 1, firings: 1 });
@@ -162,7 +163,7 @@ describe('monitoring regressions', () => {
       { find: async () => [] } as any,
       { latestPerKeyForProjects: async () => new Map() } as any,
       { trendsForProjects: async () => new Map() } as any,
-      {} as any, {} as any,
+      {} as any, {} as any, { limitsFor: async () => PLAN_LIMITS.pro } as any,
     );
     const controller = new ProjectsController(service, { owned: async () => project } as any);
     expect((await controller.list({ user: { userId: 'owner' } })).projects[0].homeStatus).toBe('red');

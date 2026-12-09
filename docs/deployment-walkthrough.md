@@ -358,7 +358,7 @@ Expect HTTP 202 with one accepted event. Refresh the project overview: the sourc
 
 Add an email alert rule for the custom `smoke_events` metric, condition above 10, a 15-minute window, and your email as recipient. Wait for the next evaluation, normally within five minutes. Confirm the email arrives and the rule's state changes. Repeated evaluation within its cooldown should not send another alert.
 
-Now connect one real provider using `/docs/connect`. Provider polling normally runs every 30 minutes; Stripe reconciliation runs daily at 02:00 in the server's timezone. A source waiting for its first scheduled sync is not automatically broken. Check application logs for polling outcomes.
+Now connect one real provider using `/docs/connect`. Provider polling runs hourly on Free and every 5 minutes on Pro (self-hosted copies count as Pro); Stripe reconciliation runs daily at 02:00 in the server's timezone. A source waiting for its first scheduled sync is not automatically broken. Check application logs for polling outcomes.
 
 After testing, clear the temporary PowerShell variables:
 

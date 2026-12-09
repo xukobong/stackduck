@@ -50,7 +50,7 @@ export default function ConnectSupabase() {
           copy the new snippet and run it again — it safely replaces the old function.
         </Trouble>
         <Trouble title="Connected, but no data yet">
-          Polling runs about every 30 minutes — give it one full cycle. Active users count sign-ins
+          Data refreshes hourly on Free and every 5 minutes on Pro — give it one full cycle. Active users count sign-ins
           from the last 30 days, so brand-new projects legitimately show zero.
         </Trouble>
       </div>

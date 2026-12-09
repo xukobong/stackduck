@@ -7,6 +7,7 @@ import { ALERT_CHANNELS, METRIC_TYPES, MetricType, type AlertChannel } from '../
 import { ProjectAccess } from '../projects/project-access';
 import { AlertRulesService } from './alert-rules.service';
 import { AlertsService } from './alerts.service';
+import { PlanService, channelLimitMessage } from '../billing/plan.service';
 
 type Req = { user: { userId: string } };
 
@@ -46,7 +47,14 @@ export class AlertsController {
     private readonly access: ProjectAccess,
     private readonly rules: AlertRulesService,
     private readonly alerts: AlertsService,
+    private readonly plans: PlanService,
   ) {}
+
+  /** Free delivers by email only; other channels are Pro. */
+  private async assertChannel(userId: string, channel: AlertChannel | undefined): Promise<void> {
+    if (!channel) return;
+    if (!(await this.plans.limitsFor(userId)).alertChannels.includes(channel)) err(403, 'plan_limit', channelLimitMessage(channel));
+  }
 
   @Get()
   async list(@Req() req: Req, @Param('projectId') projectId: string) {
@@ -73,6 +81,7 @@ export class AlertsController {
   @Throttle({ default: { ttl: 60_000, limit: 5 } })
   async test(@Req() req: Req, @Param('projectId') projectId: string, @Body() dto: TestChannelDto) {
     const project = await this.access.owned(req.user.userId, projectId);
+    await this.assertChannel(req.user.userId, dto.channel);
     const target = await this.rules.validateDestination(dto.channel, dto.channelTarget);
     try {
       await this.alerts.sendTest(dto.channel, target, project.name);
@@ -85,12 +94,14 @@ export class AlertsController {
   @Post()
   async create(@Req() req: Req, @Param('projectId') projectId: string, @Body() dto: CreateRuleDto) {
     await this.access.owned(req.user.userId, projectId);
+    await this.assertChannel(req.user.userId, dto.channel);
     return { rule: await this.rules.create(projectId, dto) };
   }
 
   @Patch(':ruleId')
   async update(@Req() req: Req, @Param('projectId') projectId: string, @Param('ruleId') ruleId: string, @Body() dto: UpdateRuleDto) {
     await this.access.owned(req.user.userId, projectId);
+    await this.assertChannel(req.user.userId, dto.channel);
     return { rule: await this.rules.update(projectId, ruleId, dto) };
   }
 

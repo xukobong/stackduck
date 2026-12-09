@@ -1,6 +1,6 @@
 # Connector reference
 
-Connectors attach to a project and write normalized metrics into its existing charts and alert system. Provider credentials are sent to the authenticated API, encrypted, and never saved in the connector document or returned to the client. Poll-based integrations run every 30 minutes. Provider permissions should be limited to read access.
+Connectors attach to a project and write normalized metrics into its existing charts and alert system. Provider credentials are sent to the authenticated API, encrypted, and never saved in the connector document or returned to the client. Poll-based integrations run hourly on Free and every 5 minutes on Pro. Provider permissions should be limited to read access.
 
 Credential storage differs between the two backends while the migration completes. The live Firebase backend keeps secrets in Secret Manager and stores only a `credentialsRef` on the connector. The new NestJS backend stores them in an encrypted column (`credentials_enc`, AES-256-GCM, key from `CREDENTIALS_ENCRYPTION_KEY`) — see [D29](DECISIONS.md) — and strips that column from every API response. Because Secret Manager ciphertext can't be decrypted without the original IAM, credentials do not migrate: after the cutover each connector shows a one-time "reconnect" prompt instead of failing silently ([D34](DECISIONS.md)).
 

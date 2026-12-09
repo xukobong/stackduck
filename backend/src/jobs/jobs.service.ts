@@ -8,7 +8,7 @@ import { Connector } from '../entities/connector.entity';
 import { MetricsService } from '../metrics/metrics.service';
 import { Project } from '../entities/project.entity';
 import { DigestService } from '../insights/digest.service';
-import { PlanService } from '../billing/plan.service';
+import { PlanService, monitoredProjectIds, type PlanLimits } from '../billing/plan.service';
 
 /**
  * Scheduled jobs (@nestjs/schedule):
@@ -30,31 +30,46 @@ export class JobsService {
     private readonly plans: PlanService,
   ) {}
 
-  private async activeProjects(): Promise<Array<{ id: string; ownerId: string }>> {
+  private async activeProjects(): Promise<Array<{ id: string; ownerId: string; createdAt?: Date }>> {
     return this.projects.find({
       where: { status: In(['active', 'paused']) },
-      select: { id: true, ownerId: true },
+      select: { id: true, ownerId: true, createdAt: true },
     });
+  }
+
+  /**
+   * Drops projects beyond each owner's plan count (Free: the 3 oldest keep
+   * refreshing). Nothing is deleted; the rest resume on upgrade.
+   */
+  private async withinPlan<T extends { id: string; ownerId: string; createdAt?: Date }>(projects: T[], limits: Map<string, PlanLimits>): Promise<T[]> {
+    const byOwner = new Map<string, T[]>();
+    for (const p of projects) byOwner.set(p.ownerId, [...(byOwner.get(p.ownerId) ?? []), p]);
+    const keep = new Set<string>();
+    for (const [ownerId, owned] of byOwner) {
+      if (!limits.has(ownerId)) limits.set(ownerId, await this.plans.limitsFor(ownerId));
+      for (const id of monitoredProjectIds(owned, limits.get(ownerId)!.maxProjects)) keep.add(id);
+    }
+    return projects.filter((p) => keep.has(p.id));
   }
 
   /**
    * Polls connectors of `types`. With `respectInterval`, a connector is only
    * polled once its interval has elapsed: the owner's plan sets the floor
-   * (Free 30 min, Pro 5 min), and a longer per-connector setting wins.
+   * (Free hourly, Pro 5 min), and a longer per-connector setting wins.
    */
   private async pollTypes(types: Connector['type'][], respectInterval = false, now = new Date()) {
-    const projects = await this.activeProjects();
-    if (!projects.length) return { polled: 0, failed: 0, skipped: 0 };
+    const limits = new Map<string, PlanLimits>();
+    const all = await this.activeProjects();
+    const projects = await this.withinPlan(all, limits);
+    if (!all.length) return { polled: 0, failed: 0, skipped: 0 };
     let polled = 0;
     let failed = 0;
     let skipped = 0;
-    const planMinutes = new Map<string, number>();
     for (const { id: projectId, ownerId } of projects) {
       const conns = await this.connectors.find({ where: { projectId } });
       for (const conn of conns.filter((c) => types.includes(c.type))) {
         if (respectInterval) {
-          if (!planMinutes.has(ownerId)) planMinutes.set(ownerId, (await this.plans.limitsFor(ownerId)).pollMinutes);
-          const every = Math.max(planMinutes.get(ownerId)!, conn.pollIntervalMinutes ?? 0);
+          const every = Math.max(limits.get(ownerId)!.pollMinutes, conn.pollIntervalMinutes ?? 0);
           // One minute of slack so a 5-minute cadence doesn't drift to 10.
           if (conn.lastFetchedAt && now.getTime() - conn.lastFetchedAt.getTime() < (every - 1) * 60_000) {
             skipped += 1;

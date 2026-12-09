@@ -11,6 +11,8 @@ export interface ProjectListEntry {
   anomalies?: MetricAnomaly[]
   /** Last 30 UTC days, oldest first: data arrived, an alert was breaching, or nothing arrived. */
   history?: DayState[]
+  /** Past the plan's project count: visible, but no longer refreshing. */
+  outsidePlan?: boolean
 }
 
 export type DayState = 'ok' | 'alert' | 'none'

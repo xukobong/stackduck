@@ -87,7 +87,7 @@ export default function ConnectFirebase() {
           fix that and retry in place.
         </Trouble>
         <Trouble title="Connected, but no data yet">
-          Polling runs about every 30 minutes — give it one full cycle before worrying.
+          Data refreshes hourly on Free and every 5 minutes on Pro — give it one full cycle before worrying.
         </Trouble>
       </div>
       <p className="mt-8 text-body-sm text-ink-muted">

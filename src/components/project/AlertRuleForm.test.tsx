@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import AlertRuleForm from './AlertRuleForm'
 import { ApiError } from '../../lib/api'
@@ -11,6 +12,8 @@ vi.mock('../../lib/api', async (actual) => {
   return { ...(await actual<typeof import('../../lib/api')>()), api: stub.current.api }
 })
 const api = () => stub.current!
+const plan = vi.hoisted(() => ({ current: null as null | { alertChannels: string[] } }))
+vi.mock('../../lib/plan', () => ({ usePlan: () => plan.current }))
 
 const keys = [{ metricType: 'error_metrics' as const, key: 'error_rate' }]
 const setup = (props: Partial<Parameters<typeof AlertRuleForm>[0]> = {}) => {
@@ -20,7 +23,15 @@ const setup = (props: Partial<Parameters<typeof AlertRuleForm>[0]> = {}) => {
 }
 
 describe('AlertRuleForm', () => {
-  beforeEach(() => api().reset())
+  beforeEach(() => { api().reset(); plan.current = null })
+
+  it('marks Slack as Pro on Free and blocks saving a Slack rule', async () => {
+    plan.current = { alertChannels: ['email'] }
+    render(<MemoryRouter><AlertRuleForm projectId="p1" keys={keys} editing={{ id: 'r1', metricType: 'error_metrics', key: 'error_rate', condition: 'above', threshold: 1, windowMinutes: 15, channel: 'slack', channelTarget: 'https://hooks.slack.com/services/T/B/X', status: 'active', cooldownMinutes: 60 } as never} channels={{ telegram: false, telegramBot: null }} onSaved={() => {}} onCancel={() => {}} /></MemoryRouter>)
+    expect((screen.getByRole('option', { name: 'Discord (Pro)' }) as HTMLOptionElement).disabled).toBe(true)
+    expect(screen.getByText(/alerts are part of Pro/)).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true)
+  })
 
   it('saves a rule with a fractional threshold to a Slack channel', async () => {
     api().resolve({ rule: { id: 'r1' } })

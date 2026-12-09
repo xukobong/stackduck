@@ -6,7 +6,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
 import { useAuthUser } from '../lib/useAuthUser'
-import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, getPlans, startCheckout, type PlanOffer } from '../lib/billing'
+import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, comparisonRows, getPlans, historyText, projectsText, refreshText, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
@@ -83,7 +83,7 @@ export default function Pricing() {
       if (!active) return
       setOffers(r.plans)
       setTeamsNote(r.teamsNote)
-      if (r.limits) setLimits(r.limits)
+      if (r.limits) setLimits(withDefaults(r.limits))
     }).catch(() => { if (active) { setCatalogueError(true); setOffers([]) } })
     return () => { active = false }
   }, [attempt])
@@ -111,13 +111,14 @@ export default function Pricing() {
 
   const rows = comparisonRows(limits, { monthly: price('monthly'), yearly: price('yearly') })
 
+  const free = limits.free
   const freeFeatures = [
-    'Unlimited projects and every connector',
-    'A daily or weekly “what changed” email',
+    `${projectsText(free.maxProjects)}, every connector`,
+    `A ${free.dailyDigest ? 'daily or weekly' : 'weekly'} “what changed” email`,
     'Unusual-change detection, no thresholds needed',
-    'Alerts to email, Slack, Discord, Telegram, or webhook',
+    `Alerts by ${alertsText(free.alertChannels).toLowerCase()}`,
     'A public status page for each project',
-    '90 days of history',
+    `Data ${refreshText(free.pollMinutes)}, ${historyText(free.historyDays)} of history`,
   ]
 
   return (
@@ -163,8 +164,8 @@ export default function Pricing() {
                 <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
               </div>
               <p className="max-w-xl text-body-sm leading-relaxed text-ink-muted">
-                One price per account, not per seat. Fresher data (every 5 minutes), a year of history,
-                your digest in chat, and public pages that show your numbers without our badge.
+                One price per account, not per seat. Unlimited projects, alerts in Slack, Discord, Telegram
+                or webhook, data every 5 minutes, a year of history, and public pages without our badge.
               </p>
             </div>
             {error && <p role="alert" className="mt-4 font-inter text-sm text-coral-emphasis">{error}</p>}

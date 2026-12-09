@@ -13,6 +13,7 @@ import { InsightsService } from '../insights/insights.service';
 import type { KeyTrend } from '../insights/trends';
 import { HISTORY_DAYS, dailyHistory } from '../insights/history';
 import { MetricsService } from '../metrics/metrics.service';
+import { PlanService, monitoredProjectIds, projectLimitMessage } from '../billing/plan.service';
 import { suggestConnectors } from './suggestions';
 import { SuggestionsService } from './suggestions.service';
 
@@ -36,10 +37,20 @@ export class ProjectsService {
     private readonly insights: InsightsService,
     private readonly audit: AuditService,
     private readonly suggestionsSource: SuggestionsService,
+    private readonly plans: PlanService,
   ) {}
+
+  /** Refuses a new (or un-archived) project once the plan's project count is reached. */
+  private async assertRoomFor(ownerId: string): Promise<void> {
+    const { maxProjects } = await this.plans.limitsFor(ownerId);
+    if (maxProjects === null) return;
+    const count = await this.projects.count({ where: { ownerId, status: In(['active', 'paused']) } });
+    if (count >= maxProjects) err(403, 'plan_limit', projectLimitMessage(maxProjects));
+  }
 
   async create(ownerId: string, dto: Partial<Pick<Project, 'name' | 'description' | 'stackTags' | 'repoUrl' | 'liveUrl' | 'environment' | 'notes'>>) {
     if (!dto.name?.trim()) return err(400, 'invalid_argument', 'Project "name" is required.');
+    await this.assertRoomFor(ownerId);
     const p = await this.projects.save(this.projects.create({
       ownerId, name: dto.name.trim(), status: 'active', description: dto.description, stackTags: dto.stackTags ?? [],
       repoUrl: dto.repoUrl, liveUrl: dto.liveUrl, environment: dto.environment, notes: dto.notes,
@@ -102,7 +113,14 @@ export class ProjectsService {
   async list(ownerId: string, status?: string) {
     const where: Record<string, unknown> = { ownerId };
     if (status && (PROJECT_STATUSES as readonly string[]).includes(status)) where['status'] = status;
-    return this.summaries(await this.projects.find({ where, order: { updatedAt: 'DESC' } }));
+    const rows = await this.projects.find({ where, order: { updatedAt: 'DESC' } });
+    const summaries = await this.summaries(rows);
+    // Projects past the plan's count stay visible but stop refreshing.
+    const { maxProjects } = await this.plans.limitsFor(ownerId);
+    if (maxProjects === null) return summaries;
+    const live = await this.projects.find({ where: { ownerId, status: In(['active', 'paused']) }, select: { id: true, createdAt: true } });
+    const monitored = monitoredProjectIds(live, maxProjects);
+    return summaries.map((s) => ({ ...s, outsidePlan: s.project.status !== 'archived' && !monitored.has(s.project.id) }));
   }
 
   async update(project: Project, dto: Record<string, unknown>) {
@@ -113,6 +131,9 @@ export class ProjectsService {
       if (f === 'name' && v !== null && (typeof v !== 'string' || !v.trim())) return err(400, 'invalid_argument', 'Project "name" must not be blank.');
       if (f === 'status' && !(PROJECT_STATUSES as readonly string[]).includes(v as string)) return err(400, 'invalid_argument', 'Invalid status.');
       patch[f] = v === null ? null : f === 'name' ? (v as string).trim() : v;
+    }
+    if (project.status === 'archived' && (patch.status === 'active' || patch.status === 'paused')) {
+      await this.assertRoomFor(project.ownerId);
     }
     await this.projects.update({ id: project.id }, patch);
     return this.projects.findOneOrFail({ where: { id: project.id } });

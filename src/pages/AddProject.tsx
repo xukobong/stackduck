@@ -55,6 +55,7 @@ export default function AddProject() {
   const [environment, setEnvironment] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [atLimit, setAtLimit] = useState(false)
   const [busy, setBusy] = useState(false)
 
   // Step 2
@@ -63,6 +64,7 @@ export default function AddProject() {
   async function onCreate(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    setAtLimit(false)
     setBusy(true)
     try {
       const body: Record<string, unknown> = { name: name.trim() }
@@ -77,6 +79,7 @@ export default function AddProject() {
       setPhase('connect')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not create project.')
+      setAtLimit(err instanceof ApiError && err.code === 'plan_limit')
     } finally {
       setBusy(false)
     }
@@ -179,7 +182,7 @@ export default function AddProject() {
               </label>
             </>
           )}
-          {error && <p role="alert" className="text-sm text-coral-emphasis">{error}</p>}
+          {error && <p role="alert" className="text-sm text-coral-emphasis">{error}{atLimit && <> <Link className="text-link" to="/pricing">See Pro</Link></>}</p>}
           <button className="btn-primary" type="submit" disabled={busy || !name.trim()}>
             {busy ? 'Creating…' : 'Create project'}
           </button>

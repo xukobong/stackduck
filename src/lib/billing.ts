@@ -8,9 +8,15 @@ export interface PlanOffer {
 }
 
 /** What a plan unlocks (mirrors PLAN_LIMITS in backend/src/billing/plan.service.ts). */
+export type AlertChannelName = 'email' | 'webhook' | 'slack' | 'discord' | 'telegram'
+
 export interface PlanLimits {
+  /** Null means unlimited. */
+  maxProjects: number | null
   pollMinutes: number
   historyDays: number
+  alertChannels: readonly AlertChannelName[]
+  dailyDigest: boolean
   chatDigest: boolean
   publicMetrics: boolean
   hideBadge: boolean
@@ -32,28 +38,60 @@ export const FALLBACK_PRICES = { monthly: 9.99, yearly: 107.89 } as const
 
 /** Shown until the API answers (and if it can't); the API's copy wins. */
 export const DEFAULT_LIMITS: { free: PlanLimits; pro: PlanLimits } = {
-  free: { pollMinutes: 30, historyDays: 90, chatDigest: false, publicMetrics: false, hideBadge: false },
-  pro: { pollMinutes: 5, historyDays: 365, chatDigest: true, publicMetrics: true, hideBadge: true },
+  free: { maxProjects: 3, pollMinutes: 60, historyDays: 30, alertChannels: ['email'], dailyDigest: false, chatDigest: false, publicMetrics: false, hideBadge: false },
+  pro: { maxProjects: null, pollMinutes: 5, historyDays: 365, alertChannels: ['email', 'webhook', 'slack', 'discord', 'telegram'], dailyDigest: true, chatDigest: true, publicMetrics: true, hideBadge: true },
 }
 
-function historyText(days: number): string {
+export function historyText(days: number): string {
   return days % 365 === 0 ? `${days / 365} year${days === 365 ? '' : 's'}` : `${days} days`
 }
+
+/** "every 5 minutes", "hourly", "every 2 hours" */
+export function refreshText(minutes: number): string {
+  if (minutes === 60) return 'hourly'
+  if (minutes % 60 === 0) return `every ${minutes / 60} hours`
+  return `every ${minutes} minutes`
+}
+
+export function projectsText(max: number | null): string {
+  return max === null ? 'Unlimited projects' : `Up to ${max} projects`
+}
+
+const CHANNEL_LABEL: Record<AlertChannelName, string> = { email: 'email', webhook: 'webhook', slack: 'Slack', discord: 'Discord', telegram: 'Telegram' }
+
+/** "Email" or "Email, Slack, Discord, Telegram, webhook" */
+export function alertsText(channels: readonly AlertChannelName[]): string {
+  const order: AlertChannelName[] = ['email', 'slack', 'discord', 'telegram', 'webhook']
+  const names = order.filter((c) => channels.includes(c)).map((c) => CHANNEL_LABEL[c])
+  const text = names.join(', ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Server limits over the defaults, so a field an older API lacks keeps its default. */
+export function withDefaults(limits?: Partial<{ free: Partial<PlanLimits>; pro: Partial<PlanLimits> }>): { free: PlanLimits; pro: PlanLimits } {
+  return { free: { ...DEFAULT_LIMITS.free, ...limits?.free }, pro: { ...DEFAULT_LIMITS.pro, ...limits?.pro } }
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /** The Free vs Pro table, derived from the limits the API enforces. */
 export function comparisonRows(limits: { free: PlanLimits; pro: PlanLimits }, prices: { monthly: number; yearly: number }) {
   const side = (l: PlanLimits) => ({
-    refresh: `Every ${l.pollMinutes} minutes`,
+    projects: l.maxProjects === null ? 'Unlimited' : `Up to ${l.maxProjects}`,
+    alerts: alertsText(l.alertChannels),
+    refresh: cap(refreshText(l.pollMinutes)),
     history: historyText(l.historyDays),
-    digest: l.chatDigest ? 'Email + Slack, Discord, or Telegram' : 'Email, daily or weekly',
+    digest: `${l.dailyDigest ? 'Daily or weekly' : 'Weekly'}, by email${l.chatDigest ? ', Slack, Discord, or Telegram' : ''}`,
     page: l.publicMetrics ? `Your metrics shown${l.hideBadge ? ', no badge' : ''}` : 'Status and uptime, with a Stackduck badge',
   })
   const f = side(limits.free)
   const p = side(limits.pro)
   return [
     { label: 'Price', free: '$0', pro: `$${prices.monthly.toFixed(2)}/mo or $${prices.yearly.toFixed(2)}/yr` },
-    { label: 'Projects and connectors', free: 'Unlimited, all of them', pro: 'Unlimited, all of them' },
-    { label: 'Alerts', free: 'Email, Slack, Discord, Telegram, webhook', pro: 'Email, Slack, Discord, Telegram, webhook' },
+    { label: 'Projects', free: f.projects, pro: p.projects },
+    { label: 'Connectors', free: 'All of them', pro: 'All of them' },
+    { label: 'Unusual-change detection', free: 'Included', pro: 'Included' },
+    { label: 'Alerts', free: f.alerts, pro: p.alerts },
     { label: '“What changed” digest', free: f.digest, pro: p.digest },
     { label: 'Data refresh', free: f.refresh, pro: p.refresh },
     { label: 'History', free: f.history, pro: p.history },

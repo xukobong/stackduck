@@ -488,3 +488,30 @@ and pricing page read:
 - Archived the Firebase-era `API_CONTRACT.md` under `docs/archive/`, removed
   `pipeline.done`, renamed Proxibay → Stackduck in the specs, and corrected the
   documented Node requirement (24.9+, as both package.json files already say).
+
+## D42 — A smaller Free tier, gated on project count (2026-12-09)
+
+Free gave away the thing Stackduck sells: unlimited projects, every alert
+channel, and daily digests. Someone running eight side projects had no reason
+to pay, and every free project was polled forever. `PLAN_LIMITS` now reads:
+
+| | Free | Pro |
+| --- | --- | --- |
+| Projects (active or paused) | 3 | Unlimited |
+| Alerts | Email | Email, Slack, Discord, Telegram, webhook |
+| Poll cadence | Hourly | 5 min |
+| History | 30 days | 1 year |
+| Digest | Weekly email | Daily or weekly, email or chat |
+
+Unchanged on Free: every connector, unusual-change detection, and the public
+status page with its badge.
+
+- **Enforced where it costs or matters**: creating or un-archiving a project
+  past the count is a 403 `plan_limit`; alert rules and test sends refuse
+  channels outside the plan; the poller only polls the owner's oldest three
+  projects; a daily digest preference is sent weekly.
+- **Downgrades lose nothing.** Extra projects stay visible (marked "Not
+  refreshing on Free") and resume on upgrade. A saved Slack/Discord/Telegram/
+  webhook rule keeps firing, but to the owner's account email, so a downgrade
+  never silences an alert.
+- Still inert until `BILLING_ENFORCED=true`; self-hosted copies stay unlimited.

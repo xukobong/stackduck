@@ -1,3 +1,4 @@
+import { User } from '../entities/user.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AlertRule } from '../entities/alert-rule.entity';
@@ -9,7 +10,7 @@ import { AlertsService } from './alerts.service';
 import { AlertRulesService } from './alert-rules.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([AlertRule, AlertFiring, Project]), MetricsModule],
+  imports: [TypeOrmModule.forFeature([AlertRule, AlertFiring, Project, User]), MetricsModule],
   controllers: [AlertsController],
   providers: [AlertsService, AlertRulesService],
   exports: [AlertsService, AlertRulesService],

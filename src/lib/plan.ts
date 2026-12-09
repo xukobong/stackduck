@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import type { PlanLimits } from './billing'
 
-export interface PlanInfo {
+export interface PlanInfo extends PlanLimits {
   plan: 'free' | 'pro'
-  pollMinutes: number
-  historyDays: number
-  chatDigest: boolean
-  publicMetrics: boolean
-  hideBadge: boolean
   /** False while everything is free (early access or self-hosted). */
   billingEnforced: boolean
 }

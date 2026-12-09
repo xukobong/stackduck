@@ -5,7 +5,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { StackduckMark } from '../components/Logo'
 import { CONNECTORS, CONNECTOR_ORDER } from '../lib/connectors'
-import { DEFAULT_LIMITS, FALLBACK_PRICES, getPlans, type PlanLimits } from '../lib/billing'
+import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, withDefaults, getPlans, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
 import { useAuthUser } from '../lib/useAuthUser'
 import './landing.css'
 
@@ -26,14 +26,13 @@ function usePlanSummary() {
     let active = true
     void getPlans().then((r) => {
       if (!active) return
-      setState({ limits: r.limits ?? DEFAULT_LIMITS, monthly: r.plans.find((o) => o.period === 'monthly')?.price ?? FALLBACK_PRICES.monthly })
+      setState({ limits: withDefaults(r.limits), monthly: r.plans.find((o) => o.period === 'monthly')?.price ?? FALLBACK_PRICES.monthly })
     }).catch(() => { /* fallback copy stays */ })
     return () => { active = false }
   }, [])
   return state
 }
 
-const history = (days: number) => (days % 365 === 0 ? `${days / 365} year${days === 365 ? '' : 's'}` : `${days} days`)
 
 /** Primary call to action whose label always matches where it goes. */
 function StartCta({ size = 'lg' }: { size?: 'lg' | 'md' }) {
@@ -91,7 +90,7 @@ export default function Landing() {
             <p className="sub">Stackduck watches users, errors, revenue and uptime across every app you run, and sends one short briefing each morning. No dashboards to build. No thresholds to tune.</p>
             <div className="ctas"><StartCta /><Link className="btn sec lg" to="/docs#quickstart">Self-host with Docker</Link></div>
             <ul className="trustline">
-              <li><Tick />Free for unlimited projects</li>
+              <li><Tick />Free for up to {free.maxProjects ?? 3} projects</li>
               <li><Tick />Open source, MIT</li>
               <li><Tick />Read-only access to your tools</li>
             </ul>
@@ -191,7 +190,7 @@ export default function Landing() {
           <dl className="wrap nums">
             <div><dt>{SOURCES.length}</dt><dd>sources, from Stripe to Sentry</dd></div>
             <div><dt>{pro.pollMinutes} min</dt><dd>data refresh on Pro</dd></div>
-            <div><dt>{history(pro.historyDays)}</dt><dd>of history on Pro</dd></div>
+            <div><dt>{historyText(pro.historyDays)}</dt><dd>of history on Pro</dd></div>
             <div><dt>0</dt><dd>thresholds to set by hand</dd></div>
           </dl>
         </section>
@@ -224,16 +223,16 @@ export default function Landing() {
 
         <section className="band blk" id="pricing" style={{ paddingTop: 0 }} aria-labelledby="pricing-heading">
           <div className="wrap">
-            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">Free for every project. Pro when you want more</h2></div>
+            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">Free for your first {free.maxProjects ?? 3} projects. Pro when you run more</h2></div>
             <div className="plans">
               <div className="plan">
                 <div className="nm">Free</div>
                 <div className="price">$0</div>
                 <ul>
-                  <li><Tick />Unlimited projects and connectors</li>
-                  <li><Tick />Alerts by email, Slack, Discord, Telegram, webhook</li>
-                  <li><Tick />Daily or weekly email digest</li>
-                  <li><Tick />Data every {free.pollMinutes} minutes, {history(free.historyDays)} of history</li>
+                  <li><Tick />{projectsText(free.maxProjects)}, every connector</li>
+                  <li><Tick />Unusual-change detection, alerts by {alertsText(free.alertChannels).toLowerCase()}</li>
+                  <li><Tick />{free.dailyDigest ? 'Daily or weekly' : 'Weekly'} email digest</li>
+                  <li><Tick />Data {refreshText(free.pollMinutes)}, {historyText(free.historyDays)} of history</li>
                 </ul>
                 <Link className="btn sec lg" to="/signin?mode=signup">Start free</Link>
               </div>
@@ -241,9 +240,9 @@ export default function Landing() {
                 <div className="nm">Pro <span className="tag">Most useful</span></div>
                 <div className="price">${monthly.toFixed(2)}<small> / month</small></div>
                 <ul>
-                  <li><Tick />Everything in Free</li>
-                  <li><Tick />Digest in Slack, Discord or Telegram too</li>
-                  <li><Tick />Data every {pro.pollMinutes} minutes, {history(pro.historyDays)} of history</li>
+                  <li><Tick />{projectsText(pro.maxProjects)}</li>
+                  <li><Tick />Alerts and digest in Slack, Discord, Telegram or webhook</li>
+                  <li><Tick />Data {refreshText(pro.pollMinutes)}, {historyText(pro.historyDays)} of history</li>
                   <li><Tick />Public metrics on your status page, no badge</li>
                 </ul>
                 <Link className="btn pri lg" to="/pricing">Upgrade to Pro</Link>

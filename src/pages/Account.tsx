@@ -7,6 +7,7 @@ import { useAuthUser } from '../lib/useAuthUser'
 import { DEFAULT_PREFS, coercePrefs, saveUserPrefs, type UserPrefs } from '../lib/prefs'
 import UserAvatar from '../components/UserAvatar'
 import DigestChatSetting from '../components/DigestChatSetting'
+import { usePlan } from '../lib/plan'
 
 
 function deviceTimeZone(): string {
@@ -93,6 +94,8 @@ const PROVIDER_LABEL: Record<string, string> = {
  * user row (PATCH /v1/auth/me).
  */
 export default function Account() {
+  const plan = usePlan()
+  const dailyLocked = Boolean(plan && !plan.dailyDigest)
   const user = useAuthUser()
   const navigate = useNavigate()
 
@@ -321,10 +324,11 @@ export default function Account() {
                   <label className="block">
                     <span className="mb-1 block font-inter text-sm font-medium text-ink">How often</span>
                     <select className="input" value={prefs.digestFrequency} onChange={(e) => setPrefs((p) => ({ ...p, digestFrequency: e.target.value as UserPrefs['digestFrequency'] }))}>
-                      <option value="daily">Every day</option>
+                      <option value="daily" disabled={dailyLocked && prefs.digestFrequency !== 'daily'}>Every day{dailyLocked ? ' (Pro)' : ''}</option>
                       <option value="weekly">Weekly, on Mondays</option>
                       <option value="off">Off</option>
                     </select>
+                    {dailyLocked && prefs.digestFrequency === 'daily' && <span className="mt-1 block text-xs text-ink-muted">Daily digests are part of Pro. You'll get it weekly until you upgrade.</span>}
                   </label>
                   <label className="block">
                     <span className="mb-1 block font-inter text-sm font-medium text-ink">Send at</span>
