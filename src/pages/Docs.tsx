@@ -58,7 +58,7 @@ export default function Docs() {
         </p>
         </header>
 
-        <nav aria-label="On this page" className="glass-nav sticky top-0 z-10 -mx-6 mt-6 border-y px-6 py-3">
+        <nav aria-label="On this page" className="glass-nav sticky top-16 z-10 -mx-6 mt-6 border-y border-line px-6 py-3">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 font-inter text-sm font-medium">
             <span className="hidden text-xs font-semibold uppercase text-ink-muted sm:inline">On this page</span>
             <a href="#get-started" className="nav-link">Get started</a>

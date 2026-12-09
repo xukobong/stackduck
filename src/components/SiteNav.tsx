@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import Logo from './Logo'
-import GitHubStars from './GitHubStars'
 import UserMenu from './UserMenu'
 import ThemeSwitcher from './ThemeSwitcher'
 import { useAuthUser } from '../lib/useAuthUser'
 
-export type SiteSection = 'about' | 'docs' | 'pricing'
+export type SiteSection = 'about' | 'docs' | 'pricing' | 'security' | 'changelog'
 
 const LINKS: Array<{ to: string; label: string; key: SiteSection }> = [
   { to: '/about', label: 'About', key: 'about' },
   { to: '/docs', label: 'Docs', key: 'docs' },
   { to: '/pricing', label: 'Pricing', key: 'pricing' },
+  { to: '/security', label: 'Security', key: 'security' },
+  { to: '/changelog', label: 'Changelog', key: 'changelog' },
 ]
 
 /** Public marketing nav — single instance per page (no app-chrome double nav).
@@ -28,11 +29,10 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
     return () => document.removeEventListener('keydown', escape)
   }, [mobileOpen])
   return (
-    <nav className="glass-nav relative z-30 border-b border-line">
-      <div className="mx-auto flex max-w-[var(--page-max-width)] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+    <nav className="glass-nav sticky top-0 z-30 border-b border-line px-[max(5vw,16px)]">
+      <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-8">
         <Logo />
-        <div className="flex items-center gap-2 sm:gap-5">
-          <div className="hidden items-center gap-5 text-sm sm:flex">
+        <div className="hidden items-center gap-6 text-sm md:flex">
             {LINKS.map((l) => (
               <Link
                 key={l.key}
@@ -43,7 +43,9 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
                 {l.label}
               </Link>
             ))}
-          </div>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeSwitcher />
           {user === undefined ? (
             <span className="skeleton h-9 w-20" aria-hidden="true" />
           ) : user ? (
@@ -54,16 +56,19 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
               <UserMenu user={user} />
             </>
           ) : (
-            <Link to="/signin" className="btn-ghost whitespace-nowrap">
-              Sign in
-            </Link>
+            <>
+              <Link to="/signin" className="btn-ghost hidden whitespace-nowrap sm:inline-flex">
+                Sign in
+              </Link>
+              <Link to="/signin?mode=signup" className="btn-primary whitespace-nowrap">
+                Start free
+              </Link>
+            </>
           )}
-          <ThemeSwitcher />
-          <span className="hidden sm:block"><GitHubStars /></span>
           <button
             ref={triggerRef}
             type="button"
-            className="grid size-11 place-items-center rounded-lg border border-line text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring sm:hidden"
+            className="grid size-10 place-items-center rounded-lg border border-line text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring md:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="site-mobile-navigation"
@@ -74,7 +79,7 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
         </div>
       </div>
       {mobileOpen && (
-        <div id="site-mobile-navigation" className="glass border-t border-line px-4 py-3 sm:hidden">
+        <div id="site-mobile-navigation" className="glass border-t border-line px-4 py-3 md:hidden">
           <div className="mx-auto flex max-w-[var(--page-max-width)] flex-col gap-1">
             {LINKS.map((link) => (
               <Link
@@ -87,6 +92,11 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
                 {link.label}
               </Link>
             ))}
+            {!user && (
+              <Link to="/signin" onClick={() => setMobileOpen(false)} className="min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-inset sm:hidden">
+                Sign in
+              </Link>
+            )}
             {user && (
               <Link to="/portfolio" onClick={() => setMobileOpen(false)} className="min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-inset">
                 Portfolio

@@ -11,7 +11,7 @@ const organization = {
   '@type': 'Organization',
   name: 'Stackduck',
   url: `${origin}/`,
-  logo: `${origin}/logo-512-3d.png`,
+  logo: `${origin}/logo-512.png`,
   sameAs: ['https://github.com/xukobong/stackduck', 'https://x.com/StackduckApp'],
 }
 

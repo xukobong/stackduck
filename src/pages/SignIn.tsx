@@ -20,7 +20,7 @@ const PREVIEW_PROJECTS = [
 function AuthVisual() {
   return (
     <aside className="hidden min-h-screen flex-col justify-between border-r border-line bg-surface p-10 text-ink lg:flex xl:p-14">
-      <StackduckLockup to="/" markSize={36} />
+      <StackduckLockup to="/" markSize={24} />
       <div className="mx-auto w-full max-w-md py-12">
         <p className="text-xs font-medium text-ink-muted">Your portfolio, at a glance</p>
         <h2 className="mt-3 max-w-sm font-inter text-3xl font-semibold leading-tight tracking-tight">A little clarity for<br />your whole stack.</h2>
@@ -227,7 +227,7 @@ export default function SignIn() {
       <section className="order-1 flex min-h-screen items-center justify-center px-5 py-20 sm:px-8 lg:order-2">
       <div className="relative w-full max-w-[400px]">
         <div className="flex items-center justify-between">
-          <StackduckLockup to={null} markSize={34} />
+          <StackduckLockup to={null} markSize={24} />
           <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 font-inter text-sm text-ink-muted transition-colors hover:bg-inset hover:text-ink"><ArrowLeft size={16} aria-hidden="true" />Home</Link>
         </div>
         {resetToken ? (

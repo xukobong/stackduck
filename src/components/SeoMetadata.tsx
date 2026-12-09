@@ -9,7 +9,7 @@ const ORGANIZATION = {
   '@type': 'Organization',
   name: 'Stackduck',
   url: `${SITE_ORIGIN}/`,
-  logo: `${SITE_ORIGIN}/logo-512-3d.png`,
+  logo: `${SITE_ORIGIN}/logo-512.png`,
   sameAs: ['https://github.com/xukobong/stackduck', 'https://x.com/StackduckApp'],
 }
 

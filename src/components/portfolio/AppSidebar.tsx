@@ -37,7 +37,7 @@ export default function AppSidebar({ user }: { user: BackendUser }) {
     <aside aria-label="Workspace" className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-surface lg:flex">
       <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
         <Link to="/portfolio" className="flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-ring" aria-label="Stackduck home">
-          <StackduckMark size={30} />
+          <StackduckMark size={24} />
           <span className="text-base font-semibold tracking-tight">Stackduck</span>
         </Link>
         <UserMenu user={user} />
