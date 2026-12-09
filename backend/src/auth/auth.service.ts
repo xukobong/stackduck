@@ -210,7 +210,7 @@ export class AuthService {
    * tokens, reset tokens, then the user row.
    */
   async deleteMe(userId: string): Promise<void> {
-    const owned = await this.projects.find({ where: { ownerId: userId }, select: ['id'] });
+    const owned = await this.projects.find({ where: { ownerId: userId }, select: { id: true } });
     const ids = owned.map((p) => p.id);
     if (ids.length > 0) {
       await this.points.delete({ projectId: In(ids) });

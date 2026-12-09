@@ -28,7 +28,7 @@
     "@nestjs/schedule": "^12.0.4",
     "@nestjs/throttler": "^6.8.0",
     "@nestjs/typeorm": "^12.0.3",
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cors": "^2.8.5",
@@ -45,11 +45,11 @@
     "reflect-metadata": "^0.2.2",
     "resend": "^6.41.0",
     "rxjs": "^7.8.1",
-    "typeorm": "^0.3.20"
+    "typeorm": "^1.1.2"
   },
   "devDependencies": {
     "@nestjs/testing": "^12.6.3",
-    "@types/bcryptjs": "^2.4.6",
+    "@types/bcryptjs": "^3.0.0",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
@@ -61,7 +61,7 @@
     "typescript": "^7.0.2",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
-    "concurrently": "^9.0.0"
+    "concurrently": "^10.0.6"
   },
   "jest": {
     "testEnvironment": "node",

@@ -116,7 +116,7 @@ export class AlertsService {
 
   private async projectName(rule: AlertRule): Promise<string> {
     try {
-      return (await this.projects.findOne({ where: { id: rule.projectId }, select: ['id', 'name'] }))?.name ?? 'Your project';
+      return (await this.projects.findOne({ where: { id: rule.projectId }, select: { id: true, name: true } }))?.name ?? 'Your project';
     } catch {
       return 'Your project';
     }

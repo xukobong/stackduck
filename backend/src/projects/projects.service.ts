@@ -57,8 +57,8 @@ export class ProjectsService {
     if (!ids.length) return [];
     const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - (HISTORY_DAYS - 1) * 86_400_000);
     const [conns, breached, latest, trends, dataDays, firings] = await Promise.all([
-      this.connectors.find({ where: { projectId: In(ids) }, select: ['projectId', 'status'] }),
-      this.rules.find({ where: { projectId: In(ids), status: 'active', triggeredAt: Not(IsNull()) }, select: ['projectId'] }),
+      this.connectors.find({ where: { projectId: In(ids) }, select: { projectId: true, status: true } }),
+      this.rules.find({ where: { projectId: In(ids), status: 'active', triggeredAt: Not(IsNull()) }, select: { projectId: true } }),
       this.metrics.latestPerKeyForProjects(ids, 10),
       this.insights.trendsForProjects(ids, now),
       this.points.query(
@@ -71,7 +71,7 @@ export class ProjectsService {
           { projectId: In(ids), resolvedAt: IsNull() },
           { projectId: In(ids), resolvedAt: MoreThanOrEqual(from) },
         ],
-        select: ['projectId', 'firedAt', 'resolvedAt'],
+        select: { projectId: true, firedAt: true, resolvedAt: true },
       }),
     ]);
     const daysFor = new Map<string, Set<string>>();

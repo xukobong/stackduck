@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
+import type { PostgresDataSourceOptions } from 'typeorm/driver/postgres/PostgresDataSourceOptions';
 import { User, RefreshToken } from '../entities/user.entity';
 import { Project } from '../entities/project.entity';
 import { Connector } from '../entities/connector.entity';
@@ -16,7 +16,7 @@ import { AlertFiring } from '../entities/alert-firing.entity';
 import { MetricDaily } from '../entities/metric-daily.entity';
 import { HistoryAndSharing1791500000004 } from './migrations/1791500000004-history-and-sharing';
 
-export function databaseOptions(config: ConfigService): PostgresConnectionOptions {
+export function databaseOptions(config: ConfigService): PostgresDataSourceOptions {
   return {
     type: 'postgres',
     url: config.get<string>('DATABASE_URL'),

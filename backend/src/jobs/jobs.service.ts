@@ -33,7 +33,7 @@ export class JobsService {
   private async activeProjects(): Promise<Array<{ id: string; ownerId: string }>> {
     return this.projects.find({
       where: { status: In(['active', 'paused']) },
-      select: ['id', 'ownerId'],
+      select: { id: true, ownerId: true },
     });
   }
 
