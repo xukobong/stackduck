@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
-import type { PlanLimits } from './billing'
+import { getPlans, type PlanLimits } from './billing'
 
 export interface PlanInfo extends PlanLimits {
   plan: 'free' | 'pro'
@@ -20,4 +20,22 @@ export function usePlan(): PlanInfo | null {
     return () => { alive = false }
   }, [])
   return plan
+}
+
+let catalog: Promise<boolean> | null = null
+
+/**
+ * True until billing opens (no paid plan is offered yet), so public copy says
+ * "free during early access" instead of quoting limits nobody is held to.
+ * Assumes early access while loading or if the catalog can't be read.
+ */
+export function useEarlyAccess(): boolean {
+  const [early, setEarly] = useState(true)
+  useEffect(() => {
+    catalog ??= getPlans().then((r) => !r.plans.some((p) => p.offered)).catch(() => { catalog = null; return true })
+    let alive = true
+    void catalog.then((v) => { if (alive) setEarly(v) })
+    return () => { alive = false }
+  }, [])
+  return early
 }

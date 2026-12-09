@@ -5,6 +5,7 @@ import XIcon from '../components/XIcon'
 import { ArrowLeft } from 'lucide-react'
 import { StackduckLockup } from '../components/Logo'
 import { api, ApiError } from '../lib/api'
+import { useEarlyAccess } from '../lib/plan'
 import { adoptTokens, oauthStartUrl, refreshUser, subscribeSession } from '../lib/session'
 import type { OAuthSignInKind } from '../lib/oauth'
 
@@ -59,6 +60,7 @@ interface TokenPair {
  * OAuth), password reset. Consent checkbox gates signup.
  */
 export default function SignIn() {
+  const earlyAccess = useEarlyAccess()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [mode, setMode] = useState<Mode>(() => params.get('mode') === 'signup' ? 'signup' : 'signin')
@@ -218,7 +220,7 @@ export default function SignIn() {
           {isSignup ? 'Create your Stackduck account' : 'Sign in to Stackduck'}
         </h1>
         <p className="mt-2 text-center font-inter text-sm text-ink-muted">
-          {isSignup ? 'Free for up to 3 projects. No card needed.' : 'Welcome back. Pick up where you left off.'}
+          {isSignup ? (earlyAccess ? 'Free during early access. No card needed.' : 'Free for up to 3 projects. No card needed.') : 'Welcome back. Pick up where you left off.'}
         </p>
 
         <div id="auth-panel" key={mode} className="fade-swap">

@@ -6,6 +6,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
 import { useAuthUser } from '../lib/useAuthUser'
+import { useEarlyAccess } from '../lib/plan'
 import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, comparisonRows, getPlans, historyText, projectsText, refreshText, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
@@ -112,6 +113,7 @@ export default function Pricing() {
   const rows = comparisonRows(limits, { monthly: price('monthly'), yearly: price('yearly') })
 
   const free = limits.free
+  const earlyAccess = useEarlyAccess()
   const freeFeatures = [
     `${projectsText(free.maxProjects)}, every connector`,
     `A ${free.dailyDigest ? 'daily or weekly' : 'weekly'} “what changed” email`,
@@ -143,8 +145,9 @@ export default function Pricing() {
         <Reveal>
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
-              <p className="font-inter text-caption font-medium text-ink-muted">Included today</p>
-              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Everything you need to start</h2>
+              <p className="font-inter text-caption font-medium text-ink-muted">{earlyAccess ? 'Free plan' : 'Included today'}</p>
+              <h2 className="mt-2 font-inter text-heading-sm font-semibold">{earlyAccess ? 'What stays free when plans open' : 'Everything you need to start'}</h2>
+              {earlyAccess && <p className="mt-2 text-body-sm leading-relaxed text-ink-muted">Until then, every account gets everything in Pro for free.</p>}
             </div>
             <ul className="grid gap-x-8 gap-y-4 text-body text-ink-secondary sm:grid-cols-2">
               {freeFeatures.map((item) => (

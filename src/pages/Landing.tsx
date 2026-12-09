@@ -5,6 +5,7 @@ import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { StackduckMark } from '../components/Logo'
 import { CONNECTORS, CONNECTOR_ORDER } from '../lib/connectors'
+import { useEarlyAccess } from '../lib/plan'
 import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, withDefaults, getPlans, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
 import { useAuthUser } from '../lib/useAuthUser'
 import './landing.css'
@@ -78,6 +79,7 @@ const HISTORY: Array<[string, (i: number) => string]> = [
 export default function Landing() {
   const { limits, monthly } = usePlanSummary()
   const { free, pro } = limits
+  const earlyAccess = useEarlyAccess()
   return (
     <div className="lp min-h-screen">
       <SiteNav />
@@ -90,7 +92,7 @@ export default function Landing() {
             <p className="sub">Stackduck watches users, errors, revenue and uptime across every app you run, and sends one short briefing each morning. No dashboards to build. No thresholds to tune.</p>
             <div className="ctas"><StartCta /><Link className="btn sec lg" to="/docs#quickstart">Self-host with Docker</Link></div>
             <ul className="trustline">
-              <li><Tick />Free for up to {free.maxProjects ?? 3} projects</li>
+              <li><Tick />{earlyAccess ? 'Free during early access' : `Free for up to ${free.maxProjects ?? 3} projects`}</li>
               <li><Tick />Open source, MIT</li>
               <li><Tick />Read-only access to your tools</li>
             </ul>
@@ -223,7 +225,7 @@ export default function Landing() {
 
         <section className="band blk" id="pricing" style={{ paddingTop: 0 }} aria-labelledby="pricing-heading">
           <div className="wrap">
-            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">Free for your first {free.maxProjects ?? 3} projects. Pro when you run more</h2></div>
+            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">{earlyAccess ? 'Free during early access. Pro when plans open' : `Free for your first ${free.maxProjects ?? 3} projects. Pro when you run more`}</h2>{earlyAccess && <p>Every account gets Pro for free until billing opens. The plans below are what comes after.</p>}</div>
             <div className="plans">
               <div className="plan">
                 <div className="nm">Free</div>
