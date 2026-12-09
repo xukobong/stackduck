@@ -103,8 +103,8 @@ export default function About() {
                 I run a lot of projects - marketplaces, sign tools, lending experiments,
                 learning apps. Each one small, each one mine, each one with its own corner
                 of the internet to check. I got tired of building the same little dashboard
-                for every new idea, so I built the dashboard that ends all dashboards:
-                register the project once, plug in its data, and see everything side by side.
+                for every new idea, so I built one place for all of them: register the
+                project once, plug in its data, and see everything side by side.
               </p>
               <p>
                 I use Stackduck every day on my own portfolio. If it saves me one morning
@@ -112,7 +112,7 @@ export default function About() {
                 for anyone else running more than one thing.
               </p>
               <p className="font-medium text-ink">
-                - <span>Saviour Ukobong (</span><button className="text-link" onClick={() => setDevOpen(true)} title="About the developer">@xukobong</button><span>)</span>
+                - <button className="text-link" onClick={() => setDevOpen(true)} title="About the developer">@xukobong</button>
               </p>
             </div>
           </section>

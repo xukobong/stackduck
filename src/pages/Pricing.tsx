@@ -156,41 +156,45 @@ export default function Pricing() {
         </Reveal>
 
         <Reveal delay={0.06}>
-          <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
-            <div>
-              <p className="font-inter text-caption font-medium text-ink-muted">When plans open</p>
-              <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
-            </div>
-            <div className="min-w-0">
-              <p className="max-w-md text-body-sm leading-relaxed text-ink-muted">
+          <section className="border-b border-line py-10 md:py-12">
+            <div className="grid gap-3 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:items-end md:gap-12">
+              <div>
+                <p className="font-inter text-caption font-medium text-ink-muted">When plans open</p>
+                <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
+              </div>
+              <p className="max-w-xl text-body-sm leading-relaxed text-ink-muted">
                 One price per account, not per seat. Fresher data (every 5 minutes), a year of history,
                 your digest in chat, and public pages that show your numbers without our badge.
               </p>
-              {error && <p role="alert" className="mt-4 font-inter text-sm text-coral-emphasis">{error}</p>}
-              <div className="glass mt-5 overflow-hidden rounded-cards border border-line">
-                {(['monthly', 'yearly'] as const).map((period) => {
-                  const isOffered = offered(period)
-                  const amount = price(period)
-                  return (
-                    <div key={period} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 sm:grid-cols-[minmax(92px,0.45fr)_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-5 ${period === 'yearly' ? 'border-t border-line' : ''}`}>
-                      <h3 className="font-inter text-sm font-semibold capitalize sm:text-body">{period}</h3>
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
-                        <span className="font-inter text-lg font-semibold tabular-nums sm:text-subheading">${amount.toFixed(2)}</span>
-                        <span className="font-inter text-xs text-ink-muted sm:text-sm">/ {period === 'yearly' ? 'year' : 'month'}</span>
-                        {period === 'yearly' && <span className="badge badge-success !px-2 !py-1 text-[10px] sm:text-xs">10% off vs monthly</span>}
-                      </div>
-                      <button
-                        className="btn-primary col-start-2 row-start-1 row-span-2 whitespace-nowrap !px-3 !py-2 text-sm sm:col-start-3 sm:row-span-1 sm:!px-4"
-                        disabled={!isOffered || busy !== null}
-                        title={isOffered ? `Upgrade to Pro ${period}` : 'Coming soon - plans are not published yet'}
-                        onClick={() => void upgrade(period)}
-                      >
-                        {busy === period ? 'Starting…' : offers === null ? 'Checking…' : catalogueError ? 'Unavailable' : isOffered ? `Upgrade ${period}` : 'Coming soon'}
-                      </button>
+            </div>
+            {error && <p role="alert" className="mt-4 font-inter text-sm text-coral-emphasis">{error}</p>}
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {(['monthly', 'yearly'] as const).map((period) => {
+                const isOffered = offered(period)
+                const amount = price(period)
+                const yearly = period === 'yearly'
+                return (
+                  <div key={period} className={`flex flex-col rounded-cards border bg-surface p-6 sm:p-8 ${yearly ? 'border-ink/40' : 'border-line'}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-inter text-body font-semibold capitalize">{period}</h3>
+                      {yearly && <span className="badge badge-success !px-2 !py-1 text-xs">10% off vs monthly</span>}
                     </div>
-                  )
-                })}
-              </div>
+                    <p className="mt-4 flex items-baseline gap-2">
+                      <span className="font-inter text-4xl font-semibold tracking-tight tabular-nums">${amount.toFixed(2)}</span>
+                      <span className="font-inter text-sm text-ink-muted">/ {yearly ? 'year' : 'month'}</span>
+                    </p>
+                    <p className="mt-2 text-body-sm text-ink-muted">{yearly ? 'Billed once a year' : 'Billed monthly, cancel any time'}</p>
+                    <button
+                      className={`${yearly ? 'btn-primary' : 'btn-ghost'} mt-8 w-full justify-center`}
+                      disabled={!isOffered || busy !== null}
+                      title={isOffered ? `Upgrade to Pro ${period}` : 'Coming soon - plans are not published yet'}
+                      onClick={() => void upgrade(period)}
+                    >
+                      {busy === period ? 'Starting…' : offers === null ? 'Checking…' : catalogueError ? 'Unavailable' : isOffered ? `Upgrade ${period}` : 'Coming soon'}
+                    </button>
+                  </div>
+                )
+              })}
             </div>
           </section>
         </Reveal>

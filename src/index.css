@@ -579,10 +579,12 @@ html[data-theme="dark"] .action-menu { box-shadow: 0 0 0 1px var(--theme-line-st
 :root { --theme-grid: #eef0f5; --theme-grid-dot: #d6dbe5; }
 html[data-theme="dark"] { --theme-grid: rgb(150 170 230 / .055); --theme-grid-dot: rgb(170 188 240 / .2); }
 body { overflow-x: clip; }
-.public-page { position: relative; isolation: isolate; }
-.public-page::before {
+.public-page, .auth-page { position: relative; isolation: isolate; }
+.public-page::before, .auth-page::before {
   content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 560px; transform: translateX(-50%); pointer-events: none;
   background-image: radial-gradient(circle, var(--theme-grid-dot) 1.25px, transparent 1.75px), linear-gradient(var(--theme-grid) 1px, transparent 1px), linear-gradient(90deg, var(--theme-grid) 1px, transparent 1px);
   background-size: 64px 64px; background-position: calc(50% - 32px) -32px, 50% 0, 50% 0;
   -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%);
 }
+/* Sign-in: same grid, centred on the form rather than the top edge */
+.auth-page::before { height: 100%; -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 38%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 55% 60% at 50% 38%, #000 20%, transparent 75%); }

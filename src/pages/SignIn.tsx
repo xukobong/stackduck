@@ -173,7 +173,7 @@ export default function SignIn() {
   }
 
   return (
-    <main id="main-content" className="flex min-h-screen flex-col bg-canvas">
+    <main id="main-content" className="auth-page flex min-h-screen flex-col bg-canvas">
       <header className="flex h-16 items-center justify-between px-[max(5vw,16px)]">
         <StackduckLockup to="/" markSize={22} />
         <ThemeSwitcher />
