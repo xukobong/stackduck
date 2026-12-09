@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pub = path.join(root, 'public')
-const NAVY = '#141a2e'
+const NAVY = '#111112'
 
 const m32 = c => `<g fill="${c}"><path d="M3 3h19l7 3.5-7 3.5H3z"/><rect x="3" y="12.5" width="26" height="7"/><rect x="3" y="22" width="26" height="7"/></g>`
 const m16 = c => `<g fill="${c}"><path d="M1 1h10l4 2-4 2H1z"/><rect x="1" y="6" width="14" height="4"/><rect x="1" y="11" width="14" height="4"/></g>`
@@ -23,7 +23,7 @@ const og = `<div style="width:1200px;height:630px;box-sizing:border-box;backgrou
 <div style="position:absolute;inset:0;background-image:linear-gradient(rgb(255 255 255/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.05) 1px,transparent 1px);background-size:64px 64px"></div>
 <div style="position:relative;display:flex;align-items:center;gap:14px;font-weight:600;font-size:34px;letter-spacing:-.02em"><svg width="40" height="40" viewBox="0 0 32 32">${m32('#fff')}</svg>Stackduck</div>
 <div style="position:relative;font-weight:600;font-size:76px;line-height:1.02;letter-spacing:-.05em;max-width:13ch">Know which of your projects needs you today</div>
-<div style="position:relative;display:flex;gap:28px;font:500 22px 'Geist Mono';color:#9aa3bd"><span>Open source · MIT</span><span>Self-host in one command</span></div>
+<div style="position:relative;display:flex;gap:28px;font:500 22px 'Geist Mono';color:#a1a1a6"><span>Open source · MIT</span><span>Self-host in one command</span></div>
 <svg style="position:absolute;right:96px;top:50%;transform:translateY(-50%)" width="280" height="280" viewBox="0 0 32 32">${m32('#fff')}</svg></div>`
 
 // [file, width, height, html, opaque background]
@@ -35,7 +35,7 @@ const jobs = [
   ['logo.png', 512, 512, tile(512, NAVY, '#fff', 112)],
   ['logo-dark.png', 512, 512, tile(512, '#fff', NAVY, 112)],
   ['logo-wordmark.png', 816, 160, word(NAVY)],
-  ['logo-wordmark-dark.png', 816, 160, word('#f1f2f5')],
+  ['logo-wordmark-dark.png', 816, 160, word('#ededed')],
   ['og-image.png', 1200, 630, og, NAVY],
 ]
 

@@ -10,10 +10,10 @@ import puppeteer from 'puppeteer-core'
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 export const palette = {
-  navy: '#141a2e', // brand
+  charcoal: '#111112', // brand
   ink: '#0a0a0a',
-  paper: '#f5f7fa',
-  mint: '#a8dcc4', // accent on navy
+  paper: '#fafafa',
+  mint: '#a8dcc4', // accent on charcoal
   coral: '#f0705e', // "needs a look", inside the briefing only
 }
 
@@ -24,7 +24,7 @@ export const mark = (size, color = 'currentColor') => size <= 18
   ? `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="${color}" shape-rendering="crispEdges" aria-hidden="true">${MARK_16}</svg>`
   : `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="${color}" aria-hidden="true">${MARK_32}</svg>`
 export const markSvgFile = color => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="${color}">${MARK_32}</svg>\n`
-export const tile = (size, bg = palette.navy, fg = '#fff') =>
+export const tile = (size, bg = palette.charcoal, fg = '#fff') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="${bg}"/><g transform="translate(102.4 102.4) scale(9.6)" fill="${fg}">${MARK_32}</g></svg>`
 export const lockup = (markSize = 32) =>
   `<div class="lockup" style="gap:${Math.round(markSize * .38)}px;font-size:${Math.round(markSize * .8)}px">${mark(markSize)}<span>Stackduck</span></div>`
@@ -61,8 +61,8 @@ export const css = `
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{font-family:Geist,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,p{margin:0}
-.canvas{position:relative;width:100vw;height:100vh;overflow:hidden;--fg:#eef0f5;--fg2:#a3a9b8;--fg3:#7a8296;--line:rgba(238,240,245,.1);--accent:${palette.mint};background:${palette.navy};color:var(--fg)}
-.canvas.paper{--fg:#0f1322;--fg2:#4b5565;--fg3:#6b7487;--line:rgba(15,19,34,.08);--accent:#178a62;background:${palette.paper}}
+.canvas{position:relative;width:100vw;height:100vh;overflow:hidden;--fg:#ededed;--fg2:#a1a1a6;--fg3:#7c7c82;--line:rgba(237,237,237,.1);--accent:${palette.mint};background:${palette.charcoal};color:var(--fg)}
+.canvas.paper{--fg:#0a0a0a;--fg2:#4d4d52;--fg3:#737378;--line:rgba(10,10,10,.08);--accent:#178a62;background:${palette.paper}}
 .canvas.clear{background:transparent}
 .abs{position:absolute}
 .lockup{display:flex;align-items:center;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--fg)}
@@ -78,31 +78,31 @@ h2{font-weight:500;line-height:1.1;letter-spacing:-.02em}
 .row{display:flex;align-items:center;justify-content:space-between}
 
 /* The moment: the morning briefing. Designed at 560 wide, scaled with zoom. */
-.brief{width:560px;background:#fff;color:#0f1322;border-radius:16px;overflow:hidden;font-size:14px;line-height:20px;
-  box-shadow:0 0 0 1px rgba(15,19,34,.08),0 8px 24px rgba(15,19,34,.08),0 32px 64px rgba(15,19,34,.12)}
-.navy .brief{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 32px 80px rgba(5,7,14,.5)}
-.brief-head{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid #eceef2;font-weight:500}
-.brief-head svg{color:${palette.navy}}
-.brief-head .t{margin-left:auto;font-family:'Geist Mono',monospace;font-size:12px;color:#6b7487;font-weight:400}
+.brief{width:560px;background:#fff;color:#0a0a0a;border-radius:16px;overflow:hidden;font-size:14px;line-height:20px;
+  box-shadow:0 0 0 1px rgba(10,10,10,.08),0 8px 24px rgba(10,10,10,.08),0 32px 64px rgba(10,10,10,.12)}
+.canvas:not(.paper) .brief{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 32px 80px rgba(0,0,0,.55)}
+.brief-head{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid #ebebeb;font-weight:500}
+.brief-head svg{color:${palette.charcoal}}
+.brief-head .t{margin-left:auto;font-family:'Geist Mono',monospace;font-size:12px;color:#737378;font-weight:400}
 .brief-lede{padding:20px 20px 4px;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-.01em}
-.brief-lede span{color:#4b5565;font-weight:400}
-.brief-chart{margin:16px 20px 4px;padding:16px;border-radius:12px;background:#f5f7fa}
+.brief-lede span{color:#4d4d52;font-weight:400}
+.brief-chart{margin:16px 20px 4px;padding:16px;border-radius:12px;background:#fafafa}
 .brief-chart .row{font-size:12px;line-height:16px}
-.brief-chart .l{font-family:'Geist Mono',monospace;color:#6b7487}
+.brief-chart .l{font-family:'Geist Mono',monospace;color:#737378}
 .brief-chart .v{font-family:'Geist Mono',monospace;color:#c23a28}
 .brief-chart svg{display:block;margin-top:12px}
 .brief-rows{padding:8px 0 4px}
 .brief-row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:12px;padding:12px 20px}
-.brief-row+.brief-row{border-top:1px solid #f0f1f4}
-.src{width:32px;height:32px;border-radius:8px;border:1px solid #eceef2;display:grid;place-items:center}
+.brief-row+.brief-row{border-top:1px solid #f2f2f2}
+.src{width:32px;height:32px;border-radius:8px;border:1px solid #ebebeb;display:grid;place-items:center}
 .src img{width:16px;height:16px;display:block}
 .brief-row .n{font-weight:500}
-.brief-row .d{font-size:13px;color:#6b7487}
+.brief-row .d{font-size:13px;color:#737378}
 .brief-row .f{text-align:right;font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums}
-.brief-row .c{font-size:12px;color:#6b7487;text-align:right;font-family:'Geist Mono',monospace}
+.brief-row .c{font-size:12px;color:#737378;text-align:right;font-family:'Geist Mono',monospace}
 .brief-row .c.bad{color:#c23a28}.brief-row .c.good{color:#178a62}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:2px;background:#c23a28}
-.brief-foot{padding:12px 20px 16px;font-family:'Geist Mono',monospace;font-size:12px;color:#8a91a3}
+.brief-foot{padding:12px 20px 16px;font-family:'Geist Mono',monospace;font-size:12px;color:#8f8f95}
 `
 
 // 24 hourly error counts for Relay API: quiet, then a spike from 02:00.
@@ -114,9 +114,9 @@ function chart(width = 488, height = 72) {
   const pts = errors.map((v, i) => [x(i), y(v)])
   const line = pts => pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a} ${b}`).join('')
   const split = 17
-  const band = `<rect x="0" y="${y(5)}" width="${width}" height="${y(1.5) - y(5)}" fill="#e6e9ef" rx="2"/>`
-  const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${width}" y1="${height * f}" y2="${height * f}" stroke="#e6e9ef" stroke-dasharray="2 4"/>`).join('')
-  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">${grid}${band}<path d="${line(pts.slice(0, split + 1))}" stroke="#8a91a3" stroke-width="1.5" stroke-linejoin="round"/><path d="${line(pts.slice(split))}" stroke="#c23a28" stroke-width="2" stroke-linejoin="round"/><circle cx="${pts.at(-1)[0] - 1}" cy="${pts.at(-1)[1]}" r="3" fill="#c23a28"/></svg>`
+  const band = `<rect x="0" y="${y(5)}" width="${width}" height="${y(1.5) - y(5)}" fill="#ebebeb" rx="2"/>`
+  const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${width}" y1="${height * f}" y2="${height * f}" stroke="#ebebeb" stroke-dasharray="2 4"/>`).join('')
+  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">${grid}${band}<path d="${line(pts.slice(0, split + 1))}" stroke="#8f8f95" stroke-width="1.5" stroke-linejoin="round"/><path d="${line(pts.slice(split))}" stroke="#c23a28" stroke-width="2" stroke-linejoin="round"/><circle cx="${pts.at(-1)[0] - 1}" cy="${pts.at(-1)[1]}" r="3" fill="#c23a28"/></svg>`
 }
 
 const rows = [
@@ -165,7 +165,7 @@ export async function createRenderer(out) {
     assert.equal(buffer.readUInt32BE(16), width)
     assert.equal(buffer.readUInt32BE(20), height)
     if (jpeg) await page.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 92 })
-    assets.push({ name, width, height, theme: theme || 'navy', usage, transparent, jpeg, bytes: buffer.length })
+    assets.push({ name, width, height, theme: theme || 'dark', usage, transparent, jpeg, bytes: buffer.length })
     console.log(`${name}: ${width} x ${height}`)
   }
   async function sheet(html, file, width = 1600) {
@@ -181,18 +181,18 @@ export async function createRenderer(out) {
 
 // Contact sheet for a kit folder.
 export function contactSheet(title, intro, assets) {
-  const card = a => `<article><a href="${a.name}.png"><img src="${a.name}.png" alt="${a.name}" style="${a.transparent ? `background:${a.name.includes('dark') ? palette.navy : '#fff'}` : ''}"></a><div class="row"><strong>${a.name}</strong><span class="meta">${a.width} × ${a.height}</span></div><p>${a.usage}</p></article>`
+  const card = a => `<article><a href="${a.name}.png"><img src="${a.name}.png" alt="${a.name}" style="${a.transparent ? `background:${a.name.includes('dark') ? palette.charcoal : '#fff'}` : ''}"></a><div class="row"><strong>${a.name}</strong><span class="meta">${a.width} × ${a.height}</span></div><p>${a.usage}</p></article>`
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${css}
-html,body{overflow:auto;height:auto}body{background:${palette.paper};color:#0f1322;padding:64px}
+html,body{overflow:auto;height:auto}body{background:${palette.paper};color:#0a0a0a;padding:64px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
-header h1{font-size:40px;margin-top:24px}header p{color:#4b5565;font-size:16px;margin-top:12px}
+header h1{font-size:40px;margin-top:24px}header p{color:#4d4d52;font-size:16px;margin-top:12px}
 section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-article{background:#fff;border-radius:16px;padding:12px;box-shadow:0 0 0 1px rgba(15,19,34,.08)}
-article img{display:block;width:100%;height:240px;object-fit:contain;border-radius:8px;background:#eceff4}
+article{background:#fff;border-radius:16px;padding:12px;box-shadow:0 0 0 1px rgba(10,10,10,.08)}
+article img{display:block;width:100%;height:240px;object-fit:contain;border-radius:8px;background:#f2f2f2}
 article .row{padding:16px 8px 4px;font-size:15px}article .meta{font-size:12px}
-article p{padding:4px 8px 8px;color:#6b7487;font-size:13px;line-height:20px}
+article p{padding:4px 8px 8px;color:#737378;font-size:13px;line-height:20px}
 a{color:inherit;text-decoration:none}</style></head><body>
-<header><div><div class="lockup" style="gap:12px;font-size:24px;color:${palette.navy}">${mark(28)}<span>Stackduck</span></div><h1>${title}</h1><p>${intro}</p></div><span class="meta" style="font-size:14px">PNG · editable HTML</span></header>
+<header><div><div class="lockup" style="gap:12px;font-size:24px;color:${palette.charcoal}">${mark(28)}<span>Stackduck</span></div><h1>${title}</h1><p>${intro}</p></div><span class="meta" style="font-size:14px">PNG · editable HTML</span></header>
 <section>${assets.map(card).join('')}</section></body></html>`
 }
 

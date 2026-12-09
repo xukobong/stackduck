@@ -576,8 +576,8 @@ html[data-theme="dark"] .action-menu { box-shadow: 0 0 0 1px var(--theme-line-st
 
 /* Hairline grid behind the top of public pages, matching the landing hero.
    Own colour tokens so border changes can't fade it. */
-:root { --theme-grid: #e4e8f0; --theme-grid-dot: #b9c2d4; }
-html[data-theme="dark"] { --theme-grid: rgb(150 170 230 / .09); --theme-grid-dot: rgb(170 188 240 / .34); }
+:root { --theme-grid: #eef0f5; --theme-grid-dot: #d6dbe5; }
+html[data-theme="dark"] { --theme-grid: rgb(150 170 230 / .055); --theme-grid-dot: rgb(170 188 240 / .2); }
 body { overflow-x: clip; }
 .public-page { position: relative; isolation: isolate; }
 .public-page::before {

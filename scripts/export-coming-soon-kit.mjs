@@ -20,10 +20,10 @@ const steps = [
 ]
 
 try {
-  for (const size of [400, 1024]) await r.emit(`01-profile-navy-${size}`, size, size, '', centred(mark(Math.round(size * .44), '#fff')), 'Primary profile picture; survives a circular crop')
-  await r.emit('02-profile-paper-400', 400, 400, 'paper', centred(mark(176, palette.navy)), 'Light profile alternative')
+  for (const size of [400, 1024]) await r.emit(`01-profile-dark-${size}`, size, size, '', centred(mark(Math.round(size * .44), '#fff')), 'Primary profile picture; survives a circular crop')
+  await r.emit('02-profile-paper-400', 400, 400, 'paper', centred(mark(176, palette.charcoal)), 'Light profile alternative')
 
-  for (const theme of ['navy', 'paper']) {
+  for (const theme of ['dark', 'paper']) {
     const t = theme === 'paper' ? 'paper' : ''
     await r.emit(`03-x-header-${theme}`, 1500, 500, t, compose.xHeader(soon), 'X header; copy stays clear of the avatar', jpeg)
     await r.emit(`04-pinned-post-${theme}`, 1600, 900, t, compose.landscape(soon), 'Pinned post / launch announcement', jpeg)
@@ -56,9 +56,9 @@ PNG and JPEG exports with editable HTML sources; keep \`assets/\` beside the HTM
 
 ## Start here
 
-1. Profile picture: \`01-profile-navy-400.png\`
-2. X header: \`03-x-header-navy.png\`
-3. Pinned post: \`04-pinned-post-navy.png\` with the copy in \`SOCIAL-COPY.md\`
+1. Profile picture: \`01-profile-dark-400.png\`
+2. X header: \`03-x-header-dark.png\`
+3. Pinned post: \`04-pinned-post-dark.png\` with the copy in \`SOCIAL-COPY.md\`
 4. Carousel: \`06-feed-portrait\`, \`11-carousel-02-workflow\`, \`12-carousel-03-follow\`
 
 The paper versions are for follow-up posts or a lighter profile. No launch date, pricing or performance claims appear anywhere; the briefing values are labelled example data. Nothing has been posted.
@@ -77,7 +77,7 @@ Name: Stackduck · Handle: ${copy.handle} · Site: https://${copy.url}
 
 Bio: One short morning briefing for every app you run: users, errors, revenue and uptime. ${copy.credit}.
 
-## Pinned post (04-pinned-post-navy)
+## Pinned post (04-pinned-post-dark)
 
 Stackduck watches users, errors, revenue and uptime across every app you run, and sends one short briefing each morning.
 
