@@ -19,7 +19,7 @@
 
 @theme {
   /* Colors */
-  --color-inkwell-navy: #141a2e;
+  --color-inkwell-navy: #111112; /* name kept for history: now charcoal */
   --color-coral-emphasis: #f0705e;
   --color-mint-pulse: #a8dcc4;
   --color-butter-yellow: #f5ba67;
@@ -129,17 +129,17 @@
   --theme-surface: #ffffff;       /* cards and panels */
   --theme-elevated: #ffffff;      /* modals / menus */
   --theme-inset: #fafafa;         /* recessed washes inside cards */
-  --theme-feature: #141a2e;       /* the deliberately-dark feature panel */
+  --theme-feature: #111112;       /* the deliberately-dark feature panel: charcoal */
   --theme-ink: #0a0a0a;           /* primary text */
   --theme-ink-secondary: #4d4d52;
   --theme-ink-muted: #737378;     /* 4.7:1 on white */
   --theme-line: #ebebeb;          /* hairlines, ~8% ink */
   --theme-line-strong: #dedee0;   /* control borders, hover */
-  --theme-primary: #141a2e;       /* primary button fill: brand navy */
+  --theme-primary: #171717;       /* primary button fill: charcoal */
   --theme-on-primary: #ffffff;
   --theme-ring: #0a0a0a;
   --theme-backdrop: rgb(15 19 34 / 0.45);
-  --theme-status-idle: #8d92a1;
+  --theme-status-idle: #8f8f95;
   --theme-skeleton: #f2f2f3;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.7);
   /* Trend text: good/bad news, dark enough to clear 4.5:1. */
@@ -183,7 +183,7 @@ html[data-theme="dark"] {
   --theme-on-primary: #0a0a0a;
   --theme-ring: #ededed;
   --theme-backdrop: rgb(0 0 0 / 0.6);
-  --theme-status-idle: #8d92a1;
+  --theme-status-idle: #8f8f95;
   --theme-skeleton: #1a1a1b;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.06);
   --shadow-subtle: none;
@@ -307,7 +307,7 @@ h3 { letter-spacing: -0.01em; }
    would fail contrast once .badge's ink color flips white in dark mode. */
 .badge-success,
 .badge-highlight {
-  color: #151b31;
+  color: #0a0a0a;
 }
 
 .input {
@@ -572,4 +572,17 @@ html[data-theme="dark"] .action-menu { box-shadow: 0 0 0 1px var(--theme-line-st
 .page-title, .workspace-title { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   .action-menu, .workspace-page, .public-page, .auth-rise, .workspace-tabs button[aria-selected="true"]::after { animation: none; }
+}
+
+/* Hairline grid behind the top of public pages, matching the landing hero.
+   Own colour tokens so border changes can't fade it. */
+:root { --theme-grid: #e4e8f0; --theme-grid-dot: #b9c2d4; }
+html[data-theme="dark"] { --theme-grid: rgb(150 170 230 / .09); --theme-grid-dot: rgb(170 188 240 / .34); }
+body { overflow-x: clip; }
+.public-page { position: relative; isolation: isolate; }
+.public-page::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 560px; transform: translateX(-50%); pointer-events: none;
+  background-image: radial-gradient(circle, var(--theme-grid-dot) 1.25px, transparent 1.75px), linear-gradient(var(--theme-grid) 1px, transparent 1px), linear-gradient(90deg, var(--theme-grid) 1px, transparent 1px);
+  background-size: 64px 64px; background-position: calc(50% - 32px) -32px, 50% 0, 50% 0;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%);
 }
