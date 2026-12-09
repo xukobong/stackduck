@@ -27,11 +27,11 @@ export default function ConnectFirebase() {
               <code className="block break-all font-mono text-xs text-ink">
                 firebase-adminsdk-a1b2c@my-project.iam.gserviceaccount.com
               </code>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">Before — remove this</p>
+              <p className="mt-3 text-xs font-medium text-ink-muted">Before — remove this</p>
               <p className="mt-1">
                 <span className="badge badge-alert">Editor <X size={14} aria-hidden="true" /></span>
               </p>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">After — add these two</p>
+              <p className="mt-3 text-xs font-medium text-ink-muted">After — add these two</p>
               <p className="mt-1 flex flex-wrap gap-1">
                 <span className="badge badge-success">Firebase Authentication Viewer</span>
                 <span className="badge badge-success">Logs Viewer</span>

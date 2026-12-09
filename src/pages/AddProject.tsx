@@ -133,7 +133,7 @@ export default function AddProject() {
     <div className="mx-auto mt-8 max-w-xl"><Link to="/portfolio" className="text-link mb-5 inline-flex min-h-11 items-center text-sm">Back to portfolio</Link>
       <FlowSteps phase={phase} />
       <div className="card mt-5">
-        <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Step 1 of 3 · Catalog</p>
+        <p className="font-inter text-xs font-medium text-ink-muted">Step 1 of 3 · Catalog</p>
         <h1 className="workspace-title">Add a project</h1>
         <p className="mt-1 text-sm text-ink-muted">Only the name is required. Everything else can be filled in later.</p>
         <form onSubmit={(e) => void onCreate(e)} className="mt-6 flex flex-col gap-4">

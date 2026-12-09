@@ -34,7 +34,7 @@ export default function EditableField(props: {
   if (!editing) {
     return (
       <div>
-        <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{props.label}</dt>
+        <dt className="text-xs font-medium text-ink-muted">{props.label}</dt>
         <dd>
           <button
             className="min-h-11 break-all text-left text-sm hover:underline"
@@ -50,7 +50,7 @@ export default function EditableField(props: {
   }
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{props.label}</dt>
+      <dt className="text-xs font-medium text-ink-muted">{props.label}</dt>
       <dd className="flex gap-2">
         {props.multiline ? (
           <textarea className="input" rows={2} value={draft} onChange={(e) => setDraft(e.target.value)}

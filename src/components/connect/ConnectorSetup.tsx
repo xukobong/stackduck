@@ -95,7 +95,7 @@ export default function ConnectorSetup(props: {
     if (stripeEndpoint) {
       return (
         <div className="rounded-lg bg-inset p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Stripe webhook endpoint</p>
+          <p className="text-xs font-medium text-ink-muted">Stripe webhook endpoint</p>
           <code className="mt-1 block break-all text-sm">{stripeEndpoint}</code>
           <p className="mt-3 text-sm text-ink-muted">
             For instant charge and payout events, add this URL under <strong>Stripe dashboard → Developers → Webhooks</strong>.
@@ -167,9 +167,9 @@ export default function ConnectorSetup(props: {
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-lg bg-inset p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Ingest URL</p>
+        <p className="text-xs font-medium text-ink-muted">Ingest URL</p>
         <code className="mt-1 block break-all text-sm">{webhook.ingestUrl}</code>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">Signing secret — shown once</p>
+        <p className="mt-3 text-xs font-medium text-ink-muted">Signing secret — shown once</p>
         <code className="mt-1 block break-all text-sm">{webhook.signingSecret}</code>
         <CopyButton value={webhook.signingSecret} label="Copy secret" className="mt-2" />
       </div>

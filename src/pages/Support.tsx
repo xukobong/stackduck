@@ -9,7 +9,7 @@ export default function Support() {
       <SiteNav />
       <main id="main-content" className="public-page">
         <header className="max-w-3xl border-b border-line pb-8 sm:pb-10">
-          <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Support</p>
+          <p className="font-inter text-xs font-medium text-ink-muted">Support</p>
           <h1 className="page-title">
             Help, <span>human included.</span>
           </h1>

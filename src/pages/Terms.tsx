@@ -25,7 +25,7 @@ export default function Terms() {
       <article className="max-w-3xl">
         <LegalNav active="terms" />
         <header className="border-b border-line pb-6">
-          <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Using Stackduck</p>
+          <p className="font-inter text-xs font-medium text-ink-muted">Using Stackduck</p>
           <h1 className="page-title">Terms of Service</h1>
           <p className="mt-2 font-inter text-sm text-ink-muted">Last updated: September 2026</p>
         </header>

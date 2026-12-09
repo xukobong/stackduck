@@ -25,7 +25,7 @@ export default function Security() {
       <article className="max-w-3xl">
         <LegalNav active="security" />
         <header className="border-b border-line pb-6">
-          <p className="font-inter text-xs font-semibold uppercase text-ink-muted">How your data is protected</p>
+          <p className="font-inter text-xs font-medium text-ink-muted">How your data is protected</p>
           <h1 className="page-title">Security</h1>
           <p className="mt-2 font-inter text-sm text-ink-muted">Last updated: September 2026</p>
         </header>

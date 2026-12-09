@@ -13,7 +13,7 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
         {n}
       </span>
       <div className="min-w-0 flex-1 border-b border-line pb-6">
-        <p className="text-xs font-semibold uppercase text-ink-muted">Step {n}</p>
+        <p className="text-xs font-medium text-ink-muted">Step {n}</p>
         <h3 className="mt-1 font-inter text-subheading font-semibold">{title}</h3>
         <div className="mt-2 flex flex-col gap-2 text-body leading-relaxed text-ink-secondary">{children}</div>
       </div>
@@ -49,7 +49,7 @@ export default function Docs() {
 
       <main id="main-content" className="public-page">
         <header className="max-w-3xl border-b border-line pb-8 sm:pb-10">
-        <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Stackduck documentation</p>
+        <p className="font-inter text-xs font-medium text-ink-muted">Stackduck documentation</p>
         <h1 className="page-title">
           A guide to your portfolio
         </h1>
@@ -60,7 +60,7 @@ export default function Docs() {
 
         <nav aria-label="On this page" className="glass-nav sticky top-16 z-10 -mx-6 mt-6 border-y border-line px-6 py-3">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 font-inter text-sm font-medium">
-            <span className="hidden text-xs font-semibold uppercase text-ink-muted sm:inline">On this page</span>
+            <span className="hidden text-xs font-medium text-ink-muted sm:inline">On this page</span>
             <a href="#get-started" className="nav-link">Get started</a>
             <a href="#concepts" className="nav-link">Core concepts</a>
             <a href="#quickstart" className="nav-link">Quickstart</a>

@@ -142,7 +142,7 @@ export default function Pricing() {
         <Reveal>
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
-              <p className="font-inter text-caption font-semibold uppercase text-ink-muted">Included today</p>
+              <p className="font-inter text-caption font-medium text-ink-muted">Included today</p>
               <h2 className="mt-2 font-inter text-heading-sm font-semibold">Everything you need to start</h2>
             </div>
             <ul className="grid gap-x-8 gap-y-4 text-body text-ink-secondary sm:grid-cols-2">
@@ -158,7 +158,7 @@ export default function Pricing() {
         <Reveal delay={0.06}>
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
-              <p className="font-inter text-caption font-semibold uppercase text-ink-muted">When plans open</p>
+              <p className="font-inter text-caption font-medium text-ink-muted">When plans open</p>
               <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
             </div>
             <div className="min-w-0">
@@ -198,7 +198,7 @@ export default function Pricing() {
         <Reveal delay={0.06}>
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
-              <p className="font-inter text-caption font-semibold uppercase text-ink-muted">Plan details</p>
+              <p className="font-inter text-caption font-medium text-ink-muted">Plan details</p>
               <h2 className="mt-2 font-inter text-heading-sm font-semibold">Free vs Pro</h2>
               <p className="mt-2 text-body-sm leading-relaxed text-ink-muted">Until paid plans open, every account gets the Pro column for free. Self-hosted copies have no limits at all.</p>
             </div>
@@ -224,8 +224,8 @@ export default function Pricing() {
         <Reveal delay={0.06}>
           <section className="my-10 grid gap-7 overflow-hidden rounded-cards bg-feature px-6 py-7 text-left sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1.3fr)_minmax(220px,0.7fr)] md:items-center md:gap-12">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase text-mint-pulse"><UsersRound size={15} aria-hidden="true" /> Team plans</p>
-              <h2 className="mt-3 font-display text-heading-sm font-bold text-paper-white">More room to build together</h2>
+              <p className="inline-flex items-center gap-2 text-xs font-medium text-mint-pulse"><UsersRound size={15} aria-hidden="true" /> Team plans</p>
+              <h2 className="mt-3 font-display text-heading-sm font-medium text-paper-white">More room to build together</h2>
               <p className="mt-2 max-w-xl text-body-sm leading-relaxed text-paper-white/80">
                 {teamsNote || 'Teams and Enterprise plans - shared portfolios, per-seat pricing - are coming soon.'}
               </p>
@@ -234,7 +234,7 @@ export default function Pricing() {
               </Link>
             </div>
             <div className="border-t border-paper-white/15 pt-5 md:border-l md:border-t-0 md:pl-7 md:pt-0">
-              <p className="text-xs font-semibold uppercase text-paper-white/60">On the roadmap</p>
+              <p className="text-xs font-medium text-paper-white/60">On the roadmap</p>
               <div className="mt-3 flex items-center justify-between gap-4 border-b border-paper-white/15 py-3 text-sm text-paper-white">
                 <span>Shared portfolios</span><span className="text-xs text-paper-white/60">Team access</span>
               </div>
@@ -248,7 +248,7 @@ export default function Pricing() {
         <Reveal delay={0.06}>
           <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
             <div>
-              <p className="font-inter text-caption font-semibold uppercase text-ink-muted">Good to know</p>
+              <p className="font-inter text-caption font-medium text-ink-muted">Good to know</p>
               <h2 className="mt-2 font-inter text-heading-sm font-semibold">Questions</h2>
             </div>
             <div>

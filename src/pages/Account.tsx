@@ -365,7 +365,7 @@ export default function Account() {
         <Section title="Security" blurb="How you sign in and when your account was created.">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
             <div>
-              <dt className="font-inter text-xs font-medium uppercase tracking-wide text-ink-muted">Sign-in methods</dt>
+              <dt className="font-inter text-xs font-medium text-ink-muted">Sign-in methods</dt>
               <dd className="mt-1 flex flex-wrap gap-2">
                 {user.providers.map((p) => (
                   <span key={p} className="badge">
@@ -375,7 +375,7 @@ export default function Account() {
               </dd>
             </div>
             <div>
-              <dt className="font-inter text-xs font-medium uppercase tracking-wide text-ink-muted">Member since</dt>
+              <dt className="font-inter text-xs font-medium text-ink-muted">Member since</dt>
               <dd className="mt-1 font-inter text-sm font-normal text-ink">
                 {fmtDate(user.createdAt)}
               </dd>

@@ -84,7 +84,7 @@ export default function ConnectorPicker(props: {
         <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
           {comingSoon.map((group) => (
             <div key={group.title}>
-              <p className="font-inter text-xs font-semibold uppercase text-ink-muted">{group.title}</p>
+              <p className="font-inter text-xs font-medium text-ink-muted">{group.title}</p>
               <ul className="mt-1 space-y-1">
                 {group.items.map((item) => <li key={item.name} className="flex items-center justify-between gap-2 font-inter text-sm text-ink-secondary"><span>{item.name}</span><span className="text-xs text-ink-muted">Soon</span></li>)}
               </ul>

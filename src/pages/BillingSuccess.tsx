@@ -13,7 +13,7 @@ export default function BillingSuccess() {
     try { await openPortal() } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t open billing. Try again.') } finally { setBusy(false) }
   }
   return <div className="utility-panel">
-    <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Billing</p>
+    <p className="text-xs font-medium text-ink-muted">Billing</p>
     <h1 className="workspace-title">Check your subscription</h1>
     <p className="mt-3 text-sm leading-relaxed text-ink-muted">If you completed checkout, your payment and subscription details are available in the billing portal. Updates may take a moment to arrive.</p>
     <div className="mt-6 flex flex-wrap justify-center gap-3"><PortfolioCta />{user && <button className="btn-ghost" disabled={busy} onClick={() => void manage()}>{busy ? 'Opening…' : 'Manage billing'}</button>}</div>

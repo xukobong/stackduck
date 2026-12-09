@@ -11,7 +11,7 @@ export default function License() {
         <article className="max-w-3xl">
           <LegalNav active="license" />
           <header className="border-b border-line pb-6">
-            <p className="font-inter text-xs font-semibold uppercase text-ink-muted">Open source</p>
+            <p className="font-inter text-xs font-medium text-ink-muted">Open source</p>
             <h1 className="page-title">
               Free as in <span>actually free.</span>
             </h1>

@@ -96,7 +96,6 @@ export default function Landing() {
               <li><Tick />Read-only access to your tools</li>
             </ul>
             <div className="stage">
-              <div className="glow" aria-hidden="true" />
               <div className="frame">
                 <div className="chrome" aria-hidden="true"><i /><i /><i /><span className="url mono">stackduck · Today</span></div>
                 <img className="shot-light" src="/landing/today-light.jpg" width={2880} height={1720} alt="The Stackduck Today screen: a morning briefing listing which projects need attention, an error chart, and a table of projects with users, revenue, errors and 30-day history." />
@@ -122,7 +121,7 @@ export default function Landing() {
 
         <section className="band blk" id="product" aria-labelledby="product-heading">
           <div className="wrap">
-            <div className="head"><p className="eyebrow">Product</p><h2 id="product-heading">Everything you need to know, nothing you have to watch.</h2><p>Stackduck learns what normal looks like for each project and only speaks up when something changes.</p></div>
+            <div className="head"><p className="eyebrow">Product</p><h2 id="product-heading">Everything you need to know, nothing you have to watch</h2><p>Stackduck learns what normal looks like for each project and only speaks up when something changes.</p></div>
             <div className="bento">
               <article className="cell w2">
                 <div className="txt"><h3>A briefing, not a dashboard</h3><p>One email at the hour you choose. Only what changed, with the reason and a link to fix it.</p></div>
@@ -201,7 +200,7 @@ export default function Landing() {
           <div className="wrap secure">
             <div>
               <p className="eyebrow">Security</p>
-              <h2 id="security-heading">Built to be trusted with your production keys.</h2>
+              <h2 id="security-heading">Built to be trusted with your production keys</h2>
               <p>Here is exactly what happens to a token after you paste it, and the code that does it.</p>
               <ul className="facts">
                 <li><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>AES-256-GCM</b><span>Tokens are encrypted before they reach the database.</span></li>
@@ -225,7 +224,7 @@ export default function Landing() {
 
         <section className="band blk" id="pricing" style={{ paddingTop: 0 }} aria-labelledby="pricing-heading">
           <div className="wrap">
-            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">Free for every project. Pro when you want more.</h2></div>
+            <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">Free for every project. Pro when you want more</h2></div>
             <div className="plans">
               <div className="plan">
                 <div className="nm">Free</div>

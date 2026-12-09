@@ -11,7 +11,7 @@ export function Step({ n, title, children }: { n: string; title: string; childre
         {n}
       </span>
       <div className="min-w-0 flex-1 border-b border-line pb-6 last:border-0">
-        <p className="text-xs font-semibold uppercase text-ink-muted">Step {n}</p>
+        <p className="text-xs font-medium text-ink-muted">Step {n}</p>
         <h3 className="mt-1 font-inter text-subheading font-semibold">{title}</h3>
         <div className="mt-2 flex flex-col gap-2 text-body leading-relaxed text-ink-secondary">{children}</div>
       </div>

@@ -88,7 +88,7 @@ export default function SiteFooter() {
 
             {GROUPS.map((group) => (
               <nav key={group.title} aria-label={`Footer — ${group.title}`}>
-                <p className="font-inter text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <p className="font-inter text-xs font-medium text-ink-muted">
                   {group.title}
                 </p>
                 <ul className="mt-4 flex flex-col gap-3">
