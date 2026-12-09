@@ -7,6 +7,7 @@
   --mint: #a8dcc4; --butter: #f5ba67; --navy: #141a2e;
   --shadow: 0 0 0 1px var(--line), 0 1px 1px rgb(0 0 0 / .02), 0 4px 8px -4px rgb(0 0 0 / .04), 0 16px 32px -12px rgb(0 0 0 / .08);
   --pri: var(--navy); --on-pri: #ffffff;
+  --grid: #e4e8f0; --grid-dot: #b9c2d4; /* cool hairline grid, its own colour so border changes can't fade it */
   background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; overflow-x: clip;
 }
 html[data-theme="dark"] .lp {
@@ -15,6 +16,7 @@ html[data-theme="dark"] .lp {
   --line: #1f1f21; --line2: #2e2e31;
   --bad: #ff6b5a; --warn: #e9a23b; --good: #4cc38a;
   --shadow: 0 0 0 1px var(--line); --pri: #ededed; --on-pri: #0a0a0a;
+  --grid: rgb(150 170 230 / .09); --grid-dot: rgb(170 188 240 / .34);
 }
 .lp main a:not([class*="btn-"]) { color: inherit; text-decoration: none; }
 .lp .band { padding-left: max(5vw, 16px); padding-right: max(5vw, 16px); }
@@ -32,7 +34,7 @@ html[data-theme="dark"] .lp {
 
 /* hero */
 .lp .hero { position: relative; text-align: center; padding-block: clamp(56px, 8vw, 104px) 0; overflow: hidden; }
-.lp .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000 30%, transparent 75%); opacity: .7; pointer-events: none; }
+.lp .grid-bg { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--grid-dot) 1.25px, transparent 1.75px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 64px 64px; background-position: -32px -32px, 0 0, 0 0; mask-image: radial-gradient(ellipse 75% 65% at 50% 10%, #000 35%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 10%, #000 35%, transparent 80%); }
 .lp .pill { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
 .lp .pill b { font-weight: 500; color: var(--ink); }
 .lp .pill .arr { color: var(--mute); }
