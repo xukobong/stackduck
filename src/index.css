@@ -711,3 +711,7 @@ html[data-theme="dark"] .landing-logo:hover img { filter: grayscale(1) invert(1)
   }
   .landing-page .btn-primary { background-image: none; }
 }
+
+/* The mark has no tile behind it: a soft shadow gives the ivory duck an edge on light surfaces. */
+.logo-mark { filter: drop-shadow(0 1px 1.5px rgb(20 26 46 / 0.28)) drop-shadow(0 0 0.5px rgb(20 26 46 / 0.25)); }
+html[data-theme="dark"] .logo-mark { filter: none; }

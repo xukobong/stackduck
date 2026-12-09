@@ -111,7 +111,7 @@ export default function PublicStatus() {
           <span>{data.updatedAt ? `Updated ${freshness(data.updatedAt).toLowerCase()}` : 'No data yet'} · refreshes every minute</span>
           {data.badge && (
             <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-medium text-ink hover:border-line-strong">
-              <StackduckMark size={16} />Made with Stackduck
+              <StackduckMark size={18} />Made with Stackduck
             </Link>
           )}
         </footer>
