@@ -8,7 +8,16 @@ const out = path.join(root, 'output', 'social-kit-coming-soon')
 fs.rmSync(out, { recursive: true, force: true })
 prepareAssets(out)
 const r = await createRenderer(out)
-const soon = 'Coming soon'
+const soon = 'Coming soon · free during early access'
+// Plans after early access. Mirrors PLAN_LIMITS (backend/src/billing/plan.service.ts) and the pricing page.
+const plans = [
+  { name: 'Free', price: '$0', items: ['Up to 3 projects, every connector', 'Unusual-change detection', 'Alerts by email', 'Weekly email digest', 'Data hourly, 30 days of history'] },
+  { name: 'Pro', price: '$9.99', per: '/ month', items: ['Unlimited projects', 'Alerts in Slack, Discord, Telegram or webhook', 'Daily or weekly digest, email or chat', 'Data every 5 minutes, 1 year of history', 'Public metrics on your status page'] },
+]
+const planCard = (p, pro) => `<div style="border:1px solid ${pro ? 'var(--fg)' : 'var(--line)'};border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:28px">
+<div class="row" style="justify-content:space-between"><h2 style="font-size:36px">${p.name}</h2></div>
+<p style="font-size:72px;font-weight:600;letter-spacing:-.04em;line-height:1">${p.price}${p.per ? `<span class="meta" style="font-size:24px;letter-spacing:0;margin-left:12px">${p.per}</span>` : ''}</p>
+<div>${p.items.map(i => `<p class="sub" style="font-size:24px;line-height:1.35;padding:12px 0;border-top:1px solid var(--line)">${i}</p>`).join('')}</div></div>`
 const jpeg = { jpeg: true }
 const centred = html => `<div style="display:grid;place-items:center;height:100%">${html}</div>`
 const at = (x, y, html, style = '') => `<div class="abs" style="left:${x}px;top:${y}px;${style}">${html}</div>`
@@ -48,6 +57,12 @@ try {
     + at(80, 1064, `<p class="status" style="font-size:24px">${soon}</p><p class="sub" style="font-size:32px;margin-top:32px;color:var(--fg)">Follow ${copy.handle} for the launch</p><p class="meta" style="font-size:24px;margin-top:24px">${copy.url}</p>`),
     'Carousel slide 3 and standalone teaser', jpeg)
 
+  await r.emit('13-pricing-early-access', 1080, 1350, 'paper',
+    at(80, 88, lockup(36)) + at(80, 96, `<p class="meta" style="font-size:20px">${copy.url}</p>`, 'left:auto;right:80px')
+    + at(80, 208, '<h1 style="font-size:76px;width:900px">Free during early access</h1><p class="sub" style="font-size:28px;margin-top:24px;width:880px">Every account gets everything in Pro until billing opens. Then it’s Free or Pro</p>')
+    + at(80, 472, `<div style="width:920px;display:grid;grid-template-columns:1fr 1fr;gap:24px">${plans.map((p, i) => planCard(p, i === 1)).join('')}</div>`),
+    'Pricing post: free during early access, plans after', jpeg)
+
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ brand: 'Stackduck', campaign: soon, account: copy.handle, website: `https://${copy.url}`, palette, assets: r.assets }, null, 2))
   await r.sheet(contactSheet('Coming soon', `Launch kit for ${copy.handle}`, r.assets), 'kit-preview.png')
   fs.writeFileSync(path.join(out, 'README.md'), `# Stackduck coming-soon social kit
@@ -61,7 +76,7 @@ PNG and JPEG exports with editable HTML sources; keep \`assets/\` beside the HTM
 3. Pinned post: \`04-pinned-post-dark.png\` with the copy in \`SOCIAL-COPY.md\`
 4. Carousel: \`06-feed-portrait\`, \`11-carousel-02-workflow\`, \`12-carousel-03-follow\`
 
-The paper versions are for follow-up posts or a lighter profile. No launch date, pricing or performance claims appear anywhere; the briefing values are labelled example data. Nothing has been posted.
+The paper versions are for follow-up posts or a lighter profile. No launch date or performance claims appear anywhere, and the briefing values are labelled example data. The only pricing is the early-access offer and the plans that follow it (\`13-pricing-early-access\`), which match the pricing page; update both together if the limits change. Nothing has been posted.
 
 ## Files
 
@@ -81,7 +96,7 @@ Bio: One short morning briefing for every app you run: users, errors, revenue an
 
 Stackduck watches users, errors, revenue and uptime across every app you run, and sends one short briefing each morning.
 
-No dashboards to build. No thresholds to tune. Coming soon.
+No dashboards to build. No thresholds to tune. Coming soon, and free during early access.
 
 https://${copy.url}
 
@@ -101,7 +116,17 @@ Follow ${copy.handle} for the launch.
 
 ## Teaser (12-carousel-03-follow or 07-story-coming-soon)
 
-${copy.closing}. Coming soon from ${copy.handle}.
+${copy.closing}. Coming soon from ${copy.handle}, free during early access.
+
+## Pricing (13-pricing-early-access)
+
+Stackduck is free during early access. Every account gets everything in Pro until billing opens.
+
+After that:
+Free: up to 3 projects, every connector, unusual-change detection, email alerts, a weekly digest.
+Pro, $9.99 a month: unlimited projects, alerts and digests in Slack, Discord, Telegram or webhook, data every 5 minutes, a year of history.
+
+https://${copy.url}/pricing
 `)
 } finally {
   await r.close()
