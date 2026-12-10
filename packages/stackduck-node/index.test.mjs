@@ -54,8 +54,12 @@ test('splits large batches and retries a 503 once', async () => {
   for (let i = 0; i < 3; i++) sd.track('orders')
   await sd.flush()
   r.close()
-  const sizes = r.requests.map((q) => JSON.parse(q.body).length)
-  assert.deepEqual(sizes.sort(), [1, 2, 2]) // one batch of 2 retried after the 503
+  // Two batches go out concurrently; whichever reaches the receiver first gets the 503.
+  const batches = r.requests.map((q) => q.body)
+  assert.equal(batches.length, 3)
+  assert.equal(batches.slice(1).filter((b) => b === batches[0]).length, 1, 'the rejected batch is sent again, once')
+  const delivered = batches.slice(1).reduce((n, b) => n + JSON.parse(b).length, 0)
+  assert.equal(delivered, 3, 'every event is accepted exactly once')
 })
 
 test('never throws into the app; reports errors instead', async () => {
