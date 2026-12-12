@@ -14,10 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-slot": "^1.5.3",
     "clsx": "^2.1.1",
     "figma-squircle": "^1.1.0",
-    "lucide-react": "^1.86.0",
+    "lucide-react": "^1.89.0",
     "motion": "^14.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,7 +40,7 @@
     "puppeteer-core": "^25.12.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "engines": {
