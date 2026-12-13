@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../components/icons'
 import { GuideShell, Step, Path, Trouble } from '../components/ConnectDocs'
 
 /** Stripe: restricted key, webhook registration, nightly fallback. */

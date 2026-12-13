@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from './icons'
 import { useAuthUser } from '../lib/useAuthUser'
 
 /** Shared account entry: the label always matches the destination. */

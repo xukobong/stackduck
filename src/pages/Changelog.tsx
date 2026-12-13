@@ -1,7 +1,7 @@
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
-import { Check } from 'lucide-react'
+import { Check } from '../components/icons'
 
 const ENTRIES: Array<{ version: string; date: string; items: string[] }> = [
   {

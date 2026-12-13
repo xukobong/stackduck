@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../components/icons'
 import { GuideShell, Step, Code, Trouble } from '../components/ConnectDocs'
 
 /** Generic webhook: generate URL + secret, sign events, watch it connect. */

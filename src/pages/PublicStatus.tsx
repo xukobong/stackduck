@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '../components/icons'
 import { api, ApiError } from '../lib/api'
 import { StackduckMark } from '../components/Logo'
 import { Sparkline, TrendDelta, deltaTone } from '../components/Sparkline'

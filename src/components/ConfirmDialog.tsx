@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from './icons'
 
 /**
  * Confirmation prompt for permanent removals. Requires typing the exact

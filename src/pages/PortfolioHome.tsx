@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Plus, Search, Upload } from 'lucide-react'
+import { Check, Plus, Search, Upload } from '../components/icons'
 import { api, ApiError, loadErrorMessage } from '../lib/api'
 import { lastSampleAt, usePortfolio } from '../lib/portfolio'
 import ProjectsTable from '../components/portfolio/ProjectsTable'

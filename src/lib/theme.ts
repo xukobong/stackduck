@@ -10,6 +10,8 @@ export type ThemeChoice = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'stackduck-theme'
+/** Fired on window when any control changes the choice, so every useTheme() stays in step. */
+const CHANGE_EVENT = 'stackduck-theme-change'
 
 export function readThemeChoice(): ThemeChoice {
   try {
@@ -54,9 +56,14 @@ export function useTheme(): {
       applyTheme(r)
     }
     update()
+    const sync = () => setChoiceState(readThemeChoice())
+    window.addEventListener(CHANGE_EVENT, sync)
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
+    return () => {
+      mq.removeEventListener('change', update)
+      window.removeEventListener(CHANGE_EVENT, sync)
+    }
   }, [choice])
 
   const setChoice = useCallback((c: ThemeChoice) => {
@@ -66,6 +73,7 @@ export function useTheme(): {
       // Storage unavailable — theme still applies for this session.
     }
     setChoiceState(c)
+    window.dispatchEvent(new Event(CHANGE_EVENT))
   }, [])
 
   return { choice, resolved, setChoice }

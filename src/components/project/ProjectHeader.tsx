@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, ExternalLink, GitBranch, Pencil, RefreshCw } from 'lucide-react'
+import { ChevronRight, ExternalLink, GitBranch, Pencil, RefreshCw } from '../icons'
 import ActionMenu from '../ActionMenu'
 import type { ProjectListEntry } from '../../lib/contracts'
 import { projectHealth } from '../../lib/insights'

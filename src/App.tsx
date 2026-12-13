@@ -31,7 +31,7 @@ import PublicStatus from './pages/PublicStatus'
 import UserMenu from './components/UserMenu'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import SeoMetadata from './components/SeoMetadata'
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard } from './components/icons'
 import AppSidebar from './components/portfolio/AppSidebar'
 import { PortfolioProvider } from './lib/portfolio'
 

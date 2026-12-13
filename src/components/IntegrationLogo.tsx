@@ -1,4 +1,4 @@
-import { Webhook } from 'lucide-react'
+import { Webhook } from './icons'
 
 const LOGOS: Record<string, string> = {
   Firebase: 'firebase',

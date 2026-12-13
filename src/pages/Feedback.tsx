@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, CheckCircle } from '../components/icons'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { api } from '../lib/api'
@@ -67,7 +67,7 @@ export default function Feedback() {
         <div className="card p-5 sm:p-7">
           {sent ? (
             <div role="status" className="py-8 text-center">
-              <CheckCircle2 size={32} className="mx-auto text-mint-pulse" aria-hidden="true" />
+              <CheckCircle size={32} className="mx-auto text-mint-pulse" aria-hidden="true" />
               <p className="badge badge-success">Received</p>
               <h2 className="mt-3 font-inter text-xl font-semibold">Thanks for your feedback</h2>
               <p className="mt-1 font-inter text-sm text-ink-muted">

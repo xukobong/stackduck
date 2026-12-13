@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../icons'
 import AlertRuleForm, { type ChannelAvailability } from './AlertRuleForm'
 import { api } from '../../lib/api'
 import { CHANNEL_META, displayTarget } from '../../lib/alertChannels'

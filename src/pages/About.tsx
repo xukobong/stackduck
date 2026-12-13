@@ -1,7 +1,7 @@
 import PortfolioCta from '../components/PortfolioCta'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowRight, FolderKanban, PlugZap } from 'lucide-react'
+import { Activity, ArrowRight, Folder, PlugZap } from '../components/icons'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import DeveloperModal from '../components/DeveloperModal'
@@ -10,7 +10,7 @@ import { Reveal } from '../components/Reveal'
 const STORY_STEPS = [
   {
     number: '01',
-    Icon: FolderKanban,
+    Icon: Folder,
     title: 'Give every project a home.',
     description: 'Keep its purpose, links, stack, and environment together in one catalog entry.',
   },

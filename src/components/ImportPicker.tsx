@@ -1,6 +1,6 @@
 import { useDialog } from '../lib/useDialog'
 import { useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from './icons'
 import type { ImportItem, ImportSelection } from '../lib/oauth'
 
 /**

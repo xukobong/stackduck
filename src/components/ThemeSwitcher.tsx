@@ -1,5 +1,5 @@
 import { useAccessibleMenu } from '../lib/useAccessibleMenu'
-import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { Check, Monitor, Moon, Sun } from './icons'
 import { useTheme, type ThemeChoice } from '../lib/theme'
 
 const OPTIONS: Array<{

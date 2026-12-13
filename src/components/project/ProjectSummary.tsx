@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../icons'
 import { HistoryStrip } from '../portfolio/ProjectsTable'
 import type { ProjectListEntry } from '../../lib/contracts'
 import { connectorName } from '../../lib/connectors'

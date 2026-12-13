@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, X } from './icons'
 import Logo from './Logo'
 import UserMenu from './UserMenu'
 import ThemeSwitcher from './ThemeSwitcher'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check } from '../components/icons'
 import { api, ApiError } from '../lib/api'
 import { connectedMessage, connectorName } from '../lib/connectors'
 import ConnectorPicker, { type ConnectableType, useConnectorSuggestions } from '../components/ConnectorPicker'

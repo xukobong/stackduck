@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy } from './icons'
 
 export default function CopyButton({ value, label = 'Copy', className = '' }: { value: string; label?: string; className?: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle')

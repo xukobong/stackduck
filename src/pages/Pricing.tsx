@@ -1,7 +1,7 @@
 import PortfolioCta from '../components/PortfolioCta'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Activity, ArrowRight, Check as CheckIcon, CircleCheck, UsersRound } from 'lucide-react'
+import { Activity, ArrowRight, Check as CheckIcon, CheckCircle, UsersRound } from '../components/icons'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
@@ -41,7 +41,7 @@ function PricingPreview() {
       <div className="grid grid-cols-3 divide-x divide-line py-4 text-center">
         <div><p className="text-[10px] text-ink-muted">Projects</p><p className="mt-1 text-lg font-semibold tabular-nums">08</p></div>
         <div><p className="text-[10px] text-ink-muted">Users</p><p className="mt-1 text-lg font-semibold tabular-nums">2.4k</p></div>
-        <div><p className="text-[10px] text-ink-muted">Health</p><p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold"><CircleCheck size={14} className="text-mint-pulse" aria-hidden="true" />Good</p></div>
+        <div><p className="text-[10px] text-ink-muted">Health</p><p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold"><CheckCircle size={14} className="text-mint-pulse" aria-hidden="true" />Good</p></div>
       </div>
       <div className="flex items-end justify-between gap-3 border-t border-line pt-3">
         <div className="min-w-0 flex-1">

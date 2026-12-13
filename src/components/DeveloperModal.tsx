@@ -1,4 +1,4 @@
-import { X, Mail } from 'lucide-react'
+import { X, Mail } from './icons'
 import DiscordIcon from './DiscordIcon'
 import XIcon from './XIcon'
 import { useDialog } from '../lib/useDialog'

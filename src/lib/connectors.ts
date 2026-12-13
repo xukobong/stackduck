@@ -1,4 +1,4 @@
-import { Activity, Cloud, CreditCard, Database, GitBranch, Radio, ShieldAlert, type LucideIcon } from 'lucide-react'
+import { Activity, Cloud, CreditCard, Database, GitBranch, Radio, ShieldAlert, type IconType } from '../components/icons'
 import labels from './metric-labels.json'
 
 /**
@@ -16,7 +16,7 @@ export interface ConnectorMeta {
   name: string
   group: ConnectorGroup
   blurb: string
-  icon: LucideIcon
+  icon: IconType
   docsPath?: string
   /** Token form copy, for connectors set up with a provider API token. */
   form?: { description: string; tokenLabel: string; tokenHint: string }

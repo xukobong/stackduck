@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { BookOpen, CalendarCheck, Mail, Plus, Settings } from 'lucide-react'
+import { BookOpen, CalendarCheck, Mail, Plus, Settings } from '../icons'
 import { StackduckMark } from '../Logo'
 import UserMenu from '../UserMenu'
 import ThemeSwitcher from '../ThemeSwitcher'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Globe } from 'lucide-react'
+import { Globe } from './icons'
 import CopyButton from './CopyButton'
 import { api, ApiError } from '../lib/api'
 import { humanKeyLabel } from '../lib/format'

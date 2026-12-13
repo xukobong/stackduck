@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from './icons'
 
 /** A transient confirmation message that clears itself. */
 export function useToast(durationMs = 4000) {

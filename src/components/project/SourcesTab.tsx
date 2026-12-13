@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../icons'
 import CopyButton from '../CopyButton'
 import ConnectorPicker, { useConnectorSuggestions } from '../ConnectorPicker'
 import ConnectorSetup from '../connect/ConnectorSetup'

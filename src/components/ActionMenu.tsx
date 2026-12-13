@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal } from './icons'
 import { useAccessibleMenu } from '../lib/useAccessibleMenu'
 
 export interface MenuAction { label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean }

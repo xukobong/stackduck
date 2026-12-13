@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, X } from '../components/icons'
 import { GuideShell, Step, Path, Trouble } from '../components/ConnectDocs'
 
 /** Firebase service-account key: where it comes from, how to lock it down. */

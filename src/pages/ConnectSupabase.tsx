@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../components/icons'
 import { GuideShell, Step, Path, Trouble } from '../components/ConnectDocs'
 
 /** Supabase: read-only counts via a SQL function (recommended), or the service_role key. */

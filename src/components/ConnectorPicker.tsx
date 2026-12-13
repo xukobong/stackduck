@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles } from './icons'
 import { COMING_SOON, CONNECTORS, CONNECTOR_ORDER, type ConnectorGroup, type ConnectorType } from '../lib/connectors'
 import { api } from '../lib/api'
 

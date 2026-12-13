@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, Sparkles, TriangleAlert } from './icons'
 import { CartesianGrid, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts'
 import { useReducedMotion } from 'motion/react'
 import { api, ApiError } from '../lib/api'

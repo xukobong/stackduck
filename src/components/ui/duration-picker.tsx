@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot'
 import { getSvgPath } from 'figma-squircle'
-import { Check, Pencil } from 'lucide-react'
+import { Check, Pencil } from '../icons'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity, type MotionStyle, type MotionValue } from 'motion/react'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useMeasure from 'react-use-measure'

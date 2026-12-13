@@ -4,6 +4,7 @@ import useMeasure from 'react-use-measure'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { StackduckMark } from '../components/Logo'
+import { ArrowRight, Check, Code, Copy, Globe, Mail, ShieldCheck, Webhook } from '../components/icons'
 import { CONNECTORS, CONNECTOR_ORDER } from '../lib/connectors'
 import { useEarlyAccess } from '../lib/plan'
 import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, withDefaults, getPlans, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
@@ -34,6 +35,25 @@ function usePlanSummary() {
   return state
 }
 
+
+/** A one-line shell command with a copy button. */
+function CopyCommand({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    void navigator.clipboard?.writeText(command).then(() => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    }).catch(() => { /* clipboard blocked: the command is still selectable */ })
+  }
+  return (
+    <div className="cmd">
+      <code className="mono"><span aria-hidden="true">$ </span>{command}</code>
+      <button type="button" onClick={copy} aria-label={copied ? 'Copied' : `Copy ${command}`} title={copied ? 'Copied' : 'Copy'}>
+        {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+      </button>
+    </div>
+  )
+}
 
 /** Primary call to action whose label always matches where it goes. */
 function StartCta({ size = 'lg' }: { size?: 'lg' | 'md' }) {
@@ -70,6 +90,15 @@ function AnomalyChart() {
   )
 }
 
+/** What each connector is allowed to read (from its connect form). */
+const SCOPES: Array<[keyof typeof CONNECTORS, string]> = [
+  ['github-actions', 'Actions: read'],
+  ['sentry', 'project:read'],
+  ['posthog', 'query:read'],
+  ['stripe', 'Restricted key'],
+  ['supabase', 'No database key'],
+]
+
 const HISTORY: Array<[string, (i: number) => string]> = [
   ['Ledgerline', (i) => (i >= 28 ? 'a' : '')],
   ['Pantry', (i) => (i === 12 ? 'a' : '')],
@@ -99,13 +128,18 @@ export default function Landing() {
             <div className="stage">
               <div className="frame">
                 <div className="chrome" aria-hidden="true"><i /><i /><i /><span className="url mono">stackduck · Today</span></div>
-                <img className="shot-light" src="/landing/today-light.jpg" width={2880} height={1720} alt="The Stackduck Today screen: a morning briefing listing which projects need attention, an error chart, and a table of projects with users, revenue, errors and 30-day history." />
-                <img className="shot-dark" src="/landing/today-dark.jpg" width={2880} height={1720} alt="" loading="lazy" />
+                {(['light', 'dark'] as const).map((theme) => (
+                  <picture key={theme} className={`shot shot-${theme}`}>
+                    <source media="(max-width: 640px)" srcSet={`/landing/today-phone-${theme}.jpg`} width={780} height={1560} />
+                    <source media="(max-width: 1100px)" srcSet={`/landing/today-tablet-${theme}.jpg`} width={2048} height={1720} />
+                    <img src={`/landing/today-${theme}.jpg`} width={2880} height={1720} loading={theme === 'dark' ? 'lazy' : undefined} alt={theme === 'light' ? 'The Stackduck Today screen: a morning briefing listing which projects need attention, an error chart, and a table of projects with users, revenue, errors and 30-day history.' : ''} />
+                  </picture>
+                ))}
                 <div className="fade" aria-hidden="true" />
               </div>
               <div className="toast" role="img" aria-label="Example Slack alert: Ledgerline error events are 4 times usual">
-                <span className="ic" aria-hidden="true">#</span>
-                <div className="t"><b>Stackduck</b><span className="mono">now</span></div>
+                <span className="ic" aria-hidden="true"><img src="/landing/slack.svg" alt="" /></span>
+                <div className="t"><b>Stackduck <span className="ch">in #alerts</span></b><span className="mono">now</span></div>
                 <span>Ledgerline: error events are 4× usual (212 in 24h)</span>
               </div>
             </div>
@@ -138,9 +172,9 @@ export default function Landing() {
                 <div className="ui"><div className="surface"><span className="flag mono">● Signups −31%</span><AnomalyChart /></div></div>
               </article>
               <article className="cell">
-                <div className="txt"><h3>Alerts where you work</h3><p>Email, Slack, Discord, Telegram or a webhook, on every plan.</p></div>
+                <div className="txt"><h3>Alerts where you work</h3><p>Email on every plan. Slack, Discord, Telegram and webhooks on Pro.</p></div>
                 <div className="ui"><div className="surface">
-                  <div className="msg"><span className="ic" style={{ background: '#4a154b' }} aria-hidden="true">#</span><b>Slack · #alerts</b><span>Ledgerline errors are 4× usual</span></div>
+                  <div className="msg"><span className="ic slack" aria-hidden="true"><img src="/landing/slack.svg" alt="" /></span><b>Slack · #alerts</b><span>Ledgerline errors are 4× usual</span></div>
                   <div className="msg"><span className="ic" style={{ background: '#5865f2' }}><img src="/landing/discord.svg" alt="" /></span><b>Discord · ops</b><span>Pantry signups dropped 31%</span></div>
                   <div className="msg"><span className="ic" style={{ background: '#26a5e4' }}><img src="/landing/telegram.svg" alt="" /></span><b>Telegram</b><span>Fernweh source is failing</span></div>
                 </div></div>
@@ -165,15 +199,8 @@ export default function Landing() {
                   <span className="made"><StackduckMark size={13} />Made with Stackduck</span>
                 </div></div>
               </article>
-              <article className="cell">
-                <div className="txt"><h3>Read-only by design</h3><p>Each connector asks for the narrowest read scope its provider offers.</p></div>
-                <div className="ui"><div className="surface">
-                  <ul className="cgrid">{SOURCES.map((t) => <li key={t} className="ctile" title={CONNECTORS[t].name}><img src={logoSrc(t)} alt={CONNECTORS[t].name} /></li>)}</ul>
-                  <div className="scope mono"><span>Actions: read</span><span>Metadata: read</span></div>
-                </div></div>
-              </article>
-              <article className="cell w2">
-                <div className="txt"><h3>Run it on your own server</h3><p>The whole stack in one command. Your tokens never leave your network.</p></div>
+              <article className="cell w3">
+                <div className="txt"><h3>Run it on your own server</h3><p>The whole stack in one command: Postgres, the API and the web app. Your tokens never leave your network.</p><Link className="more" to="/docs#quickstart">Self-host guide <ArrowRight size={16} aria-hidden="true" /></Link></div>
                 <div className="ui"><div className="term" role="img" aria-label="Terminal: cloning Stackduck and starting it with docker compose">
                   <div className="bar"><i /><i /><i /></div>
                   <div className="l"><span className="p">$</span> git clone https://github.com/xukobong/stackduck && cd stackduck</div>
@@ -199,27 +226,43 @@ export default function Landing() {
 
         <section className="band blk" id="security" aria-labelledby="security-heading">
           <div className="wrap secure">
-            <div>
-              <p className="eyebrow">Security</p>
-              <h2 id="security-heading">Built to be trusted with your production keys</h2>
-              <p>Here is exactly what happens to a token after you paste it, and the code that does it.</p>
-              <ul className="facts">
-                <li><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>AES-256-GCM</b><span>Tokens are encrypted before they reach the database.</span></li>
-                <li><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" /><circle cx="8" cy="8" r="2" /></svg>Read-only</b><span>Stackduck reads metrics. It never writes to your tools.</span></li>
-                <li><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5l3.5 3.5-3.5 3.5" /></svg>Open source</b><span>MIT licensed. Audit every line that touches a key.</span></li>
-                <li><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="3" width="12" height="4" rx="1" /><rect x="2" y="9" width="12" height="4" rx="1" /></svg>Self-hostable</b><span>Keep every token inside your own network.</span></li>
-              </ul>
+            <div className="sec-head">
+              <div>
+                <p className="eyebrow">Security</p>
+                <h2 id="security-heading">Built to be trusted with your production keys</h2>
+              </div>
+              <p>Here is exactly what happens to a token after you paste it, and the code that does it. All of it is in the open-source repo, so you can check rather than trust.</p>
             </div>
-            <figure className="code">
-              <figcaption className="p mono"><span>backend/src/credentials/credentials.service.ts</span><span>MIT</span></figcaption>
-              <pre><span className="k">encrypt</span>(plaintext: string): string {'{'}{'\n'}
+            <div className="sec-big">
+              <article className="scard">
+                <div className="stxt"><h3>Encrypted before it is stored</h3><p>Every key is sealed with AES-256-GCM and a fresh nonce. It is never returned by the API or written to logs.</p></div>
+                <figure className="code">
+                  <figcaption className="p mono"><span>credentials.service.ts</span><span>MIT</span></figcaption>
+                  <pre><span className="k">encrypt</span>(plaintext: string): string {'{'}{'\n'}
 {'  '}<span className="k">const</span> iv = crypto.randomBytes(<span className="s">12</span>);{'\n'}
 {'  '}<span className="k">const</span> cipher = crypto.createCipheriv(<span className="s">'aes-256-gcm'</span>, <span className="k">this</span>.key, iv);{'\n'}
 {'  '}<span className="k">const</span> ct = Buffer.concat([cipher.update(plaintext, <span className="s">'utf8'</span>), cipher.final()]);{'\n'}
 {'  '}<span className="k">const</span> tag = cipher.getAuthTag();{'\n'}
 {'  '}<span className="k">return</span> `v1:${'{'}iv{'}'}:${'{'}tag{'}'}:${'{'}ct{'}'}`; <span className="cm">// base64 parts</span>{'\n'}
 {'}'}</pre>
-            </figure>
+                </figure>
+              </article>
+              <article className="scard">
+                <div className="stxt"><h3>Read-only, with the narrowest scope</h3><p>Each connector asks for the least its provider offers. Stackduck reads metrics and never writes to your tools.</p></div>
+                <ul className="scopes">
+                  {SCOPES.map(([t, scope]) => (
+                    <li key={t}><img src={logoSrc(t)} alt="" /><b>{CONNECTORS[t].name}</b><span className="mono">{scope}</span><em>Read only</em></li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+            <ul className="sec-small">
+              <li><Webhook size={20} aria-hidden="true" /><b>Signed webhooks</b><span>Every delivery is signature-checked. Replays older than five minutes are rejected.</span></li>
+              <li><ShieldCheck size={20} aria-hidden="true" /><b>Hashed sessions</b><span>Passwords use bcrypt. Refresh tokens are stored hashed and replaced on every use.</span></li>
+              <li><Globe size={20} aria-hidden="true" /><b>HTTPS only</b><span>HSTS and strict security headers on every response.</span></li>
+              <li><Code size={20} aria-hidden="true" /><b>Open source</b><span>MIT licensed. Audit every line that touches a key, or host it yourself.</span></li>
+            </ul>
+            <Link className="sec-link" to="/security">Read the security overview <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </section>
 
@@ -227,28 +270,58 @@ export default function Landing() {
           <div className="wrap">
             <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">{earlyAccess ? 'Free during early access. Pro when plans open' : `Free for your first ${free.maxProjects ?? 3} projects. Pro when you run more`}</h2>{earlyAccess && <p>Every account gets Pro for free until billing opens. The plans below are what comes after.</p>}</div>
             <div className="plans">
-              <div className="plan">
+              <article className="plan">
                 <div className="nm">Free</div>
-                <div className="price">$0</div>
+                <div className="price">$0<small> forever</small></div>
+                <p className="desc">For your first few projects. The briefing, the alerts and every connector.</p>
+                <div className="viz" aria-hidden="true">
+                  <div className="meter"><span>Projects</span><b className="mono">2 of {free.maxProjects ?? 3}</b><i><em style={{ width: `${(2 / (free.maxProjects ?? 3)) * 100}%` }} /></i></div>
+                  <div className="meter"><span>History</span><b className="mono">{historyText(free.historyDays)}</b><i><em style={{ width: `${Math.min(100, (free.historyDays / pro.historyDays) * 100)}%` }} /></i></div>
+                </div>
                 <ul>
                   <li><Tick />{projectsText(free.maxProjects)}, every connector</li>
-                  <li><Tick />Unusual-change detection, alerts by {alertsText(free.alertChannels).toLowerCase()}</li>
+                  <li><Tick />Alerts by {alertsText(free.alertChannels).toLowerCase()}</li>
                   <li><Tick />{free.dailyDigest ? 'Daily or weekly' : 'Weekly'} email digest</li>
-                  <li><Tick />Data {refreshText(free.pollMinutes)}, {historyText(free.historyDays)} of history</li>
+                  <li><Tick />Data {refreshText(free.pollMinutes)}</li>
                 </ul>
                 <Link className="btn sec lg" to="/signin?mode=signup">Start free</Link>
-              </div>
-              <div className="plan pro">
-                <div className="nm">Pro <span className="tag">Most useful</span></div>
+              </article>
+              <article className="plan pro">
+                <div className="nm">Pro <span className="tag">{earlyAccess ? 'Free in early access' : 'Most useful'}</span></div>
                 <div className="price">${monthly.toFixed(2)}<small> / month</small></div>
+                <p className="desc">For people running many apps. Faster data, a year of history, alerts wherever you work.</p>
+                <div className="viz" aria-hidden="true">
+                  <div className="chans">
+                    <span className="ch"><img src="/landing/slack.svg" alt="" /></span>
+                    <span className="ch" style={{ background: '#5865f2' }}><img className="w" src="/landing/discord.svg" alt="" /></span>
+                    <span className="ch" style={{ background: '#26a5e4' }}><img className="w" src="/landing/telegram.svg" alt="" /></span>
+                    <span className="ch"><Mail size={16} /></span>
+                    <span className="ch"><Webhook size={16} /></span>
+                  </div>
+                  <div className="live mono"><span className="dot" />Refreshed {pro.pollMinutes} min ago</div>
+                </div>
                 <ul>
                   <li><Tick />{projectsText(pro.maxProjects)}</li>
                   <li><Tick />Alerts and digest in Slack, Discord, Telegram or webhook</li>
                   <li><Tick />Data {refreshText(pro.pollMinutes)}, {historyText(pro.historyDays)} of history</li>
                   <li><Tick />Public metrics on your status page, no badge</li>
                 </ul>
-                <Link className="btn pri lg" to="/pricing">Upgrade to Pro</Link>
-              </div>
+                <Link className="btn pri lg" to="/pricing">{earlyAccess ? 'See Pro' : 'Upgrade to Pro'}</Link>
+              </article>
+              <article className="plan self">
+                <div className="nm">Self-hosted</div>
+                <div className="price">$0<small> on your server</small></div>
+                <p className="desc">Every Pro feature on a machine you control. Your tokens never leave your network.</p>
+                <div className="viz">
+                  <CopyCommand command="docker compose up -d" />
+                </div>
+                <ul>
+                  <li><Tick />Everything in Pro, no limits</li>
+                  <li><Tick />Postgres, API and web in one compose file</li>
+                  <li><Tick />MIT licensed, audit every line</li>
+                </ul>
+                <Link className="btn sec lg" to="/docs#quickstart">Read the self-host guide</Link>
+              </article>
             </div>
           </div>
         </section>

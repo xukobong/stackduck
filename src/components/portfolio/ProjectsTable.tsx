@@ -20,17 +20,17 @@ const GRID = 'md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_repeat(3,min
 const CELL: Record<DayState, string> = { ok: 'bg-mint-pulse', alert: 'bg-coral-emphasis', none: 'bg-line' }
 
 /** The 30-day strip: one bar per day, green when data arrived, red when an alert was breaching. */
-export function HistoryStrip({ days }: { days: DayState[] }) {
+export function HistoryStrip({ days, compact = false }: { days: DayState[]; compact?: boolean }) {
   const alerts = days.filter((d) => d === 'alert').length
   const reporting = days.filter((d) => d !== 'none').length
   const summary = `${reporting} of ${days.length} days with data${alerts ? `, alerts on ${alerts} day${alerts === 1 ? '' : 's'}` : ''}`
   return (
-    <span className="flex items-center gap-3" title={summary}>
-      <span className="flex h-4 items-stretch gap-px" aria-hidden="true">
-        {days.map((d, i) => <span key={i} className={`w-[3px] rounded-[1px] ${CELL[d]}`} />)}
+    <span className="flex min-w-0 items-center gap-3" title={summary}>
+      <span className="flex h-4 w-[119px] min-w-0 shrink items-stretch gap-px" aria-hidden="true">
+        {days.map((d, i) => <span key={i} className={`min-w-px flex-1 rounded-[1px] ${CELL[d]}`} />)}
       </span>
       <span className="sr-only">{summary}</span>
-      <span aria-hidden="true" className="whitespace-nowrap font-mono text-xs text-ink-muted">{alerts ? `${alerts} alert${alerts === 1 ? '' : 's'}` : `${reporting}/${days.length}`}</span>
+      <span aria-hidden="true" className={`whitespace-nowrap font-mono text-xs text-ink-muted${compact ? ' md:max-xl:hidden' : ''}`}>{alerts ? `${alerts} alert${alerts === 1 ? '' : 's'}` : `${reporting}/${days.length}`}</span>
     </span>
   )
 }
@@ -94,7 +94,7 @@ export default function ProjectsTable({ entries, onRemove }: { entries: ProjectL
               {hasMetrics
                 ? COLUMNS.map((c) => <MetricCell key={c.type} entry={entry} type={c.type} label={c.label} />)
                 : <span className="text-sm text-ink-muted md:col-span-3">{entry.connectorStatuses.length ? 'Waiting for the first sync' : <Link to={`/projects/${project.id}?tab=sources`} className="text-link relative z-10">Connect a source</Link>}</span>}
-              <span className="min-w-0">{entry.history?.length ? <HistoryStrip days={entry.history} /> : <span className="text-xs text-ink-muted">—</span>}</span>
+              <span className="min-w-0">{entry.history?.length ? <HistoryStrip days={entry.history} compact /> : <span className="text-xs text-ink-muted">—</span>}</span>
               <span className="hidden text-right font-mono text-xs text-ink-muted md:block" title={at ? new Date(at).toLocaleString() : 'No data yet'}>
                 <span className="sr-only">Last data </span>{shortAge(at)}
               </span>

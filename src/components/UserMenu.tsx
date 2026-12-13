@@ -1,5 +1,5 @@
 import { useAccessibleMenu } from '../lib/useAccessibleMenu'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from './icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { signOut, type BackendUser } from '../lib/session'
 import UserAvatar from './UserAvatar'

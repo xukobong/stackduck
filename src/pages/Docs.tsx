@@ -1,7 +1,7 @@
 import PortfolioCta from '../components/PortfolioCta'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '../components/icons'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Code } from '../components/ConnectDocs'

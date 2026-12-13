@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, Bug, MessageSquareText } from 'lucide-react'
+import { ArrowRight, Clock, Bug, MessageSquareText } from '../components/icons'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 
@@ -47,7 +47,7 @@ export default function Support() {
         </section>
 
         <section className="mt-8 flex max-w-4xl items-start gap-4 border-t border-line pt-6">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface"><Clock3 size={17} aria-hidden="true" /></span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface"><Clock size={17} aria-hidden="true" /></span>
           <div>
             <h2 className="font-inter text-body font-semibold">What to expect</h2>
             <p className="mt-1 max-w-3xl text-body-sm leading-relaxed text-ink-secondary">

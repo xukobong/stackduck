@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import useMeasure from 'react-use-measure'
 import type { MetricAnomaly, MetricTrend, ProjectListEntry } from '../../lib/contracts'
 import { humanKeyLabel } from '../../lib/format'
 import { attentionRank, rankedAnomalies } from '../../lib/insights'
@@ -31,19 +32,21 @@ export function pickFocus(entries: ProjectListEntry[]): Focus | null {
   return null
 }
 
-const W = 320
 const H = 120
-const PAD_B = 18
+const PAD_B = 6
 
 export default function FocusChart({ focus }: { focus: Focus }) {
   const { entry, trend, anomaly } = focus
+  // Draw at the real pixel width so lines and labels keep their size at any width.
+  const [ref, { width }] = useMeasure()
+  const W = Math.max(width, 1)
   const values = trend.spark
   const nums = values.filter((v): v is number => v !== null)
   const baseline = anomaly?.baseline ?? null
   const lo = Math.min(...nums, baseline ?? Infinity)
   const hi = Math.max(...nums, baseline ?? -Infinity)
   const span = hi - lo || 1
-  const x = (i: number) => (i / Math.max(values.length - 1, 1)) * W
+  const x = (i: number) => 4 + (i / Math.max(values.length - 1, 1)) * (W - 8)
   const y = (v: number) => 6 + (1 - (v - lo) / span) * (H - PAD_B - 12)
   const runs: string[][] = [[]]
   values.forEach((v, i) => { if (v === null) runs.push([]); else runs[runs.length - 1].push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`) })
@@ -63,25 +66,28 @@ export default function FocusChart({ focus }: { focus: Focus }) {
       <p className="mt-0.5 text-xs text-ink-muted">
         Daily, last {values.length} days{baseline !== null ? ` · usual about ${fmt(baseline)}` : ''}
       </p>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`${entry.project.name} ${label}, last ${values.length} days, latest ${fmt(last)}${baseline !== null ? `, usually about ${fmt(baseline)}` : ''}.`}
-        className="mt-3 block h-auto w-full overflow-visible"
-      >
-        {baseline !== null && (
-          <>
-            <line x1="0" x2={W} y1={y(baseline)} y2={y(baseline)} stroke="var(--color-line-strong)" strokeDasharray="3 4" />
-            <text x="0" y={y(baseline) - 5} fontSize="10" fill="var(--color-ink-muted)">usual</text>
-          </>
-        )}
-        {runs.filter((r) => r.length > 1).map((r, i) => (
-          <polyline key={i} points={r.join(' ')} fill="none" stroke="var(--color-ink)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
-        ))}
-        <circle cx={x(lastIdx)} cy={y(last)} r="3.5" fill={tone} />
-        <text x="0" y={H - 2} fontSize="10" fill="var(--color-ink-muted)">{values.length} days ago</text>
-        <text x={W} y={H - 2} fontSize="10" textAnchor="end" fill="var(--color-ink-muted)">Today</text>
-      </svg>
+      <div ref={ref} className="mt-3">
+        <svg
+          width="100%"
+          height={H}
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`${entry.project.name} ${label}, last ${values.length} days, latest ${fmt(last)}${baseline !== null ? `, usually about ${fmt(baseline)}` : ''}.`}
+          className="block overflow-visible"
+        >
+          {width > 0 && baseline !== null && (
+            <>
+              <line x1="0" x2={W} y1={y(baseline)} y2={y(baseline)} stroke="var(--color-line-strong)" strokeDasharray="3 4" />
+              <text x="0" y={y(baseline) - 5} fontSize="11" fill="var(--color-ink-muted)">usual</text>
+            </>
+          )}
+          {width > 0 && runs.filter((r) => r.length > 1).map((r, i) => (
+            <polyline key={i} points={r.join(' ')} fill="none" stroke="var(--color-ink)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+          ))}
+          {width > 0 && <circle cx={x(lastIdx)} cy={y(last)} r="3.5" fill={tone} />}
+        </svg>
+        <div className="mt-1 flex justify-between text-xs text-ink-muted"><span>{values.length} days ago</span><span>Today</span></div>
+      </div>
     </div>
   )
 }
