@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import DiscordIcon from './DiscordIcon'
 import XIcon from './XIcon'
-import { Mail, Monitor, Moon, Sun } from './icons'
+import { Monitor, Moon, Sun } from './icons'
 import { useTheme, type ThemeChoice } from '../lib/theme'
 
 function GitHubIcon({ size = 14 }: { size?: number }) {
@@ -12,8 +12,6 @@ function GitHubIcon({ size = 14 }: { size?: number }) {
     </svg>
   )
 }
-
-const CONTACT = 'talk2sigmoid@gmail.com'
 
 /** Source and community links, shown as icons in the bottom row. */
 const SOCIALS: Array<{
@@ -136,10 +134,6 @@ export default function SiteFooter() {
             © 2026 Stackduck · <Link to="/license" className="transition-colors hover:text-ink">MIT License</Link>
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href={`mailto:${CONTACT}`} className="inline-flex items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-ink">
-              <Mail size={16} aria-hidden="true" />{CONTACT}
-            </a>
-            <span className="hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
             <div className="flex items-center gap-1">
               {SOCIALS.map(({ href, label, Icon }) => (
                 <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="grid size-9 place-items-center rounded-full text-ink-secondary transition-colors duration-150 hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">

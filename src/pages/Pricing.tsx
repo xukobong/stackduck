@@ -1,13 +1,14 @@
 import PortfolioCta from '../components/PortfolioCta'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Activity, ArrowRight, Check as CheckIcon, CheckCircle, UsersRound } from '../components/icons'
+import { Activity, ArrowRight, CheckCircle, UsersRound } from '../components/icons'
+import PlanCards from '../components/PlanCards'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { Reveal } from '../components/Reveal'
 import { useAuthUser } from '../lib/useAuthUser'
 import { useEarlyAccess } from '../lib/plan'
-import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, comparisonRows, getPlans, historyText, projectsText, refreshText, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
+import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, getPlans, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
@@ -19,10 +20,6 @@ function Faq({ q, children }: { q: string; children: React.ReactNode }) {
       <div className="mt-2 max-w-3xl text-body-sm leading-relaxed text-ink-secondary">{children}</div>
     </details>
   )
-}
-
-function Check() {
-  return <CheckIcon size={16} aria-hidden="true" className="inline-block shrink-0" />
 }
 
 function PricingPreview() {
@@ -114,14 +111,6 @@ export default function Pricing() {
 
   const free = limits.free
   const earlyAccess = useEarlyAccess()
-  const freeFeatures = [
-    `${projectsText(free.maxProjects)}, every connector`,
-    `A ${free.dailyDigest ? 'daily or weekly' : 'weekly'} “what changed” email`,
-    'Unusual-change detection, no thresholds needed',
-    `Alerts by ${alertsText(free.alertChannels).toLowerCase()}`,
-    'A public status page for each project',
-    `Data ${refreshText(free.pollMinutes)}, ${historyText(free.historyDays)} of history`,
-  ]
 
   return (
     <div className="min-h-screen bg-canvas font-inter text-ink">
@@ -143,62 +132,44 @@ export default function Pricing() {
 
         {catalogueError && <div role="alert" className="mt-6 flex flex-wrap items-center gap-3 text-sm"><p className="text-coral-emphasis">Couldn’t load plans.</p><button className="btn-ghost" onClick={() => setAttempt(value => value + 1)}>Retry plans</button></div>}
         <Reveal>
-          <section className="grid gap-6 border-b border-line py-10 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:gap-12 md:py-12">
-            <div>
-              <p className="font-inter text-caption font-medium text-ink-muted">{earlyAccess ? 'Free plan' : 'Included today'}</p>
-              <h2 className="mt-2 font-inter text-heading-sm font-semibold">{earlyAccess ? 'What stays free when plans open' : 'Everything you need to start'}</h2>
-              {earlyAccess && <p className="mt-2 text-body-sm leading-relaxed text-ink-muted">Until then, every account gets everything in Pro for free.</p>}
-            </div>
-            <ul className="grid gap-x-8 gap-y-4 text-body text-ink-secondary sm:grid-cols-2">
-              {freeFeatures.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span className="mt-0.5 text-mint-pulse"><Check /></span><span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Reveal>
-
-        <Reveal delay={0.06}>
-          <section className="border-b border-line py-10 md:py-12">
+          <section className="border-b border-line py-10 md:py-12" aria-labelledby="plans-heading">
             <div className="grid gap-3 md:grid-cols-[minmax(220px,0.7fr)_1.3fr] md:items-end md:gap-12">
               <div>
-                <p className="font-inter text-caption font-medium text-ink-muted">When plans open</p>
-                <h2 className="mt-2 font-inter text-heading-sm font-semibold">Pro, one flat rate</h2>
+                <p className="font-inter text-caption font-medium text-ink-muted">{earlyAccess ? 'Early access' : 'Plans'}</p>
+                <h2 id="plans-heading" className="mt-2 font-inter text-heading-sm font-semibold">{earlyAccess ? 'Free now. Free or Pro when plans open' : 'Free, Pro, or run it yourself'}</h2>
               </div>
               <p className="max-w-xl text-body-sm leading-relaxed text-ink-muted">
-                One price per account, not per seat. Unlimited projects, alerts in Slack, Discord, Telegram
-                or webhook, data every 5 minutes, a year of history, and public pages without our badge.
+                {earlyAccess
+                  ? 'Until billing opens, every account gets everything in Pro for free. The cards below are what comes after.'
+                  : 'One price per account, not per seat. Self-hosted copies have no limits at all.'}
               </p>
             </div>
             {error && <p role="alert" className="mt-4 font-inter text-sm text-coral-emphasis">{error}</p>}
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {(['monthly', 'yearly'] as const).map((period) => {
-                const isOffered = offered(period)
-                const amount = price(period)
-                const yearly = period === 'yearly'
-                return (
-                  <div key={period} className={`flex flex-col rounded-cards border bg-surface p-6 sm:p-8 ${yearly ? 'border-ink/40' : 'border-line'}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="font-inter text-body font-semibold capitalize">{period}</h3>
-                      {yearly && <span className="badge badge-success !px-2 !py-1 text-xs">10% off vs monthly</span>}
-                    </div>
-                    <p className="mt-4 flex items-baseline gap-2">
-                      <span className="font-inter text-4xl font-semibold tracking-tight tabular-nums">${amount.toFixed(2)}</span>
-                      <span className="font-inter text-sm text-ink-muted">/ {yearly ? 'year' : 'month'}</span>
-                    </p>
-                    <p className="mt-2 text-body-sm text-ink-muted">{yearly ? 'Billed once a year' : 'Billed monthly, cancel any time'}</p>
+            <div className="mt-8">
+              <PlanCards
+                free={free}
+                pro={limits.pro}
+                prices={{ monthly: price('monthly'), yearly: price('yearly') }}
+                earlyAccess={earlyAccess}
+                periodSwitch
+                proAction={(period) => {
+                  const isOffered = offered(period)
+                  if (!isOffered && earlyAccess && offers !== null && !catalogueError) {
+                    return <Link className="pc-btn pri" to={sessionUser ? '/portfolio' : '/signin?mode=signup'}>{sessionUser ? 'You have Pro during early access' : 'Start free, Pro included'}</Link>
+                  }
+                  return (
                     <button
-                      className={`${yearly ? 'btn-primary' : 'btn-ghost'} mt-8 w-full justify-center`}
+                      type="button"
+                      className="pc-btn pri"
                       disabled={!isOffered || busy !== null}
-                      title={isOffered ? `Upgrade to Pro ${period}` : 'Coming soon - plans are not published yet'}
+                      title={isOffered ? `Upgrade to Pro ${period}` : 'Coming soon: plans are not published yet'}
                       onClick={() => void upgrade(period)}
                     >
                       {busy === period ? 'Starting…' : offers === null ? 'Checking…' : catalogueError ? 'Unavailable' : isOffered ? `Upgrade ${period}` : 'Coming soon'}
                     </button>
-                  </div>
-                )
-              })}
+                  )
+                }}
+              />
             </div>
           </section>
         </Reveal>

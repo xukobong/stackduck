@@ -4,10 +4,11 @@ import useMeasure from 'react-use-measure'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
 import { StackduckMark } from '../components/Logo'
-import { ArrowRight, Check, Code, Copy, Globe, Mail, ShieldCheck, Webhook } from '../components/icons'
+import { ArrowRight, Code, Globe, ShieldCheck, Webhook } from '../components/icons'
+import PlanCards from '../components/PlanCards'
 import { CONNECTORS, CONNECTOR_ORDER } from '../lib/connectors'
 import { useEarlyAccess } from '../lib/plan'
-import { DEFAULT_LIMITS, FALLBACK_PRICES, alertsText, withDefaults, getPlans, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
+import { DEFAULT_LIMITS, FALLBACK_PRICES, withDefaults, getPlans, historyText, type PlanLimits } from '../lib/billing'
 import { useAuthUser } from '../lib/useAuthUser'
 import './landing.css'
 
@@ -35,25 +36,6 @@ function usePlanSummary() {
   return state
 }
 
-
-/** A one-line shell command with a copy button. */
-function CopyCommand({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    void navigator.clipboard?.writeText(command).then(() => {
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
-    }).catch(() => { /* clipboard blocked: the command is still selectable */ })
-  }
-  return (
-    <div className="cmd">
-      <code className="mono"><span aria-hidden="true">$ </span>{command}</code>
-      <button type="button" onClick={copy} aria-label={copied ? 'Copied' : `Copy ${command}`} title={copied ? 'Copied' : 'Copy'}>
-        {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-      </button>
-    </div>
-  )
-}
 
 /** Primary call to action whose label always matches where it goes. */
 function StartCta({ size = 'lg' }: { size?: 'lg' | 'md' }) {
@@ -269,60 +251,7 @@ export default function Landing() {
         <section className="band blk" id="pricing" style={{ paddingTop: 0 }} aria-labelledby="pricing-heading">
           <div className="wrap">
             <div className="head"><p className="eyebrow">Pricing</p><h2 id="pricing-heading">{earlyAccess ? 'Free during early access. Pro when plans open' : `Free for your first ${free.maxProjects ?? 3} projects. Pro when you run more`}</h2>{earlyAccess && <p>Every account gets Pro for free until billing opens. The plans below are what comes after.</p>}</div>
-            <div className="plans">
-              <article className="plan">
-                <div className="nm">Free</div>
-                <div className="price">$0<small> forever</small></div>
-                <p className="desc">For your first few projects. The briefing, the alerts and every connector.</p>
-                <div className="viz" aria-hidden="true">
-                  <div className="meter"><span>Projects</span><b className="mono">2 of {free.maxProjects ?? 3}</b><i><em style={{ width: `${(2 / (free.maxProjects ?? 3)) * 100}%` }} /></i></div>
-                  <div className="meter"><span>History</span><b className="mono">{historyText(free.historyDays)}</b><i><em style={{ width: `${Math.min(100, (free.historyDays / pro.historyDays) * 100)}%` }} /></i></div>
-                </div>
-                <ul>
-                  <li><Tick />{projectsText(free.maxProjects)}, every connector</li>
-                  <li><Tick />Alerts by {alertsText(free.alertChannels).toLowerCase()}</li>
-                  <li><Tick />{free.dailyDigest ? 'Daily or weekly' : 'Weekly'} email digest</li>
-                  <li><Tick />Data {refreshText(free.pollMinutes)}</li>
-                </ul>
-                <Link className="btn sec lg" to="/signin?mode=signup">Start free</Link>
-              </article>
-              <article className="plan pro">
-                <div className="nm">Pro <span className="tag">{earlyAccess ? 'Free in early access' : 'Most useful'}</span></div>
-                <div className="price">${monthly.toFixed(2)}<small> / month</small></div>
-                <p className="desc">For people running many apps. Faster data, a year of history, alerts wherever you work.</p>
-                <div className="viz" aria-hidden="true">
-                  <div className="chans">
-                    <span className="ch"><img src="/landing/slack.svg" alt="" /></span>
-                    <span className="ch" style={{ background: '#5865f2' }}><img className="w" src="/landing/discord.svg" alt="" /></span>
-                    <span className="ch" style={{ background: '#26a5e4' }}><img className="w" src="/landing/telegram.svg" alt="" /></span>
-                    <span className="ch"><Mail size={16} /></span>
-                    <span className="ch"><Webhook size={16} /></span>
-                  </div>
-                  <div className="live mono"><span className="dot" />Refreshed {pro.pollMinutes} min ago</div>
-                </div>
-                <ul>
-                  <li><Tick />{projectsText(pro.maxProjects)}</li>
-                  <li><Tick />Alerts and digest in Slack, Discord, Telegram or webhook</li>
-                  <li><Tick />Data {refreshText(pro.pollMinutes)}, {historyText(pro.historyDays)} of history</li>
-                  <li><Tick />Public metrics on your status page, no badge</li>
-                </ul>
-                <Link className="btn pri lg" to="/pricing">{earlyAccess ? 'See Pro' : 'Upgrade to Pro'}</Link>
-              </article>
-              <article className="plan self">
-                <div className="nm">Self-hosted</div>
-                <div className="price">$0<small> on your server</small></div>
-                <p className="desc">Every Pro feature on a machine you control. Your tokens never leave your network.</p>
-                <div className="viz">
-                  <CopyCommand command="docker compose up -d" />
-                </div>
-                <ul>
-                  <li><Tick />Everything in Pro, no limits</li>
-                  <li><Tick />Postgres, API and web in one compose file</li>
-                  <li><Tick />MIT licensed, audit every line</li>
-                </ul>
-                <Link className="btn sec lg" to="/docs#quickstart">Read the self-host guide</Link>
-              </article>
-            </div>
+            <PlanCards free={free} pro={pro} prices={{ monthly, yearly: FALLBACK_PRICES.yearly }} earlyAccess={earlyAccess} />
           </div>
         </section>
 

@@ -1,0 +1,55 @@
+/* Plan cards shared by the landing and pricing pages. Built on the app's theme tokens. */
+.pc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; text-align: left; color: var(--color-ink); }
+.pc .plan { position: relative; border: 1px solid var(--color-line); border-radius: 20px; padding: 28px; background: var(--color-surface); display: flex; flex-direction: column; }
+.pc .plan.pro { background: color-mix(in srgb, var(--color-good) 6%, var(--color-surface)); border-color: color-mix(in srgb, var(--color-good) 40%, var(--color-line)); box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--color-good) 45%, transparent); }
+.pc .nm { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.pc .nm h3 { margin: 0; font: inherit; }
+.pc .tag { font-size: 12px; font-weight: 500; background: var(--color-ink); color: var(--color-surface); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.pc .price { font-size: 48px; font-weight: 600; letter-spacing: -.045em; margin: 16px 0 0; line-height: 1; font-variant-numeric: tabular-nums; }
+.pc .price small { font-size: 15px; font-weight: 400; color: var(--color-ink-muted); letter-spacing: 0; }
+.pc .period { display: inline-flex; align-self: flex-start; gap: 2px; margin-top: 16px; padding: 3px; border: 1px solid var(--color-line); border-radius: 99px; background: var(--color-surface); }
+.pc .period button { height: 30px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--color-ink-muted); background: transparent; border: 0; cursor: pointer; }
+.pc .period button span { color: var(--color-good); }
+.pc .period button[aria-checked="true"] { background: var(--color-ink); color: var(--color-surface); }
+.pc .period button[aria-checked="true"] span { color: inherit; opacity: .75; }
+.pc .period button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.pc .desc { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-ink-secondary); }
+.pc .viz { margin-top: 20px; min-height: 108px; display: flex; flex-direction: column; justify-content: center; gap: 12px; border: 1px solid var(--color-line); border-radius: 12px; padding: 16px; background: var(--color-inset); }
+.pc .pro .viz { background: var(--color-surface); }
+.pc .meter { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; font-size: 13px; }
+.pc .meter span { color: var(--color-ink-muted); }
+.pc .meter b { font: 500 12.5px var(--font-mono); }
+.pc .meter i { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+.pc .meter em { display: block; height: 100%; border-radius: inherit; background: var(--color-ink); }
+.pc .chans { display: flex; gap: 8px; }
+.pc .ch { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-ink-secondary); }
+.pc .ch img { width: 18px; height: 18px; }
+.pc .ch.brand { border-color: transparent; }
+.pc .ch.brand img { filter: brightness(0) invert(1); }
+.pc .live { display: flex; align-items: center; gap: 8px; font: 12.5px var(--font-mono); color: var(--color-ink-muted); }
+.pc .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-good) 20%, transparent); }
+.pc .cmd { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0d0e; border: 1px solid #232326; border-radius: 10px; padding: 6px 6px 6px 14px; }
+.pc .cmd code { font: 13.5px var(--font-mono); color: #e4e4e7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc .cmd code span { color: #5fd4a5; }
+.pc .cmd button { flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: #a1a1a6; background: transparent; border: 0; cursor: pointer; }
+.pc .cmd button:hover { color: #fff; background: #1c1c1f; }
+.pc .cmd button:focus-visible { outline: 2px solid #ededed; outline-offset: 1px; }
+.pc ul { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; gap: 12px; font-size: 15px; color: var(--color-ink-secondary); }
+.pc li { display: flex; gap: 10px; line-height: 1.45; }
+.pc li svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--color-good); }
+.pc .pc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin-top: auto; padding: 0 20px; border-radius: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, transform .12s; }
+.pc .pc-btn.pri { background: var(--color-primary); color: var(--color-on-primary); }
+.pc .pc-btn.pri:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 88%, var(--color-surface)); }
+.pc .pc-btn.sec { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); }
+.pc .pc-btn.sec:hover { border-color: var(--color-ink-muted); }
+.pc .pc-btn:active:not(:disabled) { transform: scale(.98); }
+.pc .pc-btn:disabled { opacity: .55; cursor: not-allowed; }
+.pc .pc-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+@media (max-width: 960px) {
+  .pc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pc .self { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .pc { grid-template-columns: minmax(0, 1fr); }
+  .pc .self { grid-column: auto; }
+}

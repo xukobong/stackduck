@@ -205,40 +205,6 @@ html[data-theme="dark"] .lp .secure { background: #111112; box-shadow: 0 0 0 1px
 .lp .s { color: #7fe0b8; }
 .lp .cm { color: #6b6b72; }
 
-/* pricing */
-.lp .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.lp .plan { position: relative; border: 1px solid var(--line); border-radius: 20px; padding: 28px; background: var(--card); display: flex; flex-direction: column; }
-.lp .plan.pro { background: color-mix(in srgb, var(--good) 6%, var(--card)); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--good) 45%, transparent); }
-.lp .plan .nm { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
-.lp .plan .tag { font-size: 12px; font-weight: 500; background: var(--ink); color: var(--bg); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
-.lp .price { font-size: 48px; font-weight: 600; letter-spacing: -.045em; margin-top: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
-.lp .price small { font-size: 15px; font-weight: 400; color: var(--mute); letter-spacing: 0; }
-.lp .plan .desc { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink2); }
-.lp .plan .viz { margin-top: 20px; min-height: 108px; display: flex; flex-direction: column; justify-content: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--bg2); }
-.lp .plan.pro .viz { background: var(--card); }
-.lp .meter { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; font-size: 13px; }
-.lp .meter span { color: var(--mute); }
-.lp .meter b { font-size: 12.5px; font-weight: 500; }
-.lp .meter i { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.lp .meter em { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
-.lp .chans { display: flex; gap: 8px; }
-.lp .chans .ch { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); color: var(--ink2); }
-.lp .chans .ch img { width: 18px; height: 18px; }
-.lp .chans .ch img.w { filter: brightness(0) invert(1); }
-.lp .chans .ch[style] { border-color: transparent; }
-.lp .live { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mute); }
-.lp .live .dot { width: 8px; height: 8px; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 20%, transparent); }
-.lp .cmd { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0d0e; border: 1px solid #232326; border-radius: 10px; padding: 6px 6px 6px 14px; }
-.lp .cmd code { font-size: 13.5px; color: #e4e4e7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lp .cmd code span { color: #5fd4a5; }
-.lp .cmd button { flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: #a1a1a6; background: transparent; border: 0; cursor: pointer; }
-.lp .cmd button:hover { color: #fff; background: #1c1c1f; }
-.lp .cmd button:focus-visible { outline: 2px solid #ededed; outline-offset: 1px; }
-.lp .plan ul { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; gap: 12px; font-size: 15px; color: var(--ink2); }
-.lp .plan li { display: flex; gap: 10px; line-height: 1.45; }
-.lp .plan li svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--good); }
-.lp .plan .btn { width: 100%; margin-top: auto; }
-
 /* closing */
 .lp .closing { text-align: center; position: relative; }
 .lp .closing > .wrap > svg { color: var(--ink); display: block; margin: 0 auto; }
@@ -258,14 +224,11 @@ html[data-theme="dark"] .lp .secure { background: #111112; box-shadow: 0 0 0 1px
   .lp .cell.w3 { grid-template-columns: minmax(0, 1fr); }
   .lp .cell.w3 .txt { padding-bottom: 0; }
   .lp .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lp .plans { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .lp .plan.self { grid-column: 1 / -1; }
   .lp .nums div:nth-child(3) { border-left: 0; }
   .lp .nums div:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 640px) {
-  .lp .bento, .lp .plans { grid-template-columns: minmax(0, 1fr); }
-  .lp .plan.self { grid-column: auto; }
+  .lp .bento { grid-template-columns: minmax(0, 1fr); }
   .lp .cell.w2 { grid-column: auto; }
   .lp .secure { padding: 28px 16px 24px; border-radius: 20px; }
   .lp .sec-head { padding-inline: 8px; }
