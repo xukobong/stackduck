@@ -17,7 +17,7 @@
     "@radix-ui/react-slot": "^1.5.0",
     "clsx": "^2.1.1",
     "figma-squircle": "^1.1.0",
-    "motion": "^14.2.0",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
