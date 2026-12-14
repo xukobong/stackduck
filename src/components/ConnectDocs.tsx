@@ -1,32 +1,30 @@
 import PortfolioCta from './PortfolioCta'
 import CopyButton from './CopyButton'
 import { Link } from 'react-router-dom'
-import SiteNav from './SiteNav'
-import SiteFooter from './SiteFooter'
+import PageShell from './PageShell'
 
 export function Step({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-4">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface font-inter text-sm font-semibold text-ink">
+    <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-4">
+      <span className="flex size-9 items-center justify-center rounded-full bg-inkwell-navy font-mono text-sm font-medium text-paper-white dark:bg-paper-white dark:text-inkwell-navy">
         {n}
       </span>
-      <div className="min-w-0 flex-1 border-b border-line pb-6 last:border-0">
-        <p className="text-xs font-medium text-ink-muted">Step {n}</p>
-        <h3 className="mt-1 font-inter text-subheading font-semibold">{title}</h3>
-        <div className="mt-2 flex flex-col gap-2 text-body leading-relaxed text-ink-secondary">{children}</div>
+      <div className="min-w-0 border-b border-line pb-7">
+        <h3 className="mt-1.5 text-[19px] font-semibold tracking-[-0.03em]">{title}</h3>
+        <div className="mt-2 flex flex-col gap-2 text-[16px] leading-relaxed text-ink-secondary">{children}</div>
       </div>
     </div>
   )
 }
 
-export function Code({ children }: { children: string }) {
+export function Code({ children, label = 'Terminal' }: { children: string; label?: string }) {
   return (
-    <div className="glass overflow-hidden rounded-lg border border-line">
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2">
-        <span className="text-xs font-medium text-ink-muted">Code</span>
-        <CopyButton value={children} label="Copy code" />
+    <div className="overflow-hidden rounded-2xl border border-inkwell-navy bg-inkwell-navy shadow-[0_18px_40px_-26px_rgb(21_27_49/.45)] dark:border-white/10">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 pl-4 pr-1.5">
+        <span className="font-mono text-xs text-[#9aa0b0]">{label}</span>
+        <span className="code-copy"><CopyButton value={children} label="Copy" /></span>
       </div>
-      <pre className="overflow-x-auto bg-inkwell-navy p-4 font-mono text-xs leading-relaxed text-paper-white sm:p-5"><code>{children}</code></pre>
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-paper-white sm:p-5"><code>{children}</code></pre>
     </div>
   )
 }
@@ -44,7 +42,7 @@ export function Trouble({ title, children }: { title: string; children: React.Re
   )
 }
 
-/** Shared shell for the connection guide pages: nav, header, footer. */
+/** Shared shell for the connection guide pages: sky hero, centred guide. */
 export function GuideShell(props: {
   badge: string
   title: React.ReactNode
@@ -52,29 +50,25 @@ export function GuideShell(props: {
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-canvas font-inter text-ink">
-      <SiteNav active="docs" />
-      <main id="main-content" className="public-page">
-        <div className="max-w-3xl border-b border-line pb-8 sm:pb-10">
-          <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm">
-            <Link to="/docs" className="nav-link">Documentation</Link>
-            <span aria-hidden="true" className="text-ink-muted">/</span>
-            <span className="font-medium text-ink">Connection guides</span>
-          </nav>
-          <p className="badge bg-surface">{props.badge}</p>
-          <h1 className="page-title">
-            {props.title}
-          </h1>
-          <p className="mt-4 text-body-lg leading-relaxed text-ink-secondary">{props.intro}</p>
+    <PageShell
+      active="docs"
+      eyebrow={props.badge}
+      title={props.title}
+      lede={props.intro}
+      below={
+        <nav aria-label="Breadcrumb" className="pg-crumbs">
+          <Link to="/docs">Documentation</Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/docs/connect">Connection guides</Link>
+        </nav>
+      }
+    >
+      <div className="mx-auto max-w-[760px]">
+        {props.children}
+        <div className="mt-12 flex justify-center">
+          <PortfolioCta />
         </div>
-        <div className="max-w-3xl">
-          {props.children}
-          <div className="mt-10 text-center">
-            <PortfolioCta />
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+      </div>
+    </PageShell>
   )
 }

@@ -53,3 +53,28 @@ export function projectHealth(entry: ProjectListEntry): { tone: 'green' | 'gray'
   if (health === 'green' && (entry.anomalies ?? []).some((a) => a.bad)) return { tone: 'amber', label: 'unusual change' }
   return { tone: health, label: homeStatusLabel(health) }
 }
+
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+}
+
+/**
+ * The range of values Stackduck would not call unusual, from a series' own
+ * history. Mirrors detectAnomaly in backend/src/insights/trends.ts: a day is
+ * flagged only when it clears all three tests (robust z of 3.5, a 30% move and
+ * 3 units), so anything inside the widest of the three counts as usual.
+ *
+ * `history` is the readings before the day being judged. `baseline` overrides
+ * the median when the server already computed it. Null with too little history.
+ */
+export function usualBand(history: Array<number | null>, baseline?: number | null, minDays = 7): { lo: number; hi: number; base: number } | null {
+  const vals = history.slice(-21).filter((v): v is number => v !== null && Number.isFinite(v))
+  if (vals.length < minDays) return null
+  const base = baseline ?? median(vals)
+  const mad = median(vals.map((x) => Math.abs(x - base)))
+  const scale = Math.max(mad * 1.4826, Math.abs(base) * 0.05, 1)
+  const half = Math.max(3.5 * scale, 0.3 * Math.max(Math.abs(base), 1), 3)
+  return { lo: base - half, hi: base + half, base }
+}

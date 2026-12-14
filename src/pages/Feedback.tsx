@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, CheckCircle } from '../components/icons'
-import SiteNav from '../components/SiteNav'
-import SiteFooter from '../components/SiteFooter'
+import PageShell from '../components/PageShell'
 import { api } from '../lib/api'
 
 /**
@@ -42,29 +41,13 @@ export default function Feedback() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas font-inter text-ink">
-      <SiteNav />
-      <main id="main-content" className="public-page">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
-        <header className="max-w-xl">
-          <p className="badge bg-surface">No account required</p>
-        <h1 className="page-title">
-          Help shape Stackduck
-        </h1>
-        <p className="mt-4 text-body-lg leading-relaxed text-ink-secondary">
-          Bugs, confusing copy, missing connectors — send it here. A human reads
-          everything; the human is also the entire team.
-        </p>
-        <p className="mt-6 border-t border-line pt-5 text-sm leading-relaxed text-ink-muted">
-          For anything urgent or trackable, use{' '}
-          <a href="https://github.com/xukobong/stackduck/issues" target="_blank" rel="noreferrer" className="text-link-emphasis text-link inline-flex items-center gap-1">
-            GitHub Issues <ArrowRight size={13} aria-hidden="true" />
-          </a>
-          .
-        </p>
-        </header>
-
-        <div className="card p-5 sm:p-7">
+    <PageShell
+      width="prose"
+      eyebrow="No account required"
+      title={<>Help shape{' '}<br /><span>Stackduck.</span></>}
+      lede="Bugs, confusing copy, missing connectors: send it here. A human reads everything; the human is also the entire team."
+    >
+        <div className="pg-card mx-auto max-w-[640px]">
           {sent ? (
             <div role="status" className="py-8 text-center">
               <CheckCircle size={32} className="mx-auto text-mint-pulse" aria-hidden="true" />
@@ -140,9 +123,13 @@ export default function Feedback() {
             </form>
           )}
         </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+        <p className="mt-6 text-center text-[15px] text-ink-muted">
+          For anything urgent or trackable, use{' '}
+          <a href="https://github.com/xukobong/stackduck/issues" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">
+            GitHub Issues <ArrowRight size={13} aria-hidden="true" />
+          </a>
+          .
+        </p>
+    </PageShell>
   )
 }

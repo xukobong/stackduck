@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Sparkles, TriangleAlert } from './icons'
-import { CartesianGrid, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts'
-import { useReducedMotion } from 'motion/react'
+import TrendChart from './TrendChart'
 import { api, ApiError } from '../lib/api'
 import { Link } from 'react-router-dom'
 import { humanKeyLabel, metricFamilyLabel } from '../lib/format'
 import { formatMetricValue, freshness, isMoneyMetric, metricUnit } from '../lib/metricPresentation'
 import type { MetricAnomaly, ProjectListEntry } from '../lib/contracts'
-import { anomalyText, rankedAnomalies } from '../lib/insights'
+import { anomalyText, rankedAnomalies, usualBand } from '../lib/insights'
 import type { ConnectorInstance, MetricType } from '../types'
 
 export interface MetricKey { metricType: MetricType; key: string; value?: number; at?: string; currency?: string | null }
@@ -18,7 +17,6 @@ type Series = { status: 'loading' } | { status: 'error' } | { status: 'locked'; 
 function MetricChart({ projectId, metric, hours, now, anomaly, wide }: { projectId: string; metric: MetricKey; hours: number; now: number; anomaly?: MetricAnomaly; wide?: boolean }) {
   const [series, setSeries] = useState<Series>({ status: 'loading' })
   const [retry, setRetry] = useState(0)
-  const reducedMotion = useReducedMotion()
   useEffect(() => {
     let cancelled = false
     setSeries({ status: 'loading' })
@@ -55,6 +53,11 @@ function MetricChart({ projectId, metric, hours, now, anomaly, wide }: { project
   const total = daily ? points.reduce((a, p) => a + p.value, 0) : undefined
   const delta = first && last && !mixed ? last.value - first.value : undefined
   const timeLabel = (time: number) => new Date(time).toLocaleString(undefined, hours === 24 ? { hour: 'numeric', minute: '2-digit' } : hours > 2160 ? { month: 'short', year: '2-digit' } : { month: 'short', day: 'numeric' })
+  // Daily series get the usual band, worked out the same way the server judges anomalies.
+  const chartData = points.map(point => ({ t: Date.parse(point.time), v: point.value }))
+  const markIdx = anomaly && daily && anomaly.kind !== 'silent' ? (() => { const i = points.findIndex(p => p.time.slice(0, 10) === anomaly.date); return i >= 0 ? i : undefined })() : undefined
+  const band = daily && !mixed ? usualBand(points.slice(0, markIdx ?? points.length - 1).map(p => p.value), anomaly?.baseline) : null
+  const tone = markIdx !== undefined ? (anomaly!.bad ? 'bad' : 'good') : null
   const tooltipLabel = (time: number) => daily ? new Date(time).toLocaleDateString(undefined, { dateStyle: 'medium' }) : new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   return <section className={`chart-panel rounded-2xl border border-line bg-surface p-5 sm:p-6 ${wide ? 'lg:col-span-2' : ''}`} aria-label={humanKeyLabel(metric.key)} aria-busy={series.status === 'loading'}>
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -64,18 +67,18 @@ function MetricChart({ projectId, metric, hours, now, anomaly, wide }: { project
       </div>
     </div>
     {anomaly && <p className={`mt-3 flex items-start gap-1.5 text-xs font-medium ${anomaly.bad ? 'text-bad' : 'text-good'}`}>{anomaly.bad ? <TriangleAlert size={14} className="mt-px shrink-0" aria-hidden="true" /> : <Sparkles size={14} className="mt-px shrink-0" aria-hidden="true" />}<span>{anomalyText(anomaly)}</span></p>}
-    {series.status === 'loading' ? <div className="skeleton mt-4 h-[200px] w-full" aria-label="Loading chart" /> : series.status === 'locked' ? <div className="chart-empty"><p className="font-medium text-ink">Longer history is part of Pro</p><p>{series.message}</p><Link to="/pricing" className="btn-ghost mt-3">See Pro</Link></div> : series.status === 'error' ? <div className="chart-empty" role="alert"><p className="font-medium text-coral-emphasis">Failed to load</p><p>We couldn’t retrieve this metric.</p><button className="btn-ghost mt-3" onClick={() => setRetry(value => value + 1)}>Retry chart</button></div> : mixed ? <div className="chart-empty"><p className="font-medium">Multiple currencies</p><p>This range includes different currencies. A combined trend would be misleading.</p></div> : !points.length ? <div className="chart-empty"><p className="font-medium text-ink">No data in this range</p><p>Try a longer time range to see earlier samples.</p></div> : <div className="mt-4" role="group" aria-label={`${humanKeyLabel(metric.key)} trend, ${points.length} samples. Latest ${format(last!.value)}.`}>
-      <ResponsiveContainer width="100%" height={wide ? 260 : 200}>
-        <LineChart accessibilityLayer data={points.map(point => ({ ...point, timestamp: Date.parse(point.time) }))} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="3 5" />
-          <XAxis type="number" domain={['dataMin', 'dataMax']} dataKey="timestamp" tickFormatter={timeLabel} tick={{ fontSize: 11, fill: 'var(--color-ink-muted)' }} tickLine={false} axisLine={false} minTickGap={35} />
-          <YAxis tickFormatter={value => format(Number(value), true)} tick={{ fontSize: 11, fill: 'var(--color-ink-muted)' }} tickLine={false} axisLine={false} width={64} />
-          <Tooltip labelFormatter={value => tooltipLabel(Number(value))} formatter={value => [format(Number(value)), humanKeyLabel(metric.key)]} contentStyle={{ background: 'var(--color-elevated)', border: '1px solid var(--color-line)', borderRadius: 8, color: 'var(--color-ink)', fontSize: 12 }} itemStyle={{ color: 'var(--color-ink)' }} />
-          {anomaly && daily && anomaly.kind !== 'silent' && <ReferenceLine y={anomaly.baseline} stroke="var(--color-ink-muted)" strokeDasharray="4 4" label={{ value: 'usual', position: 'insideTopRight', fontSize: 10, fill: 'var(--color-ink-muted)' }} />}
-          <Line dataKey="value" type="linear" stroke="var(--color-ink)" strokeWidth={2} dot={points.length === 1 || (daily && points.length <= 31) ? { r: daily ? 2.5 : 4 } : false} activeDot={{ r: 4, stroke: 'var(--color-surface)', strokeWidth: 2 }} isAnimationActive={!reducedMotion} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>}
+    {series.status === 'loading' ? <div className="skeleton mt-4 h-[200px] w-full" aria-label="Loading chart" /> : series.status === 'locked' ? <div className="chart-empty"><p className="font-medium text-ink">Longer history is part of Pro</p><p>{series.message}</p><Link to="/pricing" className="btn-ghost mt-3">See Pro</Link></div> : series.status === 'error' ? <div className="chart-empty" role="alert"><p className="font-medium text-coral-emphasis">Failed to load</p><p>We couldn’t retrieve this metric.</p><button className="btn-ghost mt-3" onClick={() => setRetry(value => value + 1)}>Retry chart</button></div> : mixed ? <div className="chart-empty"><p className="font-medium">Multiple currencies</p><p>This range includes different currencies. A combined trend would be misleading.</p></div> : !points.length ? <div className="chart-empty"><p className="font-medium text-ink">No data in this range</p><p>Try a longer time range to see earlier samples.</p></div> : <div className="mt-4"><TrendChart
+      data={chartData}
+      band={band ? { lo: Math.max(0, band.lo), hi: band.hi } : null}
+      tone={tone}
+      mark={markIdx}
+      height={wide ? 260 : 200}
+      format={v => format(v)}
+      formatTick={v => format(v, true)}
+      xLabel={timeLabel}
+      tipLabel={tooltipLabel}
+      label={`${humanKeyLabel(metric.key)} trend, ${points.length} samples. Latest ${format(last!.value)}${band ? `, usually ${format(Math.max(0, band.lo))} to ${format(band.hi)}` : ''}.`}
+    /></div>}
     <p className="mt-3 text-xs text-ink-muted">{daily ? (metric.at ? `Daily totals · latest sample ${freshness(metric.at)}` : 'Daily totals') : last ? `Latest sample · ${freshness(last.time)}` : 'Samples shown in your local time'}</p>
   </section>
 }

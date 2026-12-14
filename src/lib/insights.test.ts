@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ProjectListEntry } from './contracts'
-import { anomalyText, attentionRank, needsAttention, projectHealth, rankedAnomalies } from './insights'
+import { anomalyText, attentionRank, needsAttention, projectHealth, rankedAnomalies, usualBand } from './insights'
 
 const entry = (over: Partial<ProjectListEntry> = {}): ProjectListEntry => ({
   project: { id: 'p', name: 'P', status: 'active' } as ProjectListEntry['project'],
@@ -34,5 +34,20 @@ describe('insights helpers', () => {
 
   it('puts bad news before good news', () => {
     expect(rankedAnomalies(entry({ anomalies: [{ ...drop, bad: false, key: 'mrr' }, drop] }))[0].key).toBe('signups')
+  })
+})
+
+describe('usualBand', () => {
+  it('needs a week of history', () => {
+    expect(usualBand([1, 2, 3])).toBeNull()
+  })
+  it('centres on the median and is at least 30% wide each side', () => {
+    const band = usualBand([50, 48, 52, 49, 51, 50, 47, 53, null, 50])!
+    expect(band.base).toBe(50)
+    expect(band.lo).toBeCloseTo(35)
+    expect(band.hi).toBeCloseTo(65)
+  })
+  it('uses the server baseline when given', () => {
+    expect(usualBand([10, 10, 10, 10, 10, 10, 10], 20)!.base).toBe(20)
   })
 })

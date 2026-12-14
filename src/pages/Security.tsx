@@ -1,17 +1,5 @@
-import { Link } from 'react-router-dom'
-import { ArrowLeft } from '../components/icons'
-import SiteNav from '../components/SiteNav'
-import SiteFooter from '../components/SiteFooter'
 import LegalNav from '../components/LegalNav'
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="border-b border-line py-6 first:pt-0 last:border-0">
-      <h2 className="font-inter text-subheading font-semibold text-ink">{title}</h2>
-      <div className="mt-3 flex flex-col gap-3 font-inter text-sm leading-relaxed text-ink-secondary">{children}</div>
-    </section>
-  )
-}
+import PageShell, { DocSection as Section } from '../components/PageShell'
 
 /**
  * Plain-language security posture: what protects your data, the one honest
@@ -19,16 +7,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  */
 export default function Security() {
   return (
-    <div className="min-h-screen bg-canvas font-inter text-ink">
-      <SiteNav />
-      <main id="main-content" className="public-page">
-      <article className="max-w-3xl">
-        <LegalNav active="security" />
-        <header className="border-b border-line pb-6">
-          <p className="font-inter text-xs font-medium text-ink-muted">How your data is protected</p>
-          <h1 className="page-title">Security</h1>
-          <p className="mt-2 font-inter text-sm text-ink-muted">Last updated: September 2026</p>
-        </header>
+    <PageShell active="security"
+      width="prose"
+      eyebrow="How your data is protected"
+      title="Security"
+      below={<LegalNav active="security" />}
+    >
+      <article className="pg-doc">
 
         <Section title="Sign-in and sessions">
           <p>
@@ -95,15 +80,8 @@ export default function Security() {
             .
           </p>
         </Section>
-
-        <div className="mt-8">
-          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink">
-            <ArrowLeft size={16} aria-hidden="true" />Back to home
-          </Link>
-        </div>
+        <p className="pg-doc-foot">Last updated September 2026</p>
       </article>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   )
 }

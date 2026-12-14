@@ -1,4 +1,5 @@
 import ThemeSwitcher from '../components/ThemeSwitcher'
+import Sky from '../components/Sky'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import XIcon from '../components/XIcon'
@@ -175,16 +176,17 @@ export default function SignIn() {
   }
 
   return (
-    <main id="main-content" className="auth-page flex min-h-screen flex-col bg-canvas">
-      <header className="flex h-16 items-center justify-between px-[max(5vw,16px)]">
-        <StackduckLockup to="/" markSize={22} />
+    <main id="main-content" className="auth-page flex min-h-screen flex-col">
+      <Sky />
+      <header className="auth-top flex h-16 items-center justify-between px-[max(5vw,16px)]">
+        <StackduckLockup to="/" markSize={22} dark />
         <ThemeSwitcher />
       </header>
-      <section className="flex flex-1 justify-center px-4 pb-16 pt-[clamp(32px,10vh,120px)]">
-      <div className="auth-rise w-full max-w-[360px]">
+      <section className="flex flex-1 justify-center px-4 pb-16 pt-[clamp(24px,8vh,96px)]">
+      <div className="auth-card auth-rise w-full max-w-[420px]">
         {resetToken ? (
           <div>
-            <h1 className="font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">Choose a new password</h1>
+            <h1 className="font-inter text-[28px] font-bold leading-tight tracking-[-0.045em] text-ink">Choose a new password</h1>
             <p className="mt-2 font-inter text-sm leading-relaxed text-ink-muted">This link works once and expires an hour after it was sent.</p>
             {resetDone ? (
               <p role="status" className="mt-6 rounded-lg border border-line bg-inset p-4 font-inter text-sm text-ink">
@@ -202,7 +204,7 @@ export default function SignIn() {
           </div>
         ) : recovering ? (
           <div>
-            <h1 className="font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">Reset your password</h1>
+            <h1 className="font-inter text-[28px] font-bold leading-tight tracking-[-0.045em] text-ink">Reset your password</h1>
             <p className="mt-2 font-inter text-sm leading-relaxed text-ink-muted">Enter the email address on your account and we’ll send you a link to choose a new password.</p>
             {resetSent ? (
               <p role="status" className="mt-6 rounded-lg border border-line bg-inset p-4 font-inter text-sm text-ink">If that email has an account, a reset link is on its way. Check your inbox, then return here to sign in.</p>
@@ -216,7 +218,7 @@ export default function SignIn() {
             <button className="mt-5 inline-flex items-center gap-1.5 font-inter text-sm text-link" onClick={() => { setRecovering(false); setResetSent(false); setError(null) }}><ArrowLeft size={15} aria-hidden="true" />Back to sign in</button>
           </div>
         ) : <>
-        <h1 className="text-center font-inter text-2xl font-semibold tracking-[-0.03em] text-ink">
+        <h1 className="text-center font-inter text-[28px] font-bold leading-tight tracking-[-0.045em] text-ink">
           {isSignup ? 'Create your Stackduck account' : 'Sign in to Stackduck'}
         </h1>
         <p className="mt-2 text-center font-inter text-sm text-ink-muted">
@@ -312,10 +314,10 @@ export default function SignIn() {
         </div>
         </>}
       </div></section>
-      <footer className="flex justify-center gap-6 pb-8 text-xs text-ink-muted">
-        <Link to="/privacy" className="hover:text-ink">Privacy</Link>
-        <Link to="/terms" className="hover:text-ink">Terms</Link>
-        <Link to="/docs" className="hover:text-ink">Docs</Link>
+      <footer className="auth-foot flex justify-center gap-6 pb-8 text-xs">
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
+        <Link to="/docs">Docs</Link>
       </footer>
     </main>
   )
