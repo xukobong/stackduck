@@ -49,7 +49,7 @@ export default function ThemeSwitcher() {
           onKeyDown={onMenuKeyDown}
           role="menu"
           aria-label="Theme"
-          className="modal-pop absolute right-0 z-50 mt-2 w-44 rounded-lg border border-line bg-elevated p-1 shadow-sm"
+          className="modal-pop absolute right-0 z-50 mt-2 w-52 rounded-lg border border-line bg-elevated p-1 shadow-sm"
         >
           {OPTIONS.map(({ value, label, hint, Icon }) => {
             const active = value === choice

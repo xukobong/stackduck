@@ -1,17 +1,5 @@
-import { Link } from 'react-router-dom'
-import { ArrowLeft } from '../components/icons'
-import SiteNav from '../components/SiteNav'
-import SiteFooter from '../components/SiteFooter'
 import LegalNav from '../components/LegalNav'
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="border-b border-line py-6 first:pt-0 last:border-0">
-      <h2 className="font-inter text-subheading font-semibold text-ink">{title}</h2>
-      <div className="mt-3 flex flex-col gap-3 font-inter text-sm leading-relaxed text-ink-secondary">{children}</div>
-    </section>
-  )
-}
+import PageShell, { DocSection as Section } from '../components/PageShell'
 
 /**
  * Standard-form Terms of Service for Stackduck (early-stage SaaS).
@@ -19,16 +7,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  */
 export default function Terms() {
   return (
-    <div className="min-h-screen bg-canvas font-inter text-ink">
-      <SiteNav />
-      <main id="main-content" className="public-page">
-      <article className="max-w-3xl">
-        <LegalNav active="terms" />
-        <header className="border-b border-line pb-6">
-          <p className="font-inter text-xs font-medium text-ink-muted">Using Stackduck</p>
-          <h1 className="page-title">Terms of Service</h1>
-          <p className="mt-2 font-inter text-sm text-ink-muted">Last updated: September 2026</p>
-        </header>
+    <PageShell
+      width="prose"
+      eyebrow="Using Stackduck"
+      title="Terms of Service"
+      below={<LegalNav active="terms" />}
+    >
+      <article className="pg-doc">
 
         <Section title="The service">
           <p>
@@ -91,11 +76,8 @@ export default function Terms() {
             time. We may suspend or terminate accounts for violations of these terms.
           </p>
         </Section>
-
-        <Link to="/" className="text-link mt-6 inline-block text-sm"><ArrowLeft size={14} className="mr-1 inline" aria-hidden="true" />Back</Link>
+        <p className="pg-doc-foot">Last updated September 2026</p>
       </article>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   )
 }

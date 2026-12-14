@@ -7,9 +7,10 @@
 @font-face { font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 
 /*
- * Stackduck theme. White ground, near-black ink, hairline borders; Geist for
- * text with tracking tuned per size, Geist Mono for data and labels. Mint, butter
- * and coral are status colours used inside the product UI only.
+ * Stackduck theme: one day, from dawn to dusk. Warm paper ground with a fine
+ * dot grid, navy ink, hairline borders; Geist set heavy and tight for headings,
+ * Geist Mono for data and labels. The sky (dawn, morning light, night) frames
+ * pages; mint, butter and coral are status colours inside the product UI.
  */
 
 /* Dark mode is attribute-driven, never OS-default: `dark:` utilities apply
@@ -19,14 +20,14 @@
 
 @theme {
   /* Colors */
-  --color-inkwell-navy: #111112; /* name kept for history: now charcoal */
+  --color-inkwell-navy: #151b31; /* night navy: ink and the dark feature panels */
   --color-coral-emphasis: #f0705e;
   --color-mint-pulse: #a8dcc4;
   --color-butter-yellow: #f5ba67;
   --color-graphite: #333333;
   --color-slate: #6b6d73;
   --color-ash-canvas: #f2f2f2;
-  --color-paper-white: #ffffff;
+  --color-paper-white: #fffdf8;
   --color-pure-ink: #000000;
   --color-warm-stone: #e8e7e5;
 
@@ -125,22 +126,23 @@
   --element-gap: 16px;
 
   /* Theme tier — light values (DESIGN.md). Dark overrides below. */
-  --theme-canvas: #ffffff;        /* page ground: pure white */
-  --theme-surface: #ffffff;       /* cards and panels */
-  --theme-elevated: #ffffff;      /* modals / menus */
-  --theme-inset: #fafafa;         /* recessed washes inside cards */
-  --theme-feature: #111112;       /* the deliberately-dark feature panel: charcoal */
-  --theme-ink: #0a0a0a;           /* primary text */
-  --theme-ink-secondary: #4d4d52;
-  --theme-ink-muted: #737378;     /* 4.7:1 on white */
-  --theme-line: #ebebeb;          /* hairlines, ~8% ink */
-  --theme-line-strong: #dedee0;   /* control borders, hover */
-  --theme-primary: #171717;       /* primary button fill: charcoal */
-  --theme-on-primary: #ffffff;
-  --theme-ring: #0a0a0a;
+  --theme-canvas: #f8f6f0;        /* page ground: warm paper */
+  --theme-surface: #fffdf8;       /* cards and panels: fresh sheet */
+  --theme-elevated: #fffdf8;      /* modals / menus */
+  --theme-inset: #f1eee5;         /* recessed washes inside cards */
+  --theme-feature: #151b31;       /* the deliberately-dark feature panel: night navy */
+  --theme-ink: #151b31;           /* primary text: navy ink */
+  --theme-ink-secondary: #474c5c;
+  --theme-ink-muted: #63667a;     /* 5.3:1 on paper */
+  --theme-line: #e4dfd2;          /* hairlines */
+  --theme-line-strong: #d6d0c1;   /* control borders, hover */
+  --theme-primary: #151b31;       /* primary button fill: navy */
+  --theme-on-primary: #fffdf8;
+  --theme-ring: #151b31;
+  --theme-dot: rgb(70 58 30 / .075); /* the paper's dot grid */
   --theme-backdrop: rgb(15 19 34 / 0.45);
   --theme-status-idle: #8f8f95;
-  --theme-skeleton: #f2f2f3;
+  --theme-skeleton: #efebe1;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.7);
   /* Trend text: good/bad news, dark enough to clear 4.5:1. */
   --theme-good: #178a62;
@@ -167,24 +169,25 @@
    (rationale + contrast checks: docs/DARK_MODE.md). */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --theme-canvas: #0a0a0a;
-  --theme-surface: #111112;
-  --theme-elevated: #1a1a1b;      /* modals/menus above cards */
-  --theme-inset: #0e0e0f;
-  --theme-feature: #161618;
-  --theme-ink: #ededed;
-  --theme-ink-secondary: #a1a1a6;
-  --theme-ink-muted: #7c7c82;
-  --theme-line: #1f1f21;
-  --theme-line-strong: #2e2e31;
+  --theme-canvas: #0d1120;        /* night */
+  --theme-surface: #131a2c;
+  --theme-elevated: #1a2238;      /* modals/menus above cards */
+  --theme-inset: #10152a;
+  --theme-feature: #182039;
+  --theme-ink: #f4f1ea;
+  --theme-ink-secondary: #b3b2ad;
+  --theme-ink-muted: #8d909c;
+  --theme-line: #222a40;
+  --theme-line-strong: #2f3852;
+  --theme-dot: rgb(220 228 255 / .06);
   --theme-good: #4cc38a;
   --theme-bad: #ff6b5a;
-  --theme-primary: #ededed;       /* primary buttons invert */
-  --theme-on-primary: #0a0a0a;
-  --theme-ring: #ededed;
+  --theme-primary: #f4f1ea;       /* primary buttons invert */
+  --theme-on-primary: #151b31;
+  --theme-ring: #f4f1ea;
   --theme-backdrop: rgb(0 0 0 / 0.6);
   --theme-status-idle: #8f8f95;
-  --theme-skeleton: #1a1a1b;
+  --theme-skeleton: #1a2238;
   --theme-skeleton-sheen: rgba(255, 255, 255, 0.06);
   --shadow-subtle: none;
   --shadow-sm: 0 16px 40px -12px rgb(0 0 0 / 0.6);
@@ -193,7 +196,7 @@ html[data-theme="dark"] {
 
 html {
   font-family: var(--font-inter);
-  background-color: var(--theme-canvas);
+  background: radial-gradient(circle, var(--theme-dot) .75px, transparent .95px) 0 0 / 16px 16px, var(--theme-canvas);
   color: var(--theme-ink);
   letter-spacing: 0;
   font-feature-settings: "ss01" 0;
@@ -207,10 +210,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Display headings: Inter at its tight display tracking. */
-.font-display { letter-spacing: -0.035em; }
-h1, h2 { letter-spacing: -0.025em; }
-h3 { letter-spacing: -0.01em; }
+/* Display headings: Geist set heavy and tight, as on the landing page. */
+.font-display { letter-spacing: -0.045em; }
+h1, h2 { letter-spacing: -0.035em; }
+h3 { letter-spacing: -0.02em; }
 .font-mono, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--theme-ink-muted); }
 
@@ -508,18 +511,18 @@ h3 { letter-spacing: -0.01em; }
 /* One page rhythm across public content, workspace settings and utility flows. */
 @layer components {
   .public-page { width: 100%; max-width: var(--page-max-width); margin-inline: auto; padding: 40px 24px 80px; }
-  .page-title { margin-top: 12px; max-width: 780px; font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
+  .page-title { margin-top: 12px; max-width: 780px; font-family: var(--font-display); font-size: 40px; font-weight: 750; line-height: 1; letter-spacing: -.052em; overflow-wrap: anywhere; text-wrap: balance; }
   .public-page .text-body-lg { font-size: 16px; line-height: 1.65; }
   .public-page header { scroll-margin-top: 24px; }
   .workspace-page { padding-top: 32px; }
-  .workspace-title { margin-top: 8px; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
+  .workspace-title { margin-top: 8px; font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -.045em; }
   .settings-section { display: grid; gap: 24px; padding-block: 28px; border-top: 1px solid var(--theme-line); }
   .utility-panel { margin: 64px auto; max-width: 560px; padding: 32px 24px; border: 1px solid var(--theme-line); border-radius: 12px; background: var(--theme-surface); text-align: center; }
   .skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 16px; border-radius: 8px; background: var(--theme-primary); color: var(--theme-on-primary); transform: translateY(-160%); }
   .skip-link:focus { transform: translateY(0); }
   @media (min-width: 640px) {
     .public-page { padding-top: 56px; padding-bottom: 96px; }
-    .page-title { font-size: 48px; }
+    .page-title { font-size: 60px; }
     .public-page .text-body-lg { font-size: 18px; }
   }
   @media (min-width: 1024px) { .settings-section { grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr); gap: 48px; } }
@@ -574,17 +577,75 @@ html[data-theme="dark"] .action-menu { box-shadow: 0 0 0 1px var(--theme-line-st
   .action-menu, .workspace-page, .public-page, .auth-rise, .workspace-tabs button[aria-selected="true"]::after { animation: none; }
 }
 
-/* Hairline grid behind the top of public pages, matching the landing hero.
-   Own colour tokens so border changes can't fade it. */
-:root { --theme-grid: #eef0f5; --theme-grid-dot: #d6dbe5; }
-html[data-theme="dark"] { --theme-grid: rgb(150 170 230 / .055); --theme-grid-dot: rgb(170 188 240 / .2); }
-body { overflow-x: clip; }
-.public-page, .auth-page { position: relative; isolation: isolate; }
-.public-page::before, .auth-page::before {
-  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 560px; transform: translateX(-50%); pointer-events: none;
-  background-image: radial-gradient(circle, var(--theme-grid-dot) 1.25px, transparent 1.75px), linear-gradient(var(--theme-grid) 1px, transparent 1px), linear-gradient(90deg, var(--theme-grid) 1px, transparent 1px);
-  background-size: 64px 64px; background-position: calc(50% - 32px) -32px, 50% 0, 50% 0;
-  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 25%, transparent 75%);
+/* Morning light over the top of every content page and the workspace: a warm
+   glow from above and a band of cloud that drifts across (seamless tile, moved
+   on the compositor). The landing page has the full dawn; this is the day after. */
+:root {
+  --morning-glow: radial-gradient(ellipse 60% 100% at 50% 0%, rgb(245 186 103 / .28), rgb(240 160 120 / .1) 45%, transparent 75%), linear-gradient(180deg, rgb(236 222 200 / .55), transparent 85%);
+  --morning-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.011' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .84 0 0 0 0 .7 3.2 0 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --morning-cloud-opacity: .45;
 }
-/* Sign-in: same grid, centred on the form rather than the top edge */
-.auth-page::before { height: 100%; -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 38%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 55% 60% at 50% 38%, #000 20%, transparent 75%); }
+html[data-theme="dark"] {
+  --morning-glow: radial-gradient(ellipse 60% 100% at 50% 0%, rgb(217 140 100 / .16), rgb(138 93 110 / .08) 45%, transparent 75%), linear-gradient(180deg, #151b31, transparent 90%);
+  --morning-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.011' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .62 3.2 0 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --morning-cloud-opacity: .3;
+}
+body { overflow-x: clip; }
+/* The paper's dot grid shows through every full-page root. */
+.min-h-screen.bg-canvas { background-image: radial-gradient(circle, var(--theme-dot) .75px, transparent .95px); background-size: 16px 16px; }
+.public-page, .morning { position: relative; isolation: isolate; }
+.public-page::before, .morning::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 440px; transform: translateX(-50%); pointer-events: none;
+  background: var(--morning-glow);
+}
+.public-page::after, .morning::after {
+  content: ""; position: absolute; z-index: -1; top: 24px; left: calc(50% - 50vw); width: 100vw; height: 300px; pointer-events: none;
+  background: var(--morning-cloud) 0 0 / 1600px 300px repeat-x; opacity: var(--morning-cloud-opacity);
+  -webkit-mask-image: linear-gradient(transparent, #000 25% 55%, transparent); mask-image: linear-gradient(transparent, #000 25% 55%, transparent);
+}
+/* The layer stays exactly viewport-wide (no sideways scroll); the tile slides inside it. */
+@keyframes morning-drift { to { background-position-x: -1600px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .public-page::after, .morning::after { animation: morning-drift 140s linear infinite; }
+}
+
+/* Sign-in: the full dawn sky behind a paper card. */
+.auth-page { position: relative; isolation: isolate; overflow: hidden; }
+.auth-top button[aria-label^="Theme"] { color: #fff; border-color: rgb(255 255 255 / .35); background: transparent; }
+.auth-top button[aria-label^="Theme"]:hover { background: rgb(255 255 255 / .1); }
+.auth-card { padding: 32px 28px 28px; border-radius: 22px; background: var(--theme-surface); border: 1px solid var(--theme-line); box-shadow: 0 0 0 7px rgb(255 253 248 / .14), 0 40px 90px -24px rgb(8 12 28 / .55); }
+html[data-theme="dark"] .auth-card { box-shadow: 0 0 0 7px rgb(255 255 255 / .04), 0 40px 90px -24px rgb(0 0 0 / .7); }
+.auth-foot a { color: rgb(255 255 255 / .7); }
+.auth-foot a:hover { color: #fff; }
+html:not([data-theme="dark"]) .auth-foot a { color: rgb(21 27 49 / .7); }
+html:not([data-theme="dark"]) .auth-foot a:hover { color: #151b31; }
+@media (max-width: 480px) { .auth-card { padding: 24px 18px 20px; border-radius: 18px; } }
+
+/* Footer: evening. Night tokens inside, whatever the page theme. */
+.site-footer {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--theme-ink);
+  --theme-ink: #f4f1ea; --theme-ink-secondary: rgb(244 241 234 / .72); --theme-ink-muted: rgb(244 241 234 / .56);
+  --theme-line: rgb(255 255 255 / .1); --theme-line-strong: rgb(255 255 255 / .18);
+  --theme-inset: rgb(255 255 255 / .08); --theme-surface: rgb(255 255 255 / .04); --theme-ring: #f4f1ea;
+}
+.site-footer-dusk > div:last-child { padding-top: clamp(150px, 14vw, 200px); }
+
+/* Workspace: the same morning light, kept to the content column beside the sidebar. */
+.morning-fill { position: relative; isolation: isolate; overflow-x: clip; }
+.morning-fill::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 380px; pointer-events: none; background: var(--morning-glow); }
+.morning-fill::after {
+  content: ""; position: absolute; z-index: -1; top: 8px; left: 0; width: 100%; height: 260px; pointer-events: none;
+  background: var(--morning-cloud) 0 0 / 1600px 260px repeat-x; opacity: calc(var(--morning-cloud-opacity) * .7);
+  -webkit-mask-image: linear-gradient(transparent, #000 25% 50%, transparent); mask-image: linear-gradient(transparent, #000 25% 50%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) { .morning-fill::after { animation: morning-drift 160s linear infinite; } }
+
+/* Section headings inside content pages: heavy and tight, like the landing. */
+.public-page h2 { font-weight: 700; letter-spacing: -.04em; }
+.public-page h3 { letter-spacing: -.025em; }
+
+/* GitHub star button in the site nav. */
+.gh-stars { align-items: center; gap: 7px; height: 44px; padding: 0 12px; border: 1px solid var(--theme-line-strong); border-radius: var(--radius-buttons); font-size: 14px; font-weight: 500; color: var(--theme-ink); white-space: nowrap; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+.gh-stars:hover { border-color: var(--theme-ink-muted); background-color: var(--theme-surface); }
+.gh-stars:focus-visible { outline: 2px solid var(--theme-ring); outline-offset: 2px; }
+.gh-stars .gh-count { margin-left: 2px; padding-left: 9px; border-left: 1px solid var(--theme-line-strong); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--theme-ink-secondary); }

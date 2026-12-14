@@ -71,6 +71,11 @@ const VIEWS: Array<{ id: View; label: string; match: (e: ProjectListEntry) => bo
   { id: 'archived', label: 'Archived', match: (e) => e.project.status === 'archived' },
 ]
 
+/** A greeting for the visitor's own time of day. */
+function greeting(hour = new Date().getHours()) {
+  return hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+}
+
 /**
  * Today: what changed since yesterday, the one chart worth a look, and every
  * project in a table sorted by what needs you.
@@ -223,7 +228,8 @@ export default function PortfolioHome() {
     <div className="pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-ink">Today</h1>
+          <p className="mb-2 font-mono text-xs text-ink-muted">{greeting()}</p>
+          <h1 className="text-[2.5rem] font-bold leading-none tracking-[-0.05em] text-ink">Today</h1>
           <p className="mt-1 font-mono text-xs text-ink-muted">
             {today}
             {entries && live.length > 0 && <> · {newest ? `last data ${freshness(newest).toLowerCase()}` : 'no data yet'} · {reporting} of {live.length} projects reporting</>}

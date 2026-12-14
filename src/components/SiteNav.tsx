@@ -4,6 +4,7 @@ import { Menu, X } from './icons'
 import Logo from './Logo'
 import UserMenu from './UserMenu'
 import ThemeSwitcher from './ThemeSwitcher'
+import GitHubStars from './GitHubStars'
 import { useAuthUser } from '../lib/useAuthUser'
 
 export type SiteSection = 'about' | 'docs' | 'pricing' | 'security' | 'changelog'
@@ -18,7 +19,7 @@ const LINKS: Array<{ to: string; label: string; key: SiteSection }> = [
 
 /** Public marketing nav — single instance per page (no app-chrome double nav).
  *  Signed-in users get their avatar menu here too, landing page included. */
-export default function SiteNav({ active }: { active?: SiteSection }) {
+export default function SiteNav({ active, poster = false }: { active?: SiteSection; poster?: boolean }) {
   const user = useAuthUser()
   const [mobileOpen, setMobileOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -29,10 +30,11 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
     return () => document.removeEventListener('keydown', escape)
   }, [mobileOpen])
   return (
-    <nav className="glass-nav sticky top-0 z-30 border-b border-line px-[max(5vw,16px)]">
-      <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-8">
-        <Logo />
-        <div className="hidden items-center gap-6 text-sm md:flex">
+    <nav className={`glass-nav sticky top-0 z-30 border-b border-line px-[max(5vw,16px)]${poster ? ' poster' : ''}`}>
+      <div className="relative mx-auto flex h-16 max-w-[1180px] items-center gap-8">
+        <Logo dark={poster} />
+        {/* Centred in the bar on wide screens; in the flow beside the logo below that. */}
+        <div className="hidden items-center gap-6 text-sm md:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2">
             {LINKS.map((l) => (
               <Link
                 key={l.key}
@@ -45,6 +47,7 @@ export default function SiteNav({ active }: { active?: SiteSection }) {
             ))}
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <GitHubStars className="hidden xl:inline-flex" />
           <ThemeSwitcher />
           {user === undefined ? (
             <span className="skeleton h-9 w-20" aria-hidden="true" />

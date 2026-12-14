@@ -1,0 +1,66 @@
+/* The Stackduck sky. Dawn over the landing hero and sign-in, dusk at the close.
+   --day (0 to 1, set from JS by useDaylight) brightens dawn into morning. */
+.sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: linear-gradient(180deg, #0c1022 0%, #151b31 52%, #1b2340 100%);
+  --sky-ease: cubic-bezier(.2,.8,.3,1);
+  --sky-rise: cubic-bezier(.33,.16,.19,1);
+}
+html[data-theme="dark"] .sky { --day-max: .45; }
+.sky > i, .sky .night, .sky .night > i { position: absolute; inset: 0; }
+.sky .night { opacity: calc(1 - var(--day, 0) * 1.15); }
+.sky .stars { mask-image: linear-gradient(#000 15%, transparent 68%); }
+.sky .stars.a { background: radial-gradient(circle, rgb(255 255 255 / .55) .9px, transparent 1.3px) 0 0 / 26px 26px; opacity: .3; }
+.sky .stars.b { background: radial-gradient(circle, rgb(255 255 255 / .9) 1px, transparent 1.6px) 7px 11px / 91px 67px, radial-gradient(circle, rgb(255 236 200 / .8) .8px, transparent 1.4px) 40px 3px / 143px 109px; opacity: .5; }
+.sky .dawn { background: linear-gradient(180deg, transparent 0%, rgb(58 70 118 / .7) 36%, rgb(196 118 92 / .55) 58%, rgb(245 186 103 / .55) 70%, rgb(246 214 170 / .7) 84%, rgb(248 236 218 / .6) 100%); opacity: calc(1 - var(--day, 0) * .4); }
+html[data-theme="dark"] .sky .dawn { background: linear-gradient(180deg, transparent 0%, rgb(58 70 118 / .7) 36%, rgb(196 118 92 / .5) 60%, rgb(245 186 103 / .3) 74%, transparent 100%); }
+/* Morning: the sky turns blue-gold as the page scrolls. */
+.sky .day { background: linear-gradient(180deg, #3d5f9c 0%, #7d9fcf 34%, #d9c3b0 62%, #f6dfbf 80%, var(--color-canvas) 100%); opacity: calc(var(--day, 0) * var(--day-max, 1)); }
+.sky .sun { inset: auto; left: 50%; top: 56%; width: min(120vw, 1500px); aspect-ratio: 2.2; translate: -50% calc(-50% - var(--day, 0) * 22%); background: radial-gradient(closest-side, rgb(255 222 165 / .9), rgb(245 186 103 / .45) 38%, rgb(229 120 78 / .16) 64%, transparent); }
+.sky-dawn:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(transparent, var(--color-canvas)); }
+.sky .clouds { position: absolute; left: 0; width: 200%; height: 38%; will-change: transform; mask-image: linear-gradient(transparent, #000 30% 70%, transparent); }
+.sky .clouds.far { top: 30%; opacity: calc(.6 - var(--day, 0) * .2); translate: 0 calc(var(--day, 0) * 40px); }
+.sky .clouds.near { top: 44%; opacity: calc(.75 - var(--day, 0) * .25); translate: 0 calc(var(--day, 0) * 110px); }
+html[data-theme="dark"] .sky .clouds.near { opacity: .4; }
+
+/* Dusk: paper above, sunset, then night. */
+.sky-dusk { background: linear-gradient(180deg, var(--color-canvas) 0%, #f3dcbc 6%, #d99a72 14%, #8a5d6e 23%, #2a3254 34%, #151b31 60%, #0c1022 100%); }
+html[data-theme="dark"] .sky-dusk { background: radial-gradient(ellipse 60% 40% at 50% 0%, rgb(217 140 100 / .3), rgb(138 93 110 / .16) 50%, transparent 80%), linear-gradient(180deg, var(--color-canvas) 0%, #151b31 60%, #0a0d1b 100%); }
+.sky-dusk .night { opacity: 1; }
+.sky-dusk .stars { mask-image: linear-gradient(transparent 32%, #000 60%, transparent 98%); }
+.sky-dusk .clouds.near { top: 4%; height: 30%; opacity: .45; translate: none; }
+
+/* Night: the footer, after dusk. */
+.sky-night { background: linear-gradient(180deg, #151b31 0%, #0c1022 100%); }
+.sky-night .night { opacity: 1; }
+.sky-night .stars { mask-image: linear-gradient(#000 0%, transparent 85%); }
+
+@keyframes sky-fade-in { from { opacity: 0; } }
+@keyframes sky-sunrise { from { translate: -50% 12%; opacity: .2; scale: .8; } }
+@keyframes sky-breathe { to { scale: 1.05; } }
+@keyframes sky-twinkle { to { opacity: .08; } }
+@keyframes sky-drift { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Dawn arrives on load: the stars dim, light comes up, the sun rises. */
+  .sky-dawn .night { animation: sky-fade-in 1s var(--sky-ease) backwards; }
+  .sky-dawn .dawn { animation: sky-fade-in 1.4s .1s var(--sky-ease) backwards; }
+  .sky-dawn .sun { animation: sky-sunrise 1.6s .1s var(--sky-rise) backwards, sky-breathe 7s 1.7s ease-in-out alternate infinite; }
+  /* And keeps moving: stars twinkle, clouds drift. */
+  .sky .stars.b { animation: sky-twinkle 3.2s ease-in-out alternate infinite; }
+  .sky .stars.a { animation: sky-twinkle 5.5s 1.3s ease-in-out alternate infinite; }
+  .sky .clouds.far { animation: sky-drift 160s linear alternate infinite; }
+  .sky .clouds.near { animation: sky-drift 95s linear alternate-reverse infinite; }
+}
+
+/* The site nav when it sits on a sky (landing and every public page). */
+.poster.glass-nav { position: relative; background: transparent; border-bottom-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
+.poster .nav-link { color: rgb(255 255 255 / .78); }
+.poster .nav-link:hover, .poster .nav-link-active { color: #fff; }
+.poster .btn-ghost, .poster button[aria-label^="Theme"], .poster button[aria-label*="navigation"] { color: #fff; border-color: rgb(255 255 255 / .35); background: transparent; }
+.poster .btn-ghost:hover, .poster button[aria-label^="Theme"]:hover, .poster button[aria-label*="navigation"]:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .55); }
+.poster .btn-primary { background: #fff; color: #151b31; }
+.poster .btn-primary:hover { background: #f4f1ea; opacity: 1; }
+.poster #site-mobile-navigation { color: var(--color-ink); }
+.poster .gh-stars { color: #fff; border-color: rgb(255 255 255 / .35); }
+.poster .gh-stars:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .55); }
+.poster .gh-stars .gh-count { color: rgb(255 255 255 / .75); border-left-color: rgb(255 255 255 / .3); }

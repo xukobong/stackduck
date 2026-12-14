@@ -70,7 +70,7 @@ export default function ConnectGuide() {
     >
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {GUIDES.map((g) => (
-          <Link key={g.tag} to={g.to} className="card card-hover flex min-h-48 flex-col">
+          <Link key={g.tag} to={g.to} className="pg-card min-h-48">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <IntegrationLogo name={g.tag} />

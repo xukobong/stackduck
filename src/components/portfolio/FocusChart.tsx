@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import useMeasure from 'react-use-measure'
+import { useMemo } from 'react'
+import TrendChart from '../TrendChart'
 import type { MetricAnomaly, MetricTrend, ProjectListEntry } from '../../lib/contracts'
 import { humanKeyLabel } from '../../lib/format'
-import { attentionRank, rankedAnomalies } from '../../lib/insights'
+import { attentionRank, rankedAnomalies, usualBand } from '../../lib/insights'
 import { formatMetricValue } from '../../lib/metricPresentation'
 
 export interface Focus {
@@ -32,61 +33,57 @@ export function pickFocus(entries: ProjectListEntry[]): Focus | null {
   return null
 }
 
-const H = 120
-const PAD_B = 6
+const DAY = 86400000
 
 export default function FocusChart({ focus }: { focus: Focus }) {
   const { entry, trend, anomaly } = focus
-  // Draw at the real pixel width so lines and labels keep their size at any width.
-  const [ref, { width }] = useMeasure()
-  const W = Math.max(width, 1)
   const values = trend.spark
-  const nums = values.filter((v): v is number => v !== null)
-  const baseline = anomaly?.baseline ?? null
-  const lo = Math.min(...nums, baseline ?? Infinity)
-  const hi = Math.max(...nums, baseline ?? -Infinity)
-  const span = hi - lo || 1
-  const x = (i: number) => 4 + (i / Math.max(values.length - 1, 1)) * (W - 8)
-  const y = (v: number) => 6 + (1 - (v - lo) / span) * (H - PAD_B - 12)
-  const runs: string[][] = [[]]
-  values.forEach((v, i) => { if (v === null) runs.push([]); else runs[runs.length - 1].push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`) })
+  const today = useMemo(() => { const d = new Date(); d.setHours(12, 0, 0, 0); return d.getTime() }, [])
+  const data = useMemo(() => values.map((v, i) => ({ t: today - (values.length - 1 - i) * DAY, v })), [values, today])
+  // The judged day: the anomaly's date when there is one, else the latest reading.
+  const mark = useMemo(() => {
+    if (!anomaly?.date) return undefined
+    const i = data.findIndex((d) => new Date(d.t).toISOString().slice(0, 10) === anomaly.date)
+    return i >= 0 ? i : undefined
+  }, [anomaly, data])
+  const judged = mark ?? values.length - 1
+  const band = useMemo(() => usualBand(values.slice(0, judged), anomaly?.baseline), [values, judged, anomaly])
   const lastIdx = values.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0).slice(-1)[0]
-  const last = values[lastIdx] as number
-  const tone = anomaly ? (anomaly.bad ? 'var(--color-bad)' : 'var(--color-good)') : 'var(--color-ink)'
+  const shown = (anomaly?.value ?? values[lastIdx]) as number
   const metric = entry.keyMetrics.find((m) => m.metricType === trend.metricType && m.key === trend.key)
   const fmt = (v: number) => formatMetricValue(trend.metricType, trend.key, v, metric?.currency, true)
   const label = humanKeyLabel(trend.key)
+  const tone = anomaly ? (anomaly.bad ? 'bad' : 'good') : null
+  const day = (t: number) => (t === today ? 'Today' : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-baseline justify-between gap-3">
-        <Link to={`/projects/${entry.project.id}`} className="min-w-0 truncate text-sm font-medium hover:underline">{entry.project.name} · {label}</Link>
-        <span className="metric-number font-mono text-xl" style={{ color: tone }}>{fmt(last)}</span>
-      </div>
-      <p className="mt-0.5 text-xs text-ink-muted">
-        Daily, last {values.length} days{baseline !== null ? ` · usual about ${fmt(baseline)}` : ''}
-      </p>
-      <div ref={ref} className="mt-3">
-        <svg
-          width="100%"
-          height={H}
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label={`${entry.project.name} ${label}, last ${values.length} days, latest ${fmt(last)}${baseline !== null ? `, usually about ${fmt(baseline)}` : ''}.`}
-          className="block overflow-visible"
-        >
-          {width > 0 && baseline !== null && (
-            <>
-              <line x1="0" x2={W} y1={y(baseline)} y2={y(baseline)} stroke="var(--color-line-strong)" strokeDasharray="3 4" />
-              <text x="0" y={y(baseline) - 5} fontSize="11" fill="var(--color-ink-muted)">usual</text>
-            </>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link to={`/projects/${entry.project.id}`} className="block truncate text-sm font-semibold tracking-[-0.02em] hover:underline">{entry.project.name} · {label}</Link>
+          <p className="mt-0.5 text-xs text-ink-muted">Daily, last {values.length} days</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <span className={`metric-number block font-mono text-2xl leading-none ${tone === 'bad' ? 'text-bad' : tone === 'good' ? 'text-good' : ''}`}>{fmt(shown)}</span>
+          {anomaly?.pct != null && (
+            <span className={`mt-1.5 inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[11px] ${anomaly.bad ? 'bg-bad/10 text-bad' : 'bg-good/10 text-good'}`}>
+              {anomaly.pct > 0 ? '▲' : '▼'} {Math.abs(Math.round(anomaly.pct))}% vs usual
+            </span>
           )}
-          {width > 0 && runs.filter((r) => r.length > 1).map((r, i) => (
-            <polyline key={i} points={r.join(' ')} fill="none" stroke="var(--color-ink)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
-          ))}
-          {width > 0 && <circle cx={x(lastIdx)} cy={y(last)} r="3.5" fill={tone} />}
-        </svg>
-        <div className="mt-1 flex justify-between text-xs text-ink-muted"><span>{values.length} days ago</span><span>Today</span></div>
+        </div>
+      </div>
+      <div className="mt-3">
+        <TrendChart
+          data={data}
+          band={band ? { lo: Math.max(0, band.lo), hi: band.hi } : null}
+          tone={tone}
+          mark={mark}
+          height={170}
+          format={fmt}
+          xLabel={day}
+          xTicks={3}
+          label={`${entry.project.name} ${label}, last ${values.length} days, latest ${fmt(values[lastIdx] as number)}${band ? `, usually ${fmt(Math.max(0, band.lo))} to ${fmt(band.hi)}` : ''}.`}
+        />
       </div>
     </div>
   )

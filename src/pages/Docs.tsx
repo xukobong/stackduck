@@ -1,36 +1,61 @@
 import PortfolioCta from '../components/PortfolioCta'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight } from '../components/icons'
-import SiteNav from '../components/SiteNav'
-import SiteFooter from '../components/SiteFooter'
-import { Code } from '../components/ConnectDocs'
-
-function Step({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-4">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface font-inter text-sm font-semibold text-ink">
-        {n}
-      </span>
-      <div className="min-w-0 flex-1 border-b border-line pb-6">
-        <p className="text-xs font-medium text-ink-muted">Step {n}</p>
-        <h3 className="mt-1 font-inter text-subheading font-semibold">{title}</h3>
-        <div className="mt-2 flex flex-col gap-2 text-body leading-relaxed text-ink-secondary">{children}</div>
-      </div>
-    </div>
-  )
-}
+import { ArrowRight, Activity, Folder, PlugZap } from '../components/icons'
+import { Code, Step } from '../components/ConnectDocs'
+import IntegrationLogo from '../components/IntegrationLogo'
+import PageShell, { PageCta, SectionHead } from '../components/PageShell'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <details className="group border-b border-line py-4 first:border-t">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-inter text-body font-semibold [&::-webkit-details-marker]:hidden">
-        {q}<span aria-hidden="true" className="text-xl font-normal text-ink-muted group-open:rotate-45">+</span>
-      </summary>
-      <div className="mt-2 text-body-sm leading-relaxed text-ink-secondary">{children}</div>
+    <details>
+      <summary>{q}</summary>
+      <div className="pg-ans">{children}</div>
     </details>
   )
 }
+
+const CONCEPTS = [
+  {
+    Icon: Folder,
+    title: 'Project',
+    tag: 'Your catalog entry',
+    body: "A project is the thing you run: a name plus whatever context you care about, such as description, stack tags, repo and live links, and environment. Only the name is required. The catalog never gates monitoring; it's the label everything else hangs off.",
+  },
+  {
+    Icon: PlugZap,
+    title: 'Connector',
+    tag: 'How data gets in',
+    body: "A connector authenticates against one of your backends and translates what it finds into a common shape. Poll connectors fetch on a schedule; push connectors (generic webhook and Stripe events) receive data your systems send. Each one reports its own status: receiving updates, having trouble, or waiting for first data.",
+  },
+  {
+    Icon: Activity,
+    title: 'Metric',
+    tag: 'What you actually read',
+    body: 'Every data point lands in one of five buckets: users, errors, revenue, uptime, or custom. Points are stored individually in a time-series store and rolled up into daily aggregates when you read them, which is why a year of charts loads as fast as a week.',
+  },
+]
+
+const CONNECTORS: Array<{ name: string; body: string; to?: string; link?: string }> = [
+  { name: 'Firebase', body: 'Paste a service-account key. Stackduck checks the connection immediately, then polls user and error metrics on a schedule. Works best with read-only keys.', to: '/docs/connect/firebase', link: 'Key guide' },
+  { name: 'Generic webhook', body: 'For anything else: Express, Django, Rails, a cron job. We give you a URL and a signing secret; your backend signs each event and posts it.', to: '/docs/connect/webhook', link: 'Signing walkthrough' },
+  { name: 'Stripe', body: 'Paste a restricted secret key and Stackduck checks it on the spot. Register the endpoint we give you for instant charge and payout events, or get nightly revenue totals instead.', to: '/docs/connect/stripe', link: 'Key guide' },
+  { name: 'Supabase', body: 'Run one SQL snippet that adds a read-only counting function, then paste your project URL and public anon key. Stackduck polls user totals, signups, and 30-day active users and can read nothing else.', to: '/docs/connect/supabase', link: 'Key guide' },
+  { name: 'Sentry', body: "Add an organization and project slug plus a token with project:read access. Stackduck polls the project's received error-event volume for the last 24 hours." },
+  { name: 'GitHub Actions', body: 'Connect a repository and fine-grained token with read-only Actions access. Stackduck tracks workflow runs, failures, and in-progress runs over time.' },
+  { name: 'PostHog', body: 'Enter your project ID, region, and a project-scoped personal API key. Stackduck reads 30-day active users and 24-hour event volume.' },
+  { name: 'Better Stack', body: 'Match an existing monitor by URL using a read-only Uptime API token. Stackduck records its current availability on each poll.' },
+  { name: 'Vercel', body: 'Provide a scoped access token and project ID (plus team ID for team projects). Stackduck tracks ready, active, and failed deployments from the last 24 hours.' },
+]
+
+const TOC = [
+  ['get-started', 'Get started'],
+  ['concepts', 'Concepts'],
+  ['quickstart', 'Quickstart'],
+  ['connectors', 'Connectors'],
+  ['self-hosting', 'Self-hosting'],
+  ['faq', 'Questions'],
+] as const
 
 /** Full documentation: concepts, quickstart, connectors, self-hosting, FAQ. */
 export default function Docs() {
@@ -44,257 +69,138 @@ export default function Docs() {
   }, [hash])
 
   return (
-    <div className="min-h-screen bg-canvas font-inter text-ink">
-      <SiteNav active="docs" />
-
-      <main id="main-content" className="public-page">
-        <header className="max-w-3xl border-b border-line pb-8 sm:pb-10">
-        <p className="font-inter text-xs font-medium text-ink-muted">Stackduck documentation</p>
-        <h1 className="page-title">
-          A guide to your portfolio
-        </h1>
-        <p className="mt-4 max-w-2xl text-body-lg leading-relaxed text-ink-secondary">
-          Learn the monitoring workflow, connect a source, or set up your own deployment.
-        </p>
-        </header>
-
-        <nav aria-label="On this page" className="glass-nav sticky top-16 z-10 -mx-6 mt-6 border-y border-line px-6 py-3">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 font-inter text-sm font-medium">
-            <span className="hidden text-xs font-medium text-ink-muted sm:inline">On this page</span>
-            <a href="#get-started" className="nav-link">Get started</a>
-            <a href="#concepts" className="nav-link">Core concepts</a>
-            <a href="#quickstart" className="nav-link">Quickstart</a>
-            <a href="#connectors" className="nav-link">Connectors</a>
-            <a href="#self-hosting" className="nav-link">Self-hosting</a>
-            <a href="#faq" className="nav-link">Questions</a>
-          </div>
+    <PageShell
+      active="docs"
+      width="wide"
+      eyebrow="Documentation"
+      title={<>A guide to{' '}<br /><span>your portfolio.</span></>}
+      lede="Learn the monitoring workflow, connect a source, or set up your own deployment."
+    >
+      <div className="pg-toc">
+        <nav aria-label="On this page">
+          {TOC.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
+      </div>
 
-        <div className="max-w-4xl">
-        <section id="get-started" className="mt-10 scroll-mt-24 grid gap-6 border-b border-line pb-8 sm:grid-cols-2"><div><h2 className="text-xl font-semibold">Use this app</h2><p className="mt-3 text-sm leading-relaxed text-ink-secondary">Create an account, name a project, and connect a source. Your overview shows health, metric trends, and when data last arrived.</p><div className="mt-5"><PortfolioCta /></div></div><div className="border-t border-line pt-6 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0"><h2 className="text-xl font-semibold">Run your own copy</h2><p className="mt-3 text-sm leading-relaxed text-ink-secondary">Set up the frontend, API, database, and secrets on your own infrastructure. The self-hosting guide covers each part.</p><a href="#quickstart" className="btn-ghost mt-5">Self-hosting quickstart</a></div></section>
-        <h2 id="concepts" className="mt-12 scroll-mt-24 border-b border-line pb-3 font-inter text-heading-sm font-semibold">Core concepts</h2>
-        <div className="mt-4 grid gap-px overflow-hidden rounded-cards border border-line bg-line md:grid-cols-3">
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Project — your catalog entry</h3>
-            <p className="mt-1 text-body-sm leading-relaxed text-ink-secondary">
-              A project is the thing you run: a name plus whatever context you care about —
-              description, stack tags, repo and live links, environment. Only the name is
-              required. The catalog never gates monitoring; it's the label everything else hangs off.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Connector — how data gets in</h3>
-            <p className="mt-1 text-body-sm leading-relaxed text-ink-secondary">
-              A connector authenticates against one of your backends and translates what it finds
-              into a common shape. Poll connectors (Firebase, Supabase, Sentry, GitHub Actions,
-              PostHog, Better Stack, Vercel, and Stripe reconciliation) fetch on a schedule; push connectors (generic
-              webhook and Stripe events) receive data your
-              systems send. Each one reports its own status — receiving updates, having trouble,
-              or waiting for first data — independently of the project's status.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Metric — what you actually read</h3>
-            <p className="mt-1 text-body-sm leading-relaxed text-ink-secondary">
-              Every data point lands in one of five buckets: users, errors, revenue, uptime, or
-              custom. Points are stored individually in a time-series store and rolled up
-              into daily aggregates when you read them, which is why a year of
-              charts loads as fast as a week. Cards show the latest numbers; detail pages chart
-              the history.
-            </p>
-          </div>
+      <section id="get-started" className="pg-anchor pg-grid two mx-auto max-w-[960px]">
+        <div className="pg-card">
+          <p className="pg-step">Hosted</p>
+          <h3 className="mt-3 text-[22px]">Use this app</h3>
+          <p>Create an account, name a project, and connect a source. Your overview shows health, metric trends, and when data last arrived.</p>
+          <div className="mt-6"><PortfolioCta /></div>
         </div>
-
-        <h2 id="quickstart" className="mt-14 scroll-mt-24 border-b border-line pb-3 font-inter text-heading-sm font-semibold">Quickstart</h2>
-
-        <h3 className="mt-6 font-inter text-body font-semibold">Run your own copy</h3>
-        <div className="mt-3 flex flex-col gap-3 text-body text-ink-muted">
-          <p>
-            Everything below runs on your machine. You need Node 20+ and Docker.
-            Stackduck has two halves with separate prerequisites — set up the one
-            you need, or both:
-          </p>
-          <ul className="list-disc pl-5">
-            <li>
-              <strong>API backend (NestJS + Postgres/TimescaleDB).</strong> Owns
-              auth, connectors, metrics, and alerts. It needs no cloud account —
-              Docker Compose provisions its database locally.
-            </li>
-            <li>
-              <strong>Frontend (React).</strong> Talks to the API over REST — just
-              point it at the backend's URL.
-            </li>
-          </ul>
+        <div className="pg-card">
+          <p className="pg-step">Self-hosted</p>
+          <h3 className="mt-3 text-[22px]">Run your own copy</h3>
+          <p>Set up the frontend, API, database, and secrets on your own infrastructure. The quickstart covers each part.</p>
+          <a href="#quickstart" className="btn-ghost mt-6">Self-hosting quickstart</a>
         </div>
-        <div className="mt-3">
+      </section>
+
+      <section id="concepts" className="pg-sec pg-anchor mt-[clamp(56px,7vw,96px)]" aria-labelledby="concepts-heading">
+        <SectionHead kicker="Core concepts" title="Three ideas, that's all" id="concepts-heading">
+          Everything in Stackduck is a project, a connector, or a metric.
+        </SectionHead>
+        <div className="pg-grid three">
+          {CONCEPTS.map(({ Icon, title, tag, body }) => (
+            <div key={title} className="pg-card">
+              <span className="pg-ic"><Icon size={18} aria-hidden="true" /></span>
+              <h3>{title} <span className="font-normal text-ink-muted">· {tag}</span></h3>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="quickstart" className="pg-sec pg-anchor" aria-labelledby="quickstart-heading">
+        <SectionHead kicker="Quickstart" title="Run your own copy" id="quickstart-heading">
+          Everything below runs on your machine. You need Node 20+ and Docker.
+        </SectionHead>
+        <div className="mx-auto grid max-w-[760px] gap-5">
+          <div className="pg-prose">
+            <p>Stackduck has two halves with separate prerequisites. Set up the one you need, or both:</p>
+            <ul>
+              <li><strong>API backend (NestJS + Postgres/TimescaleDB).</strong> Owns auth, connectors, metrics, and alerts. It needs no cloud account: Docker Compose provisions its database locally.</li>
+              <li><strong>Frontend (React).</strong> Talks to the API over REST. Point it at the backend's URL.</li>
+            </ul>
+          </div>
           <Code>{`npx degit xukobong/stackduck my-stackduck
 cd my-stackduck`}</Code>
-        </div>
-        <div className="mt-3 flex flex-col gap-3 text-body text-ink-muted">
-          <p>
-            <strong>API backend:</strong> from <code>backend/</code>, install,
-            configure, and start the database and server (the example file tells
-            you how to generate each secret):
-          </p>
-        </div>
-        <div className="mt-3">
-          <Code>{`cd backend
+          <p className="pg-prose"><strong>API backend:</strong> from <code>backend/</code>, install, configure, and start the database and server. The example file tells you how to generate each secret.</p>
+          <Code label="backend/">{`cd backend
 npm install
 cp .env.example .env   # fill in JWT + encryption secrets
 docker compose -f docker-compose.yml up -d   # Postgres/TimescaleDB
 npm run start:dev   # API on :3001, /v1/health`}</Code>
-        </div>
-        <div className="mt-3 flex flex-col gap-3 text-body text-ink-muted">
-          <p>
-            <strong>Frontend:</strong> from the repo root, point the app at the API
-            and start it:
-          </p>
-        </div>
-        <div className="mt-3">
-          <Code>{`npm install
+          <p className="pg-prose"><strong>Frontend:</strong> from the repo root, point the app at the API and start it.</p>
+          <Code label="web/">{`npm install
 cp .env.example .env   # VITE_API_BASE=http://localhost:3001
 npm run dev   # the whole UI against your local API`}</Code>
-        </div>
 
-        <h3 className="mt-8 font-inter text-body font-semibold">Your first project</h3>
-        <div className="mt-5 flex flex-col gap-2">
-          <Step n="1" title="Add your project">
-            <p>
-              Give it a name — that's all it takes. Add descriptions, links, and tags
-              whenever you like; nothing here gates the monitoring.
-            </p>
-          </Step>
-          <Step n="2" title="Connect live data">
-            <p>
-              Pick a connector right after creating the project, or any time later from
-              its page. Connect supported services with a scoped read token or service
-              credential; Stackduck verifies access and polls on a schedule (hourly on Free,
-              every 5 minutes on Pro; Stripe revenue reconciliation runs nightly). Any other
-              backend can push signed events to a unique URL we generate for you.
-            </p>
-          </Step>
-          <Step n="3" title="Read the portfolio">
-            <p>
-              Your home page becomes the morning check: every project a card, color-coded
-              by health, key numbers on the front. Click through for charts and history.
-              You can save threshold rules that are evaluated every few minutes and notify
-              you by email or webhook when they trip.
-            </p>
-          </Step>
-        </div>
-
-        <h2 id="connectors" className="mt-14 scroll-mt-24 border-b border-line pb-3 font-inter text-heading-sm font-semibold">Connectors at a glance</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Firebase</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Paste a service-account key. Stackduck checks the connection immediately,
-              then polls user and error metrics on a schedule. Works best with read-only
-              keys. <Link to="/docs/connect/firebase" className="text-link-emphasis text-link">Step-by-step key guide <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Generic webhook</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              For anything else — Express, Django, Rails, a cron job. We give you a URL
-              and a signing secret; your backend signs each event and posts it. The
-              connector flips to connected on the first verified event. <Link to="/docs/connect/webhook" className="text-link-emphasis text-link">Signing walkthrough <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Stripe</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Paste a restricted secret key and Stackduck checks it on the spot. Register
-              the endpoint URL we give you in your Stripe dashboard for instant charge and
-              payout events — or skip it and get nightly revenue totals instead.{' '}
-              <Link to="/docs/connect/stripe" className="text-link-emphasis text-link">Step-by-step key guide <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Supabase</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Run one SQL snippet that adds a read-only counting function, then paste your
-              project URL and public anon key. Stackduck polls user totals, signups, and
-              30-day active users and can read nothing else. The service_role secret still
-              works if you prefer it, but it has full database access.{' '}
-              <Link to="/docs/connect/supabase" className="text-link-emphasis text-link">Step-by-step key guide <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" /></Link>
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Sentry</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Add an organization and project slug plus a token with project:read access.
-              Stackduck polls the project's received error-event volume for the last 24 hours.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">GitHub Actions</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Connect a repository and fine-grained token with read-only Actions access.
-              Stackduck tracks workflow runs, failures, and in-progress runs over time.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">PostHog</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Enter your project ID, region, and a project-scoped personal API key. Stackduck
-              reads 30-day active users and 24-hour event volume.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Better Stack</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Match an existing monitor by URL using a read-only Uptime API token. Stackduck
-              records its current availability (up or down) on each poll.
-            </p>
-          </div>
-          <div className="glass rounded-xl border border-line p-5 sm:p-6">
-            <h3 className="font-inter text-body font-semibold">Vercel</h3>
-            <p className="mt-1 text-body-sm text-ink-muted">
-              Provide a scoped access token and project ID (plus team ID for team projects).
-              Stackduck tracks ready, active, and failed deployments from the last 24 hours.
-            </p>
+          <h3 className="mt-10 text-center text-[clamp(24px,2.4vw,30px)] font-bold tracking-[-0.04em]">Your first project</h3>
+          <div className="mt-2 flex flex-col gap-6">
+            <Step n="1" title="Add your project">
+              <p>Give it a name; that's all it takes. Add descriptions, links, and tags whenever you like. Nothing here gates the monitoring.</p>
+            </Step>
+            <Step n="2" title="Connect live data">
+              <p>
+                Pick a connector right after creating the project, or any time later from its page. Stackduck verifies access
+                and polls on a schedule (hourly on Free, every 5 minutes on Pro; Stripe revenue reconciliation runs nightly).
+                Any other backend can push signed events to a unique URL we generate for you.
+              </p>
+            </Step>
+            <Step n="3" title="Read the portfolio">
+              <p>
+                Your home page becomes the morning check: every project color-coded by health, key numbers on the front.
+                Click through for charts and history. Save threshold rules that are evaluated every few minutes and notify
+                you when they trip.
+              </p>
+            </Step>
           </div>
         </div>
+      </section>
 
-        <h2 id="self-hosting" className="mt-14 scroll-mt-24 border-b border-line pb-3 font-inter text-heading-sm font-semibold">Self-hosting & contributing</h2>
-        <div className="mt-4 flex flex-col gap-3 text-body leading-relaxed text-ink-secondary">
+      <section id="connectors" className="pg-sec pg-anchor" aria-labelledby="connectors-heading">
+        <SectionHead kicker="Connectors" title="Connectors at a glance" id="connectors-heading">
+          Every connector asks for the least access its provider offers. <Link to="/docs/connect" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">All connection guides</Link>
+        </SectionHead>
+        <div className="pg-grid three">
+          {CONNECTORS.map((c) => (
+            <div key={c.name} className="pg-card flex flex-col">
+              <div className="mb-4 flex items-center gap-3">
+                <IntegrationLogo name={c.name} />
+                <h3>{c.name}</h3>
+              </div>
+              <p className="mt-0">{c.body}</p>
+              {c.to && <Link to={c.to} className="pg-go">{c.link} <ArrowRight size={15} aria-hidden="true" /></Link>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="self-hosting" className="pg-sec pg-anchor" aria-labelledby="self-heading">
+        <SectionHead kicker="Open source" title="Self-hosting & contributing" id="self-heading" />
+        <div className="pg-prose mx-auto max-w-[720px]">
           <p>
             Stackduck is MIT licensed and lives at{' '}
-            <a
-              href="https://github.com/xukobong/stackduck"
-              target="_blank"
-              rel="noreferrer"
-              className="text-link-emphasis text-link"
-            >
-              github.com/xukobong/stackduck
-            </a>
-            . To run your own copy, follow <a href="#quickstart" className="text-link-emphasis text-link">Quickstart</a> above;
-            a few notes that only matter once you're running it: scheduled polling and
-            alert evaluation run as cron jobs inside the API in <code>backend/</code>
-            (backed by Postgres/TimescaleDB — see <code>backend/RAILWAY.md</code> for
-            hosting). The API contract lives in <code>docs/archive/API_CONTRACT.md</code> (historical
-            Firebase notes plus the cutover deltas) and every
-            open question gets logged in <code>docs/DECISIONS.md</code>.
+            <a href="https://github.com/xukobong/stackduck" target="_blank" rel="noreferrer">github.com/xukobong/stackduck</a>.
+            To run your own copy, follow the <a href="#quickstart">Quickstart</a> above. Scheduled polling and alert evaluation
+            run as cron jobs inside the API in <code>backend/</code>, backed by Postgres/TimescaleDB; see{' '}
+            <code>backend/RAILWAY.md</code> for hosting. The API contract lives in <code>docs/archive/API_CONTRACT.md</code> and
+            every open question gets logged in <code>docs/DECISIONS.md</code>.
           </p>
           <p>
             Bugs and ideas belong in{' '}
-            <a
-              href="https://github.com/xukobong/stackduck/issues"
-              target="_blank"
-              rel="noreferrer"
-              className="text-link-emphasis text-link"
-            >
-              GitHub Issues
-            </a>
-            , pull requests are welcome. A new connector is one provider file in{' '}
-            <code>backend/src/connectors/providers/</code> plus a card in the Add flow — the
-            existing providers are the template.
+            <a href="https://github.com/xukobong/stackduck/issues" target="_blank" rel="noreferrer">GitHub Issues</a>, and
+            pull requests are welcome. A new connector is one provider file in <code>backend/src/connectors/providers/</code>{' '}
+            plus a card in the Add flow; the existing providers are the template.
           </p>
         </div>
+      </section>
 
-        <h2 id="faq" className="mt-14 scroll-mt-24 border-b border-line pb-3 font-inter text-heading-sm font-semibold">Questions</h2>
-        <div className="mt-1">
+      <section id="faq" className="pg-sec pg-anchor" aria-labelledby="faq-heading">
+        <SectionHead kicker="Good to know" title="Questions" id="faq-heading" />
+        <div className="pg-faq">
           <Faq q="Do I have to change my project code?">
             <p>For Firebase: no. For other backends: a few lines to sign and post events to your ingest URL. No agents, no SDKs to install.</p>
           </Faq>
@@ -305,17 +211,12 @@ npm run dev   # the whole UI against your local API`}</Code>
             <p>Accounts are single-owner right now: your projects, your logins. Sharing comes later.</p>
           </Faq>
           <Faq q="How much does it cost?">
-            <p>Everything is free during early access. See <Link to="/pricing" className="text-link-emphasis text-link">Pricing</Link> for the plain version.</p>
+            <p>Everything is free during early access. See <Link to="/pricing" className="font-semibold text-ink underline underline-offset-4">Pricing</Link> for the plain version.</p>
           </Faq>
         </div>
+      </section>
 
-        <div className="mt-10 text-center">
-          <PortfolioCta />
-        </div>
-        </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+      <PageCta title="Ready when you are" actions={<PortfolioCta />}>Connect your first project in a few minutes.</PageCta>
+    </PageShell>
   )
 }

@@ -52,11 +52,11 @@ export default function PublicStatus() {
 
   if (missing) {
     return <main className="mx-auto max-w-xl px-6 py-24 text-center font-inter">
-      <h1 className="font-display text-2xl font-semibold">This status page doesn’t exist</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.045em]">This status page doesn’t exist</h1>
       <p className="mt-2 text-sm text-ink-muted">The link may be wrong, or the owner turned the page off.</p>
     </main>
   }
-  if (!data) return <main className="mx-auto max-w-2xl px-6 py-24" aria-busy="true"><div className="skeleton h-8 w-48" /><div className="skeleton mt-6 h-24 w-full" /></main>
+  if (!data) return <main className="morning mx-auto max-w-2xl px-6 py-24" aria-busy="true"><div className="skeleton h-8 w-48" /><div className="skeleton mt-6 h-24 w-full" /></main>
 
   const s = STATE[data.state]
   const up = data.uptime?.days.filter((d) => d.value !== null) ?? []
@@ -64,9 +64,9 @@ export default function PublicStatus() {
 
   return (
     <div className="min-h-screen bg-canvas font-inter text-ink">
-      <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+      <main className="morning mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
         <header>
-          <h1 className="font-display text-3xl font-semibold">{data.name}</h1>
+          <h1 className="font-display text-4xl font-bold leading-none tracking-[-0.05em]">{data.name}</h1>
           {data.description && <p className="mt-2 text-sm text-ink-secondary">{data.description}</p>}
           {data.liveUrl && /^https?:\/\//.test(data.liveUrl) && <a href={data.liveUrl} target="_blank" rel="noreferrer nofollow" className="text-link mt-2 inline-flex items-center gap-1 text-sm">{data.liveUrl.replace(/^https?:\/\//, '')}<ExternalLink size={13} aria-hidden="true" /></a>}
         </header>

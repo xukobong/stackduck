@@ -129,7 +129,7 @@ function Shell({ user, children }: { user: BackendUser | null; children: React.R
     <PortfolioProvider>
       <div className="lg:flex">
         <AppSidebar user={user} />
-        <div className="min-w-0 flex-1">{main}</div>
+        <div className="morning-fill min-w-0 flex-1">{main}</div>
       </div>
     </PortfolioProvider>
   )

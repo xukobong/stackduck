@@ -77,7 +77,7 @@ export default function ProjectHeader(props: {
             </div>
           ) : (
             <div className="group flex items-center gap-2">
-              <h1 className="min-w-0 text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-ink">{p.name}</h1>
+              <h1 className="min-w-0 text-[2.5rem] font-bold leading-none tracking-[-0.05em] text-ink">{p.name}</h1>
               <button className="icon-button opacity-60 transition-opacity group-hover:opacity-100 focus-visible:opacity-100" title="Rename project" aria-label="Rename project" onClick={() => { setDraft(p.name); setEditing(true) }}>
                 <Pencil size={14} aria-hidden="true" />
               </button>
