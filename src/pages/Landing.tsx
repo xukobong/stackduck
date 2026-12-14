@@ -121,7 +121,8 @@ const TERM: Array<[string, string]> = [
   ['done', 'Stackduck is running at http://localhost:8080'],
 ]
 
-function SelfHost() {
+/** Plays its lines once it scrolls into view. */
+function Terminal() {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -132,23 +133,107 @@ function SelfHost() {
     return () => io.disconnect()
   }, [])
   return (
-    <div className="selfhost">
-      <div className="sh-txt">
-        <p className="sh-kicker mono">MIT licensed · Docker</p>
-        <h2 id="selfhost-heading">Run it on<br />your own server.</h2>
-        <p>The whole stack in one command: Postgres, the API and the web app. Your tokens never leave your network.</p>
-        <Link className="more" to="/docs#quickstart">Self-host guide <ArrowRight size={16} aria-hidden="true" /></Link>
+    <div ref={ref} className={`term${shown ? ' in' : ''}`} role="img" aria-label="Terminal: cloning Stackduck and starting it with docker compose. Stackduck is running at localhost:8080.">
+      <div className="bar" aria-hidden="true"><i /><i /><i /><span className="mono">~/stackduck</span></div>
+      <div className="lines mono" aria-hidden="true">
+        {TERM.map(([kind, text], i) => (
+          <div key={i} className={`l ${kind}`} style={{ '--i': i } as React.CSSProperties}>
+            {kind === 'cmd' && <span className="p">$ </span>}{text}{kind === 'done' && <span className="cursor" />}
+          </div>
+        ))}
       </div>
-      <div ref={ref} className={`term${shown ? ' in' : ''}`} role="img" aria-label="Terminal: cloning Stackduck and starting it with docker compose. Stackduck is running at localhost:8080.">
-        <div className="bar" aria-hidden="true"><i /><i /><i /><span className="mono">~/stackduck</span></div>
-        <div className="lines mono" aria-hidden="true">
-          {TERM.map(([kind, text], i) => (
-            <div key={i} className={`l ${kind}`} style={{ '--i': i } as React.CSSProperties}>
-              {kind === 'cmd' && <span className="p">$ </span>}{text}{kind === 'done' && <span className="cursor" />}
-            </div>
+    </div>
+  )
+}
+
+/* ---------- The product, card by card ---------- */
+
+// Ledgerline's error events: steady around 50, then today's spike.
+const ERRORS = [48, 52, 45, 57, 50, 44, 53, 49, 55, 47, 51, 46, 58, 212]
+
+function SpikeChart() {
+  const data = useMemo(() => {
+    const today = new Date()
+    today.setHours(12, 0, 0, 0)
+    return ERRORS.map((v, i) => ({ t: today.getTime() - (ERRORS.length - 1 - i) * DAY, v }))
+  }, [])
+  const last = data[data.length - 1].t
+  return (
+    <TrendChart
+      data={data}
+      band={{ lo: 38, hi: 64 }}
+      tone="bad"
+      height={150}
+      xTicks={2}
+      format={(v) => String(Math.round(v))}
+      xLabel={(t) => (t === last ? 'Today' : '14 days ago')}
+      unit="errors"
+      label="Ledgerline error events over 14 days: steady around 50, inside the usual range, until today's 212."
+    />
+  )
+}
+
+const HISTORY: Array<[string, (i: number) => string]> = [
+  ['Ledgerline', (i) => (i >= 28 ? 'a' : '')],
+  ['Pantry', (i) => (i === 12 ? 'a' : '')],
+  ['Atlas', (i) => (i < 4 ? 'n' : '')],
+]
+
+function Bento() {
+  return (
+    <div className="bento">
+      <article className="cell w2">
+        <div className="txt"><h3>A briefing, not a dashboard</h3><p>One note at the hour you choose. Only what changed, with the reason and a link to fix it.</p></div>
+        <div className="ui"><div className="surface">
+          <div className="mailhd"><span className="av"><StackduckMark size={18} /></span><b>Stackduck</b><span className="when mono">06:00</span><span className="subj">2 of 5 projects need you</span></div>
+          <div className="row"><span className="dot bad" /><span><span className="nm">Ledgerline</span> <span className="d">Error events at 212 in 24h, usually about 50</span></span><span className="val bad mono">4× usual</span></div>
+          <div className="row"><span className="dot warn" /><span><span className="nm">Pantry</span> <span className="d">Signups dropped 31% vs usual</span></span><span className="btnmini">Open</span></div>
+          <div className="row"><span className="dot good" /><span><span className="nm">Tidewater</span> <span className="d">Revenue up 29% vs usual</span></span><span className="val good mono">+29%</span></div>
+        </div></div>
+      </article>
+      <article className="cell">
+        <div className="txt"><h3>Spots what is unusual</h3><p>A usual range for every metric, learned from its own history.</p></div>
+        <div className="ui"><div className="surface"><span className="flag mono">● Errors 4× usual</span><SpikeChart /></div></div>
+      </article>
+      <article className="cell">
+        <div className="txt"><h3>Alerts where you work</h3><p>Email on every plan. Slack, Discord, Telegram and webhooks on Pro.</p></div>
+        <div className="ui"><div className="surface">
+          <div className="msg"><span className="ic" style={{ background: '#fff' }}><img className="keep" src="/landing/slack.svg" alt="" /></span><b>Slack · #alerts</b><span>Ledgerline errors are 4× usual</span></div>
+          <div className="msg"><span className="ic" style={{ background: '#5865f2' }}><img src="/landing/discord.svg" alt="" /></span><b>Discord · ops</b><span>Pantry signups dropped 31%</span></div>
+          <div className="msg"><span className="ic" style={{ background: '#26a5e4' }}><img src="/landing/telegram.svg" alt="" /></span><b>Telegram</b><span>Tidewater revenue up 29%</span></div>
+        </div></div>
+      </article>
+      <article className="cell">
+        <div className="txt"><h3>30 days at a glance</h3><p>Which days each project reported, and when it was in trouble.</p></div>
+        <div className="ui"><div className="surface" role="img" aria-label="30-day history strips for three sample projects">
+          {HISTORY.map(([name, kind]) => (
+            <div key={name} className="hrow"><b>{name}</b><div className="strip">{Array.from({ length: 30 }, (_, i) => <i key={i} className={kind(i)} />)}</div></div>
           ))}
-        </div>
-      </div>
+          <div className="legend"><span><i className="ok" />Reported</span><span><i className="a" />Alert</span><span><i className="n" />No data</span></div>
+        </div></div>
+      </article>
+      <article className="cell">
+        <div className="txt"><h3>A status page to share</h3><p>Public uptime for any project, from the data you already collect.</p></div>
+        <div className="ui"><div className="surface">
+          <div className="stat">
+            <div className="top"><b>Ledgerline</b><span className="ok"><span className="dot good" />Operational</span></div>
+            <div className="bars" aria-hidden="true">{Array.from({ length: 45 }, (_, i) => <i key={i} className={i === 31 ? 'w' : ''} />)}</div>
+            <div className="foot mono"><span>45 days ago</span><span>99.9% uptime</span></div>
+          </div>
+          <span className="made"><StackduckMark size={13} />Made with Stackduck</span>
+        </div></div>
+      </article>
+      <article className="cell">
+        <div className="txt"><h3>Read-only by design</h3><p>Each connector asks for the narrowest read scope its provider offers.</p></div>
+        <div className="ui"><div className="surface">
+          <ul className="cgrid">{SOURCES.map((t) => <li key={t} className="ctile" title={CONNECTORS[t].name}><img src={logoSrc(t)} alt={CONNECTORS[t].name} /></li>)}</ul>
+          <div className="scopes-mini mono"><span>Actions: read</span><span>project:read</span></div>
+        </div></div>
+      </article>
+      <article className="cell w2">
+        <div className="txt"><h3>Run it on your own server</h3><p>The whole stack in one command: Postgres, the API and the web app. Your tokens never leave your network. <Link className="inl" to="/docs#quickstart">Self-host guide <ArrowRight size={14} aria-hidden="true" /></Link></p></div>
+        <div className="ui"><Terminal /></div>
+      </article>
     </div>
   )
 }
@@ -210,38 +295,14 @@ export default function Landing() {
         </section>
 
         <section className="band pad tools" id="product" aria-labelledby="product-heading">
-          <div className="wrap tools-grid">
-            <div>
+          <div className="wrap">
+            <div className="split-head">
               <h2 id="product-heading">Nothing you<br />have to watch.</h2>
-              <SignalChart />
+              <p>Stackduck learns what normal looks like for each project and only speaks up when something changes.</p>
             </div>
-            <div className="list">
-              <details open>
-                <summary>A briefing, not a dashboard</summary>
-                <p>One note at the hour you choose. Only what changed, with the reason and a link to fix it.</p>
-              </details>
-              <details>
-                <summary>Spots what is unusual</summary>
-                <p>Every metric gets a usual range, learned from its own history. Stackduck speaks up when today falls outside it.</p>
-              </details>
-              <details>
-                <summary>Alerts where you work</summary>
-                <p>Email on every plan. Slack, Discord, Telegram and webhooks on Pro.</p>
-              </details>
-              <details>
-                <summary>30 days at a glance</summary>
-                <p>Which days each project reported, and which days it was in trouble.</p>
-              </details>
-              <details>
-                <summary>A status page to share</summary>
-                <p>Public uptime for any project, from the data you already collect.</p>
-              </details>
-            </div>
+            <SignalChart />
+            <Bento />
           </div>
-        </section>
-
-        <section className="band pad" id="self-host" aria-labelledby="selfhost-heading">
-          <div className="wrap"><SelfHost /></div>
         </section>
 
         <section className="band pad" id="security" aria-labelledby="security-heading">
