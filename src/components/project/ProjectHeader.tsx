@@ -55,18 +55,35 @@ export default function ProjectHeader(props: {
     try { await props.onRefresh() } finally { setRefreshing(false) }
   }
 
+  const actions = (
+      <>
+      <button className="btn-ghost px-3" aria-label="Refresh project" disabled={refreshing} onClick={() => void refresh()}>
+        <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} /><span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+      </button>
+      <ActionMenu label="Project actions" actions={[
+        ...(archived ? [] : [{ label: p.status === 'paused' ? 'Resume project' : 'Pause project', onSelect: () => props.onStatus(p.status === 'paused' ? 'active' : 'paused') }]),
+        { label: archived ? 'Restore project' : 'Archive project', onSelect: () => props.onStatus(archived ? 'active' : 'archived') },
+        { label: 'Remove project…', destructive: true, onSelect: props.onRemove },
+      ]} />
+    </>
+  )
+
   const meta = [p.environment ? titleCase(p.environment) : null, p.status !== 'active' ? titleCase(p.status) : null, ...(p.stackTags ?? [])].filter(Boolean)
 
   return (
     <header className="flex flex-col gap-4 pt-8">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-ink-muted">
-        <Link to="/portfolio" className="rounded hover:text-ink">Today</Link>
-        <ChevronRight size={14} aria-hidden="true" />
-        <span aria-current="page" className="min-w-0 truncate text-ink-secondary">{p.name}</span>
-      </nav>
+      <div className="flex items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-ink-muted">
+          <Link to="/portfolio" className="rounded hover:text-ink">Today</Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page" className="min-w-0 truncate text-ink-secondary">{p.name}</span>
+        </nav>
+        {/* On phones the actions ride up here so the name gets the full width. */}
+        <div className="flex shrink-0 items-center gap-2 sm:hidden">{actions}</div>
+      </div>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
           {editing ? (
             <div className="flex flex-wrap items-center gap-2">
               <input className="input w-full min-w-0 max-w-sm !text-xl font-medium" value={draft} autoFocus aria-label="Project name"
@@ -77,7 +94,7 @@ export default function ProjectHeader(props: {
             </div>
           ) : (
             <div className="group flex items-center gap-2">
-              <h1 className="min-w-0 text-[2.5rem] font-bold leading-none tracking-[-0.05em] text-ink">{p.name}</h1>
+              <h1 className="min-w-0 text-[2.125rem] font-bold sm:text-[2.5rem] leading-none tracking-[-0.05em] text-ink">{p.name}</h1>
               <button className="icon-button opacity-60 transition-opacity group-hover:opacity-100 focus-visible:opacity-100" title="Rename project" aria-label="Rename project" onClick={() => { setDraft(p.name); setEditing(true) }}>
                 <Pencil size={14} aria-hidden="true" />
               </button>
@@ -96,16 +113,7 @@ export default function ProjectHeader(props: {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <button className="btn-ghost px-3" aria-label="Refresh project" disabled={refreshing} onClick={() => void refresh()}>
-            <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} /><span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
-          </button>
-          <ActionMenu label="Project actions" actions={[
-            ...(archived ? [] : [{ label: p.status === 'paused' ? 'Resume project' : 'Pause project', onSelect: () => props.onStatus(p.status === 'paused' ? 'active' : 'paused') }]),
-            { label: archived ? 'Restore project' : 'Archive project', onSelect: () => props.onStatus(archived ? 'active' : 'archived') },
-            { label: 'Remove project…', destructive: true, onSelect: props.onRemove },
-          ]} />
-        </div>
+        <div className="hidden items-center gap-2 sm:flex">{actions}</div>
       </div>
     </header>
   )

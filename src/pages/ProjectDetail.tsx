@@ -52,10 +52,10 @@ function SourcesList({ connectors, onSources }: { connectors: ConnectorInstance[
         {connectors.map((c) => {
           const activity = connectorActivity(c)
           return (
-            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3.5 text-sm last:border-b-0">
+            <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 border-b border-line px-5 py-3.5 text-sm last:border-b-0 sm:flex sm:gap-x-4">
               <span className={`status-dot status-${tone(c)} shrink-0`} aria-hidden="true" />
-              <span className="min-w-0 flex-1 font-medium">{connectorName(c.type)}<span className="sr-only">: {c.status}</span></span>
-              <span className={`text-xs ${c.status === 'error' ? 'text-ink-secondary' : 'text-ink-muted'}`}>{c.status === 'error' ? (c.lastError || 'Not reporting') : activity ?? (c.status === 'pending' ? 'Waiting for first sync' : 'Connected')}</span>
+              <span className="min-w-0 font-medium sm:flex-1">{connectorName(c.type)}<span className="sr-only">: {c.status}</span></span>
+              <span className={`col-start-2 text-xs ${c.status === 'error' ? 'text-ink-secondary' : 'text-ink-muted'}`}>{c.status === 'error' ? (c.lastError || 'Not reporting') : activity ?? (c.status === 'pending' ? 'Waiting for first sync' : 'Connected')}</span>
             </li>
           )
         })}
