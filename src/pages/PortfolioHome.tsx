@@ -333,12 +333,12 @@ export default function PortfolioHome() {
                 ))}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="relative w-56 max-w-full">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <label className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
                 <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-muted" />
                 <input aria-label="Search projects" className="input py-2 pl-9 text-sm" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
               </label>
-              <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <label className="flex shrink-0 items-center gap-2 text-sm text-ink-muted">
                 <span className="sr-only">Sort</span>
                 <select aria-label="Sort projects" className="input w-auto py-2 text-sm" value={sort} onChange={(e) => setSort(e.target.value as UserPrefs['portfolioSort'])}>
                   <option value="attention">Needs you first</option>

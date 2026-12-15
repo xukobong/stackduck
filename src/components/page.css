@@ -22,10 +22,10 @@ html[data-theme="dark"] .pg { --pg-shadow: 0 0 0 1px rgb(255 255 255 / .02), 0 1
 .pg-title span { color: rgb(255 255 255 / .62); }
 .pg-lede { margin: 22px auto 0; max-width: 36em; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; color: rgb(255 255 255 / .82); text-wrap: balance; }
 .pg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.pg-top .btn-primary { background: #fffdf8; color: #151b31; }
-.pg-top .btn-primary:hover:not(:disabled) { background: #f4ead8; }
-.pg-top .btn-ghost { color: #fff; background: transparent; border-color: rgb(255 255 255 / .4); }
-.pg-top .btn-ghost:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .6); }
+.pg-hero .btn-primary { background: #fffdf8; color: #151b31; }
+.pg-hero .btn-primary:hover:not(:disabled) { background: #f4ead8; }
+.pg-hero .btn-ghost { color: #fff; background: transparent; border-color: rgb(255 255 255 / .4); }
+.pg-hero .btn-ghost:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .6); }
 .pg-below { margin-top: 28px; display: flex; justify-content: center; }
 .pg-meta { font: 12px var(--font-mono); color: rgb(255 255 255 / .62); }
 
@@ -131,7 +131,7 @@ html[data-theme="dark"] .pg-ic.logo { border-color: transparent; }
 
 /* Buttons line up their icon and label wherever they sit on a page. */
 .pg-hero .btn-primary, .pg-hero .btn-ghost, .pg-main .btn-primary, .pg-main .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.pg-top .btn-primary, .pg-top .btn-ghost, .pg-cta .btn-primary, .pg-cta .btn-ghost { min-height: 52px; padding-inline: 22px; border-radius: 12px; }
+.pg-hero .btn-primary, .pg-hero .btn-ghost, .pg-cta .btn-primary, .pg-cta .btn-ghost { min-height: 52px; padding-inline: 22px; border-radius: 12px; }
 
 /* Changelog: a centred timeline of release cards. */
 .pg-log { position: relative; max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
