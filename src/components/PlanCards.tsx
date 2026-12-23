@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Copy, Mail, Webhook } from './icons'
-import { alertsText, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
+import { alertsText, formatPrice, historyText, projectsText, refreshText, type PlanLimits } from '../lib/billing'
 import './plan-cards.css'
 
 export type Period = 'monthly' | 'yearly'
@@ -67,13 +67,13 @@ export default function PlanCards({ free, pro, prices, earlyAccess, periodSwitch
           <span className="tag">{earlyAccess ? 'Free in early access' : 'Most useful'}</span>
         </div>
         <p className="price">
-          ${prices[period].toFixed(2)}<small> / {period === 'yearly' ? 'year' : 'month'}</small>
+          {formatPrice(prices[period])}<small> / {period === 'yearly' ? 'year' : 'month'}</small>
         </p>
         {periodSwitch && (
           <div className="period" role="radiogroup" aria-label="Billing period">
             {(['monthly', 'yearly'] as const).map((p) => (
               <button key={p} type="button" role="radio" aria-checked={period === p} onClick={() => setPeriod(p)}>
-                {p === 'monthly' ? 'Monthly' : 'Yearly'}{p === 'yearly' && <span> 10% off</span>}
+                {p === 'monthly' ? 'Monthly' : 'Yearly'}{p === 'yearly' && <span> 2 months free</span>}
               </button>
             ))}
           </div>

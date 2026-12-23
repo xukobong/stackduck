@@ -36,7 +36,12 @@ export async function getPlans(): Promise<PlanCatalog> {
 }
 
 /** Intended prices, shown until the server publishes live ones. */
-export const FALLBACK_PRICES = { monthly: 9.99, yearly: 107.89 } as const
+export const FALLBACK_PRICES = { monthly: 8, yearly: 80 } as const
+
+/** $8 for whole dollars, $8.50 otherwise. */
+export function formatPrice(amount: number): string {
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`
+}
 
 /** Shown until the API answers (and if it can't); the API's copy wins. */
 export const DEFAULT_LIMITS: { free: PlanLimits; pro: PlanLimits } = {
@@ -89,7 +94,7 @@ export function comparisonRows(limits: { free: PlanLimits; pro: PlanLimits }, pr
   const f = side(limits.free)
   const p = side(limits.pro)
   return [
-    { label: 'Price', free: '$0', pro: `$${prices.monthly.toFixed(2)}/mo or $${prices.yearly.toFixed(2)}/yr` },
+    { label: 'Price', free: '$0', pro: `${formatPrice(prices.monthly)}/mo or ${formatPrice(prices.yearly)}/yr` },
     { label: 'Projects', free: f.projects, pro: p.projects },
     { label: 'Connectors', free: 'All of them', pro: 'All of them' },
     { label: 'Unusual-change detection', free: 'Included', pro: 'Included' },

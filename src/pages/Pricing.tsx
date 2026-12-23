@@ -6,7 +6,7 @@ import PlanCards from '../components/PlanCards'
 import PageShell, { PageCta, SectionHead } from '../components/PageShell'
 import { useAuthUser } from '../lib/useAuthUser'
 import { useEarlyAccess, usePlan } from '../lib/plan'
-import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, getPlans, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
+import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, formatPrice, getPlans, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
@@ -164,7 +164,7 @@ export default function Pricing() {
         <div className="pg-faq">
           <Faq q="When will I actually be charged?"><p>Checkout is available for published plans. Review the price and billing period in checkout before confirming payment. Plans marked Coming soon cannot be purchased.</p></Faq>
           <Faq q="What happens if I cancel Pro?"><p>You keep your account and all your data. Paid features switch off at the end of the billing period; your projects and history stay readable on the free tier.</p></Faq>
-          <Faq q="Can I switch between monthly and yearly?"><p>Yes, switch anytime from the billing portal. Yearly works out 10% cheaper than twelve monthly payments.</p></Faq>
+          <Faq q="Can I switch between monthly and yearly?"><p>Yes, switch anytime from the billing portal. Yearly is {formatPrice(price('yearly'))}, two months free compared with paying monthly.</p></Faq>
           <Faq q="Is self-hosting really free?"><p>Yes. Stackduck is MIT licensed. Run it on your own server with no limits and no account with us. See the <Link to="/docs#quickstart" className="font-semibold text-ink underline underline-offset-4">self-hosting quickstart</Link>.</p></Faq>
         </div>
       </section>

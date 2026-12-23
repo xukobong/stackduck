@@ -12,7 +12,7 @@ const soon = 'Coming soon · free during early access'
 // Plans after early access. Mirrors PLAN_LIMITS (backend/src/billing/plan.service.ts) and the pricing page.
 const plans = [
   { name: 'Free', price: '$0', items: ['Up to 3 projects, every connector', 'Unusual-change detection', 'Alerts by email', 'Weekly email digest', 'Data hourly, 30 days of history'] },
-  { name: 'Pro', price: '$9.99', per: '/ month', items: ['Unlimited projects', 'Alerts in Slack, Discord, Telegram or webhook', 'Daily or weekly digest, email or chat', 'Data every 5 minutes, 1 year of history', 'Public metrics on your status page'] },
+  { name: 'Pro', price: '$8', per: '/ month', items: ['Unlimited projects', 'Alerts in Slack, Discord, Telegram or webhook', 'Daily or weekly digest, email or chat', 'Data every 5 minutes, 1 year of history', 'Public metrics on your status page'] },
 ]
 const planCard = (p, pro) => `<div style="border:1px solid ${pro ? 'var(--fg)' : 'var(--line)'};border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:28px">
 <div class="row" style="justify-content:space-between"><h2 style="font-size:36px">${p.name}</h2></div>
@@ -124,7 +124,7 @@ Stackduck is free during early access. Every account gets everything in Pro unti
 
 After that:
 Free: up to 3 projects, every connector, unusual-change detection, email alerts, a weekly digest.
-Pro, $9.99 a month: unlimited projects, alerts and digests in Slack, Discord, Telegram or webhook, data every 5 minutes, a year of history.
+Pro, $8 a month or $80 a year: unlimited projects, alerts and digests in Slack, Discord, Telegram or webhook, data every 5 minutes, a year of history.
 
 https://${copy.url}/pricing
 `)

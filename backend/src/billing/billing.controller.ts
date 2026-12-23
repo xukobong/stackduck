@@ -11,8 +11,9 @@ import { User } from '../entities/user.entity';
 import { BachsService, type Period } from './bachs.service';
 import { PLAN_LIMITS, PlanService } from './plan.service';
 
-const MONTHLY_PRICE = 9.99;
-const YEARLY_PRICE = Math.round(MONTHLY_PRICE * 12 * 0.9 * 100) / 100; // 107.89
+// Display prices in USD; what is charged comes from the Bachs products.
+const MONTHLY_PRICE = 8;
+const YEARLY_PRICE = 80; // two months free
 
 class CheckoutDto {
   @IsString() tier!: string;

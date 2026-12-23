@@ -383,7 +383,7 @@ Stripe as a monitoring connector and Bachs as Stackduck's subscription billing p
 
 Do this in the Bachs sandbox first, then repeat it in live.
 
-1. In Bachs, create two recurring USD products: Stackduck Pro, monthly ($9.99, every month) and Stackduck Pro, yearly ($107.89, every year). Copy their `prod_…` ids.
+1. In Bachs, create two recurring USD products: Stackduck Pro, monthly ($8.00, every month) and Stackduck Pro, yearly ($80.00, every year). Copy their `prod_…` ids.
 2. Add a webhook endpoint at `https://<api-domain>/v1/billing/webhooks` for `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Copy its signing secret.
 3. Create a secret API key (`sk_sandbox_…`, later `sk_live_…`).
 4. Set `BACHS_API_KEY`, `BACHS_WEBHOOK_SECRET`, `BACHS_PRO_MONTHLY` and `BACHS_PRO_YEARLY` on the API service. `PUBLIC_APP_URL` must be the public `https://` app origin: Bachs refuses localhost return URLs, and checkout then returns to `/billing/success` or `/pricing`.
