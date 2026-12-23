@@ -16,15 +16,34 @@ describe('plans', () => {
   });
 
   it('tells the public catalog whether billing is enforced', () => {
-    const plans = new PlanService(new ConfigService({ KELVIQ_SERVER_API_KEY: 'k' }));
-    const controller = new BillingController({} as any, new ConfigService({}), {} as any, plans);
+    const bachs = { configured: true, productFor: () => '' } as any;
+    const plans = new PlanService(new ConfigService({ BACHS_API_KEY: 'k' }), bachs);
+    const controller = new BillingController({} as any, new ConfigService({}), {} as any, plans, bachs);
     expect(controller.plans().billingEnforced).toBe(false);
   });
 
   it('keeps early access free until BILLING_ENFORCED is set', async () => {
-    const plans = new PlanService(new ConfigService({ KELVIQ_SERVER_API_KEY: 'k' }));
+    const plans = new PlanService(new ConfigService({ BACHS_API_KEY: 'k' }), {} as any);
     expect(plans.billingEnforced).toBe(false);
     expect((await plans.limitsFor('u')).historyDays).toBe(365);
+  });
+
+  it('gives Pro only while a Bachs subscription keeps access', async () => {
+    const sub = { activeSubscription: jest.fn(async (id: string) => (id === 'paid' ? { status: 'active' } : null)) } as any;
+    const plans = new PlanService(new ConfigService({ BACHS_API_KEY: 'k', BILLING_ENFORCED: 'true' }), sub);
+    expect(plans.billingEnforced).toBe(true);
+    expect(await plans.planFor('paid')).toBe('pro');
+    expect(await plans.planFor('unpaid')).toBe('free');
+    sub.activeSubscription.mockRejectedValueOnce(new Error('db down'));
+    expect(await plans.planFor('paid')).toBe('free');
+  });
+
+  it('hides a plan whose Bachs product is not set', () => {
+    const bachs = { configured: true, productFor: (p: string) => (p === 'monthly' ? 'prod_m' : '') } as any;
+    const plans = new PlanService(new ConfigService({}), bachs);
+    const controller = new BillingController({} as any, new ConfigService({}), {} as any, plans, bachs);
+    expect(controller.plans().plans.map((p) => p.offered)).toEqual([true, false]);
+    expect(JSON.stringify(controller.plans())).not.toContain('prod_m');
   });
 
   it('makes Pro strictly better than Free', () => {

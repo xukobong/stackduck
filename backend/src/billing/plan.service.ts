@@ -1,6 +1,6 @@
-import { Global, Injectable, Logger, Module } from '@nestjs/common';
+import { Global, Injectable, Logger, Module, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Kelviq, environmentFromEnv } from '@kelviq/node-sdk';
+import { BachsService } from './bachs.service';
 
 import { ALERT_CHANNELS, type AlertChannel } from '../common/types';
 
@@ -50,24 +50,17 @@ export function monitoredProjectIds<T extends { id: string; createdAt?: Date | n
  * Resolves a user's plan.
  * - No billing configured (self-hosted) → everyone is Pro: no artificial limits.
  * - BILLING_ENFORCED unset → everyone is Pro ("free during early access").
- * - Otherwise Kelviq entitlements decide (feature KELVIQ_PRO_FEATURE_ID, default "pro").
- *   The SDK caches answers and serves stale ones during an outage; with no
- *   cached answer an outage resolves to Free and is logged.
+ * - Otherwise Pro while the user has a Bachs subscription that is trialing,
+ *   active or past_due, as saved from Bachs webhooks.
  */
 @Injectable()
 export class PlanService {
   private readonly logger = new Logger(PlanService.name);
-  private readonly client: Kelviq | null;
   private readonly enforced: boolean;
-  private readonly featureId: string;
 
-  constructor(config: ConfigService) {
-    const key = (config.get<string>('KELVIQ_SERVER_API_KEY') ?? '').trim();
-    this.enforced = config.get<string>('BILLING_ENFORCED') === 'true' && Boolean(key);
-    this.featureId = (config.get<string>('KELVIQ_PRO_FEATURE_ID') ?? '').trim() || 'pro';
-    this.client = this.enforced
-      ? new Kelviq({ accessToken: key, environment: environmentFromEnv(config.get<string>('KELVIQ_ENV')) })
-      : null;
+  constructor(config: ConfigService, @Optional() private readonly bachs?: BachsService) {
+    const key = (config.get<string>('BACHS_API_KEY') ?? '').trim();
+    this.enforced = config.get<string>('BILLING_ENFORCED') === 'true' && Boolean(key) && Boolean(bachs);
   }
 
   get billingEnforced(): boolean {
@@ -75,11 +68,11 @@ export class PlanService {
   }
 
   async planFor(userId: string): Promise<Plan> {
-    if (!this.client) return 'pro';
+    if (!this.enforced || !this.bachs) return 'pro';
     try {
-      return (await this.client.entitlements.hasAccess({ customerId: userId, featureId: this.featureId })) ? 'pro' : 'free';
+      return (await this.bachs.activeSubscription(userId)) ? 'pro' : 'free';
     } catch (e) {
-      this.logger.warn(`entitlement check failed for ${userId}: ${(e as Error).message}`);
+      this.logger.warn(`plan lookup failed for ${userId}: ${(e as Error).message}`);
       return 'free';
     }
   }
@@ -91,5 +84,5 @@ export class PlanService {
 }
 
 @Global()
-@Module({ providers: [PlanService], exports: [PlanService] })
+@Module({ providers: [BachsService, PlanService], exports: [BachsService, PlanService] })
 export class PlanModule {}

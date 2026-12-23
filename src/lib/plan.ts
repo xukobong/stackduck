@@ -6,20 +6,35 @@ export interface PlanInfo extends PlanLimits {
   plan: 'free' | 'pro'
   /** False while everything is free (early access or self-hosted). */
   billingEnforced: boolean
+  /** The user's newest Bachs subscription, when billing is set up and they have had one. */
+  subscription?: {
+    status: string
+    period: 'monthly' | 'yearly'
+    currentPeriodEnd: string | null
+    cancelAtPeriodEnd: boolean
+  } | null
 }
 
 let cached: Promise<PlanInfo> | null = null
 
 /** The signed-in user's plan. Null while loading or if it can't be read. */
-export function usePlan(): PlanInfo | null {
+export function usePlan(enabled = true): PlanInfo | null {
   const [plan, setPlan] = useState<PlanInfo | null>(null)
   useEffect(() => {
+    if (!enabled) return
     cached ??= api<PlanInfo>('/v1/billing/me')
     let alive = true
     cached.then((p) => { if (alive) setPlan(p) }).catch(() => { cached = null })
     return () => { alive = false }
-  }, [])
-  return plan
+  }, [enabled])
+  return enabled ? plan : null
+}
+
+/** Forget the cached plan, so the next read asks the API again (after checkout). */
+export function refreshPlan(): Promise<PlanInfo> {
+  cached = api<PlanInfo>('/v1/billing/me')
+  cached.catch(() => { cached = null })
+  return cached
 }
 
 let catalog: Promise<boolean> | null = null

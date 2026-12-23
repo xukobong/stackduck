@@ -452,9 +452,8 @@ and pricing page read:
 | Public page metrics, hide badge | — | ✓ |
 
 - **Nothing is taken away yet.** Pro applies to everyone until
-  `BILLING_ENFORCED=true` with Kelviq configured; self-hosted copies never have
-  limits. Entitlement comes from Kelviq's `entitlements.hasAccess` (cached by
-  the SDK) rather than parsing undocumented webhook payloads.
+  `BILLING_ENFORCED=true` with billing configured; self-hosted copies never
+  have limits. (Billing moved from Kelviq to Bachs in D43.)
 - **History beyond raw retention.** Raw points still expire at 30 days (D30);
   an hourly job folds them into `metric_daily` (sum/last/min/max/count per
   UTC day), which charts read past 30 days. Previously the 90-day option asked
@@ -514,4 +513,29 @@ status page with its badge.
   refreshing on Free") and resume on upgrade. A saved Slack/Discord/Telegram/
   webhook rule keeps firing, but to the owner's account email, so a downgrade
   never silences an alert.
+- Still inert until `BILLING_ENFORCED=true`; self-hosted copies stay unlimited.
+
+## D43 — Bachs for payments, access from webhooks (2026-12-23)
+
+Kelviq is replaced by Bachs (`@bachs/sdk`). Checkout, the customer portal and
+webhooks all go through Bachs; the Kelviq SDK and its variables are gone.
+
+- **Products, not plans.** One recurring Bachs product per cadence:
+  `BACHS_PRO_MONTHLY` and `BACHS_PRO_YEARLY`. A cadence whose product id is
+  unset is not offered. Product ids never reach the public catalog.
+- **Access comes from webhooks only.** Bachs has no entitlement lookup, so
+  `customer.subscription.*` events are saved to `billing_subscriptions`, and
+  Pro is on while a subscription is `trialing`, `active` or `past_due`. The
+  `success_url` redirect grants nothing; the success page waits for the plan
+  to change.
+- **Webhooks are idempotent and ordered.** The event id goes into
+  `billing_events` in the same transaction as the subscription row, so a
+  failure rolls back both and Bachs retries. A row only changes for an event
+  newer than the one it was last saved from. Bad signatures get 400, anything
+  else that fails a 5xx.
+- **Who paid.** Checkout puts our user id in `metadata.user_id`; the webhook
+  matches on that, then on the saved `users.bachs_customer_id`, then on the
+  customer's email. Unmatched events are recorded, logged and answered 200.
+- **One subscription at a time.** Checkout answers 409 when the user already
+  has Pro; changes and cancelling happen in the Bachs portal.
 - Still inert until `BILLING_ENFORCED=true`; self-hosted copies stay unlimited.

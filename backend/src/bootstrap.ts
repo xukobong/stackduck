@@ -45,7 +45,7 @@ export async function createApiApp() {
     }),
   );
 
-  // Raw bodies for HMAC/Stripe/Kelviq signature verification must reach the
+  // Raw bodies for HMAC/Stripe/Bachs signature verification must reach the
   // guards as exact bytes, so these routes bypass JSON parsing entirely.
   const ingestRaw = raw({ type: 'application/json', limit: INGEST_RAW_LIMIT });
   const stripeRaw = raw({ type: 'application/json', limit: STRIPE_RAW_LIMIT });

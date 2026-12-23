@@ -18,7 +18,7 @@
     "migrate:prod": "node dist/src/database/migrate.js"
   },
   "dependencies": {
-    "@kelviq/node-sdk": "^2.9.0",
+    "@bachs/sdk": "^2.0.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
@@ -49,6 +49,8 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^12.6.3",
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
     "@types/bcryptjs": "^3.0.0",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
@@ -57,11 +59,9 @@
     "@types/passport-google-oauth20": "^2.0.15",
     "@types/passport-jwt": "^4.0.2",
     "@types/passport-local": "^1.0.38",
+    "concurrently": "^10.0.6",
     "jest": "^30.5.2",
-    "typescript": "^7.0.2",
-    "@swc/core": "^1.16.22",
-    "@swc/jest": "^0.2.39",
-    "concurrently": "^10.0.6"
+    "typescript": "^7.0.2"
   },
   "jest": {
     "testEnvironment": "node",

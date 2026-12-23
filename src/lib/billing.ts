@@ -102,7 +102,7 @@ export function comparisonRows(limits: { free: PlanLimits; pro: PlanLimits }, pr
   ]
 }
 
-/** Starts checkout and navigates to the Kelviq-hosted page. */
+/** Starts checkout and navigates to the Bachs-hosted payment page. */
 export async function startCheckout(period: 'monthly' | 'yearly'): Promise<void> {
   const res = await api<{ checkoutUrl: string }>('/v1/billing/checkout', {
     method: 'POST',

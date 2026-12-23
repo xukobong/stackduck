@@ -35,6 +35,10 @@ export class User {
   @Column({ name: 'provider_key', type: 'text', nullable: true })
   providerKey?: string | null;
 
+  /** The user's customer id in Bachs, saved from their first subscription webhook. */
+  @Column({ name: 'bachs_customer_id', type: 'text', nullable: true })
+  bachsCustomerId?: string | null;
+
   /** Signup consent record (mirrors Firestore users/{uid} consent doc). */
   @Column({ name: 'consent_accepted_at', type: 'timestamptz', nullable: true })
   consentAcceptedAt?: Date | null;

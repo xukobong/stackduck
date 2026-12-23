@@ -15,14 +15,16 @@ import { AlertFirings1791500000003 } from './migrations/1791500000003-alert-firi
 import { AlertFiring } from '../entities/alert-firing.entity';
 import { MetricDaily } from '../entities/metric-daily.entity';
 import { HistoryAndSharing1791500000004 } from './migrations/1791500000004-history-and-sharing';
+import { BachsBilling1791500000005 } from './migrations/1791500000005-bachs-billing';
+import { BillingEvent, BillingSubscription } from '../entities/billing.entity';
 
 export function databaseOptions(config: ConfigService): PostgresDataSourceOptions {
   return {
     type: 'postgres',
     url: config.get<string>('DATABASE_URL'),
-    entities: [User, RefreshToken, Project, Connector, MetricPoint, MetricDaily, AlertRule, AlertFiring, Feedback, IntegrationToken, PasswordResetToken],
+    entities: [User, RefreshToken, Project, Connector, MetricPoint, MetricDaily, AlertRule, AlertFiring, Feedback, IntegrationToken, PasswordResetToken, BillingSubscription, BillingEvent],
     synchronize: false,
-    migrations: [Baseline1791500000000, MonitoringReliability1791500000001, Digest1791500000002, AlertFirings1791500000003, HistoryAndSharing1791500000004],
+    migrations: [Baseline1791500000000, MonitoringReliability1791500000001, Digest1791500000002, AlertFirings1791500000003, HistoryAndSharing1791500000004, BachsBilling1791500000005],
     migrationsRun: false,
     ssl: config.get<string>('DATABASE_SSL') === 'true' ? { rejectUnauthorized: false } : false,
   };

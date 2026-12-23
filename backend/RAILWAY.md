@@ -50,9 +50,9 @@ use the **TimescaleDB template**, not the plain Postgres one).
    - `CORS_ALLOWED_ORIGINS` — extra origins (comma-separated), never `*`
    - `REQUIRE_TIMESCALE=true` — fail fast on Railway if the extension is missing
      (local dev keeps `false` for plain-Postgres fallback)
-   - `KELVIQ_SERVER_API_KEY`, `KELVIQ_ENV=sandbox`, `KELVIQ_PLAN_PRO_MONTHLY`,
-     `KELVIQ_PLAN_PRO_YEARLY`, `KELVIQ_WEBHOOK_SECRET` — billing (sandbox until
-     go-live; unset locally: plans show as not offered, checkout 409s)
+   - `BACHS_API_KEY`, `BACHS_WEBHOOK_SECRET`, `BACHS_PRO_MONTHLY`,
+     `BACHS_PRO_YEARLY` — Bachs billing (an `sk_sandbox_` key until go-live;
+     unset locally: plans show as not offered, checkout 409s)
    - `GITHUB_IMPORT_CALLBACK_URL`, `GOOGLE_IMPORT_CALLBACK_URL` — import-time
      OAuth callbacks (`…/v1/auth/github-import/callback`,
      `…/v1/auth/google-import/callback`); register both in the GitHub OAuth App

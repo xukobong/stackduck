@@ -8,6 +8,7 @@ import { DEFAULT_PREFS, coercePrefs, saveUserPrefs, type UserPrefs } from '../li
 import UserAvatar from '../components/UserAvatar'
 import DigestChatSetting from '../components/DigestChatSetting'
 import { usePlan } from '../lib/plan'
+import PlanSetting from '../components/PlanSetting'
 
 
 function deviceTimeZone(): string {
@@ -365,6 +366,12 @@ export default function Account() {
             </form>
           )}
         </Section>
+
+        {plan?.billingEnforced && (
+          <Section title="Plan" blurb="Your Stackduck plan. Payments, invoices and cancelling are handled in the billing portal.">
+            <PlanSetting plan={plan} />
+          </Section>
+        )}
 
         <Section title="Security" blurb="How you sign in and when your account was created.">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">

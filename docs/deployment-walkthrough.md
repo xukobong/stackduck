@@ -107,7 +107,7 @@ Replace `TimescaleDB` with the actual service name. Verify the resolved URL uses
 
 Do not bulk-import the local example file unchanged. In particular, leave Google/GitHub ID and secret variables absent until you have real values. Empty strings can prevent the OAuth strategies from starting; absent variables use the code's development placeholders. OAuth buttons will not work until configured.
 
-Leave `JOBS_TRIGGER_SECRET` and all `KELVIQ_*` variables absent for this initial deployment.
+Leave `JOBS_TRIGGER_SECRET` and all `BACHS_*` variables absent for this initial deployment.
 
 Railway variable changes are staged: click Deploy/Apply Changes when ready. [Variables and references](https://docs.railway.com/variables).
 
@@ -377,11 +377,20 @@ The current API startup performs Timescale extension/hypertable setup. Do not bl
 
 [Railway volume backups](https://docs.railway.com/volumes/backups).
 
-## 18. Keep billing disabled until the remaining code is implemented
+## 18. Turn on paid plans with Bachs
 
-Stripe as a monitoring connector and Kelviq as Stackduck's subscription billing provider are separate integrations. You can monitor Stripe revenue without enabling Stackduck paid plans.
+Stripe as a monitoring connector and Bachs as Stackduck's subscription billing provider are separate integrations. You can monitor Stripe revenue without enabling Stackduck paid plans.
 
-Leave Kelviq plan identifiers unset. The current `/v1/billing/webhooks` handler verifies the signature and logs the event, but does not update subscription entitlements. Paid checkout should not be enabled until event handlers, durable deduplication, provisioning, and sandbox tests are completed. Dashboard settings alone cannot finish this feature.
+Do this in the Bachs sandbox first, then repeat it in live.
+
+1. In Bachs, create two recurring USD products: Stackduck Pro, monthly ($9.99, every month) and Stackduck Pro, yearly ($107.89, every year). Copy their `prod_…` ids.
+2. Add a webhook endpoint at `https://<api-domain>/v1/billing/webhooks` for `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Copy its signing secret.
+3. Create a secret API key (`sk_sandbox_…`, later `sk_live_…`).
+4. Set `BACHS_API_KEY`, `BACHS_WEBHOOK_SECRET`, `BACHS_PRO_MONTHLY` and `BACHS_PRO_YEARLY` on the API service. `PUBLIC_APP_URL` must be the public `https://` app origin: Bachs refuses localhost return URLs, and checkout then returns to `/billing/success` or `/pricing`.
+5. Deploy (the `BachsBilling` migration adds the billing tables), buy Pro with a sandbox test card and check that Account shows Pro once the webhook arrives.
+6. Set `BILLING_ENFORCED=true` only when you are ready for Free limits to apply. Until then everyone keeps Pro, and the pricing page still says free during early access.
+
+Pro follows the subscription webhooks: it stays on while the subscription is `trialing`, `active` or `past_due` (while Bachs retries a card) and ends when it becomes `unpaid`, `canceled` or `paused`. The checkout redirect never grants access by itself. Customers manage cards, invoices and cancelling in the Bachs customer portal, opened from Account › Plan; configure the portal in the Bachs dashboard.
 
 ## Troubleshooting
 

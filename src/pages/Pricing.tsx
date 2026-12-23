@@ -5,7 +5,7 @@ import { ArrowRight, UsersRound } from '../components/icons'
 import PlanCards from '../components/PlanCards'
 import PageShell, { PageCta, SectionHead } from '../components/PageShell'
 import { useAuthUser } from '../lib/useAuthUser'
-import { useEarlyAccess } from '../lib/plan'
+import { useEarlyAccess, usePlan } from '../lib/plan'
 import { DEFAULT_LIMITS, FALLBACK_PRICES, comparisonRows, getPlans, startCheckout, withDefaults, type PlanOffer } from '../lib/billing'
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
@@ -67,6 +67,8 @@ export default function Pricing() {
 
   const free = limits.free
   const earlyAccess = useEarlyAccess()
+  const plan = usePlan(Boolean(sessionUser))
+  const subscribed = Boolean(sessionUser && plan?.subscription && ['trialing', 'active', 'past_due'].includes(plan.subscription.status))
 
   const lede = offers === null
     ? 'Checking current plan availability…'
@@ -90,6 +92,9 @@ export default function Pricing() {
           periodSwitch
           proAction={(period) => {
             const isOffered = offered(period)
+            if (subscribed) {
+              return <Link className="pc-btn pri" to="/account">You’re on Pro · Manage</Link>
+            }
             if (!isOffered && earlyAccess && offers !== null && !catalogueError) {
               return <Link className="pc-btn pri" to={sessionUser ? '/portfolio' : '/signin?mode=signup'}>{sessionUser ? 'You have Pro during early access' : 'Start free, Pro included'}</Link>
             }

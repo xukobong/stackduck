@@ -1,16 +1,15 @@
-import { Body, Controller, Get, Logger, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Logger, Post, Req, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsIn, IsString } from 'class-validator';
-import { Kelviq, environmentFromEnv, validateEvent, WebhookVerificationError } from '@kelviq/node-sdk';
+import { BachsApiError, BachsNetworkError, BachsResponseError, BachsWebhookError, type WebhookEvent } from '@bachs/sdk';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuditService } from '../common/audit.service';
 import { err } from '../common/errors';
 import { User } from '../entities/user.entity';
+import { BachsService, type Period } from './bachs.service';
 import { PLAN_LIMITS, PlanService } from './plan.service';
-
-type Period = 'monthly' | 'yearly';
 
 const MONTHLY_PRICE = 9.99;
 const YEARLY_PRICE = Math.round(MONTHLY_PRICE * 12 * 0.9 * 100) / 100; // 107.89
@@ -20,78 +19,73 @@ class CheckoutDto {
   @IsIn(['monthly', 'yearly']) period!: Period;
 }
 
+const outcomeUnknown = (e: unknown) =>
+  (e instanceof BachsApiError || e instanceof BachsNetworkError || e instanceof BachsResponseError) && e.outcomeUnknown;
+
 /**
- * Kelviq (merchant of record) billing — sandbox until go-live. Port of
- * functions/src/routes/billing.ts. Secrets server-side only; customerId is
- * ALWAYS our users.id from the JWT, never a request field.
+ * Billing through Bachs. Checkout and the portal act for the user in the JWT,
+ * never a user named in the request. Pro access follows webhooks only.
  */
 @Controller('v1/billing')
 export class BillingController {
   private readonly logger = new Logger(BillingController.name);
-  private client: Kelviq | null = null;
-  private readonly seenEvents = new Set<string>();
 
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
     private readonly planService: PlanService,
+    private readonly bachs: BachsService,
   ) {}
 
-  /** GET /v1/billing/me — the signed-in user's plan and what it unlocks. */
+  private offers() {
+    const on = this.bachs.configured;
+    return (['monthly', 'yearly'] as const).map((period) => {
+      const product = this.bachs.productFor(period);
+      return { tier: 'pro', period, price: period === 'monthly' ? MONTHLY_PRICE : YEARLY_PRICE, product, offered: on && Boolean(product) };
+    });
+  }
+
+  /** Bachs refuses localhost and private addresses as return URLs, so only a public https app URL is sent. */
+  private returnUrl(path: string): string | undefined {
+    const base = (this.config.get<string>('PUBLIC_APP_URL') ?? '').trim().replace(/\/+$/, '');
+    if (!/^https:\/\//.test(base) || /\/\/(localhost|127\.|10\.|192\.168\.)/.test(base)) return undefined;
+    return `${base}${path}`;
+  }
+
+  /** GET /v1/billing/me: the signed-in user's plan, what it unlocks, and their subscription. */
   @UseGuards(JwtAuthGuard)
   @Get('me')
   async me(@Req() req: { user: { userId: string } }) {
-    return { ...(await this.planService.limitsFor(req.user.userId)), billingEnforced: this.planService.billingEnforced };
+    const limits = await this.planService.limitsFor(req.user.userId);
+    const sub = this.bachs.configured ? await this.bachs.latestSubscription(req.user.userId) : null;
+    return {
+      ...limits,
+      billingEnforced: this.planService.billingEnforced,
+      subscription: sub && {
+        status: sub.status,
+        period: sub.productId === this.bachs.productFor('yearly') ? 'yearly' : 'monthly',
+        currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null,
+        cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+      },
+    };
   }
 
-  private kelviq(): Kelviq {
-    if (this.client) return this.client;
-    const key = (this.config.get<string>('KELVIQ_SERVER_API_KEY') ?? '').trim();
-    if (!key) throw new Error('KELVIQ_SERVER_API_KEY is not set');
-    this.client = new Kelviq({ accessToken: key, environment: environmentFromEnv(this.config.get<string>('KELVIQ_ENV')) });
-    return this.client;
-  }
-
-  private offers() {
-    const monthly = (this.config.get<string>('KELVIQ_PLAN_PRO_MONTHLY') ?? '').trim();
-    const yearly = (this.config.get<string>('KELVIQ_PLAN_PRO_YEARLY') ?? '').trim();
-    return [
-      { tier: 'pro', period: 'monthly' as Period, price: MONTHLY_PRICE, identifier: monthly, offered: !!monthly },
-      { tier: 'pro', period: 'yearly' as Period, price: YEARLY_PRICE, identifier: yearly, offered: !!yearly },
-    ];
-  }
-
-  private appUrl(): string {
-    return (this.config.get<string>('PUBLIC_APP_URL') ?? '').trim().replace(/\/+$/, '');
-  }
-
-  private async ensureCustomer(userId: string): Promise<string> {
-    const user = await this.users.findOneOrFail({ where: { id: userId } });
-    if (!user.email) throw new Error('no-email');
-    try {
-      await this.kelviq().customers.create({ customerId: userId, email: user.email });
-    } catch (e) {
-      this.logger.warn(`customer ensure ${userId}: ${(e as Error).message}`);
-    }
-    return user.email;
-  }
-
-  /** GET /v1/billing/plans — PUBLIC display catalog (no identifiers leak). */
+  /** GET /v1/billing/plans: PUBLIC display catalog (no product ids leak). */
   @Get('plans')
   plans() {
     return {
       currency: 'USD',
       teamsNote: 'Teams/Enterprise plans are coming soon.',
       plans: this.offers().map(({ tier, period, price, offered }) => ({ tier, period, price, offered })),
-      // What each plan unlocks — the pricing page renders its comparison from this.
+      // What each plan unlocks: the pricing page renders its comparison from this.
       limits: PLAN_LIMITS,
       // False during early access: everyone gets Pro, so pages say "free" rather than quoting limits.
       billingEnforced: this.planService.billingEnforced,
     };
   }
 
-  /** POST /v1/billing/checkout {tier, period} → {checkoutUrl}. */
+  /** POST /v1/billing/checkout {tier, period} → {checkoutUrl}, a Bachs-hosted payment page. */
   @UseGuards(JwtAuthGuard)
   @Post('checkout')
   async checkout(@Req() req: { user: { userId: string } }, @Body() dto: CheckoutDto) {
@@ -100,74 +94,69 @@ export class BillingController {
     if (!offer.offered) {
       return err(409, 'plan-not-published', 'This plan isn’t on sale yet. Everything is free during early access.');
     }
+    const userId = req.user.userId;
+    if (await this.bachs.activeSubscription(userId)) {
+      return err(409, 'already-subscribed', 'You already have Pro. Use Manage billing to change or cancel it.');
+    }
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user?.email && !user?.bachsCustomerId) {
+      return err(400, 'no-email', 'Add an email address to your account before subscribing.');
+    }
     try {
-      await this.ensureCustomer(req.user.userId);
-      const session = await this.kelviq().checkout.createSession({
-        planIdentifier: offer.identifier,
-        chargePeriod: dto.period === 'monthly' ? 'MONTHLY' : 'YEARLY',
-        customerId: req.user.userId,
-        successUrl: `${this.appUrl()}/billing/success`,
+      const session = await this.bachs.bachs().checkoutSessions.create({
+        product_cart: [{ product_id: offer.product, quantity: 1 }],
+        customer: user.bachsCustomerId
+          ? { customer_id: user.bachsCustomerId }
+          : { email: user.email!, name: user.displayName?.trim() || user.email!.split('@')[0] },
+        billing_currency: 'USD',
+        metadata: { user_id: userId, plan: 'pro', period: dto.period },
+        success_url: this.returnUrl('/billing/success'),
+        cancel_url: this.returnUrl('/pricing'),
       });
-      this.audit.event('billing.checkout.started', { user_id: req.user.userId, period: dto.period });
-      return { checkoutUrl: session.checkoutUrl };
+      this.audit.event('billing.checkout.started', { user_id: userId, period: dto.period });
+      return { checkoutUrl: session.checkout_url };
     } catch (e) {
-      this.logger.error(`checkout ${req.user.userId}: ${(e as Error).message}`);
-      return err(500, 'internal', 'Couldn’t start checkout. Try again in a minute.');
+      this.logger.error(`checkout ${userId}${outcomeUnknown(e) ? ' (outcome unknown)' : ''}: ${(e as Error).message}`);
+      return err(502, 'checkout-unavailable', 'Couldn’t start checkout. Try again in a minute.');
     }
   }
 
-  /** POST /v1/billing/portal → {portalUrl}. Handles the no-email 400, never 500s it. */
+  /** POST /v1/billing/portal → {portalUrl}, where the customer manages or cancels Pro. */
   @UseGuards(JwtAuthGuard)
   @Post('portal')
   async portal(@Req() req: { user: { userId: string } }) {
+    if (!this.bachs.configured) return err(400, 'portal-unavailable', 'Billing isn’t set up on this server.');
+    const user = await this.users.findOne({ where: { id: req.user.userId } });
+    const customerId = user?.bachsCustomerId ?? (await this.bachs.latestSubscription(req.user.userId))?.customerId;
+    if (!customerId) return err(400, 'no-subscription', 'You don’t have a subscription yet, so there’s no billing to manage.');
     try {
-      const session = await this.kelviq().portal.createSession({ customerId: req.user.userId });
-      return { portalUrl: `${session.customerPortalUrl}?token=${session.token}` };
-    } catch {
-      try {
-        await this.ensureCustomer(req.user.userId);
-        const retry = await this.kelviq().portal.createSession({ customerId: req.user.userId });
-        return { portalUrl: `${retry.customerPortalUrl}?token=${retry.token}` };
-      } catch (second) {
-        if (second instanceof Error && second.message === 'no-email') {
-          return err(400, 'no-email', 'Your account has no email address, so there’s no billing portal to open.');
-        }
-        this.logger.warn(`portal ${req.user.userId} (retry): ${(second as Error).message}`);
-        return err(400, 'portal-unavailable', 'Billing portal isn’t available for this account yet.');
-      }
+      const session = await this.bachs.bachs().customerPortal.createSession(customerId);
+      return { portalUrl: session.url };
+    } catch (e) {
+      this.logger.warn(`portal ${req.user.userId}: ${(e as Error).message}`);
+      return err(502, 'portal-unavailable', 'Couldn’t open billing. Try again in a minute.');
     }
   }
 
   /**
-   * POST /v1/billing/webhooks — PUBLIC, Kelviq-signature-gated. Raw body
-   * required (main.ts wires express.raw for this route). 403 on bad
-   * signature; event handlers are TODOs until provisioning is designed.
+   * POST /v1/billing/webhooks: PUBLIC, gated by the X-Bachs-Signature-V2
+   * header. main.ts keeps this route's body raw. 400 only for a bad
+   * signature; any other failure is a 5xx so Bachs retries the delivery.
    */
   @Post('webhooks')
-  async webhooks(@Req() req: { body: Buffer; headers: Record<string, string | undefined> }) {
-    const secret = (this.config.get<string>('KELVIQ_WEBHOOK_SECRET') ?? '').trim();
-    if (!secret) {
-      this.logger.error('KELVIQ_WEBHOOK_SECRET is not set');
+  @HttpCode(200)
+  async webhooks(@Req() req: { body: Buffer; headers: Record<string, string | string[] | undefined> }) {
+    if (!Buffer.isBuffer(req.body)) return err(400, 'invalid_event', 'Malformed webhook payload.');
+    let event: WebhookEvent;
+    try {
+      event = this.bachs.verify(req.body, req.headers);
+    } catch (e) {
+      if (e instanceof BachsWebhookError) return err(400, 'bad_signature', 'Invalid webhook signature.');
+      this.logger.error(`bachs webhook: ${(e as Error).message}`);
       return err(500, 'internal', 'Billing webhooks are not configured.');
     }
-    if (!Buffer.isBuffer(req.body)) {
-      return err(400, 'invalid_event', 'Malformed webhook payload.');
-    }
-    let event: Record<string, unknown>;
-    try {
-      event = validateEvent(req.body, req.headers as Record<string, string | undefined>, secret) as Record<string, unknown>;
-    } catch (e) {
-      if (e instanceof WebhookVerificationError) return err(403, 'bad_signature', 'Invalid webhook signature.');
-      return err(400, 'invalid_event', 'Malformed webhook payload.');
-    }
-    const id = [event['id'], event['event_id'], event['eventId']].find((v) => typeof v === 'string') as string | undefined;
-    if (id) {
-      if (this.seenEvents.has(id)) return { received: true, duplicate: true };
-      this.seenEvents.add(id);
-    }
-    const type = typeof event['type'] === 'string' ? event['type'] : 'unknown';
-    this.audit.event('billing.webhook.received', { type, event_id: id ?? '-' });
-    this.logger.log(`kelviq webhook ${type} ${id ?? 'no-id'} — logged, no handler yet`);
-    return { received: true };
+    const result = await this.bachs.handle(event);
+    this.audit.event('billing.webhook.received', { type: event.type, event_id: event.id, result });
+    return { received: true, result };
   }
 }
